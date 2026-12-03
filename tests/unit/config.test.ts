@@ -1,10 +1,18 @@
+import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createDefaultConfig, loadConfig } from "../../src/config/index.js";
 import { DEFAULT_CONFIG_FILENAME, DEFAULT_SDK_LOG_LEVEL } from "../../src/constants/index.js";
-import { InvalidConfigurationError } from "../../src/errors/index.js";
+import { InvalidConfigurationError, PermissionDeniedError } from "../../src/errors/index.js";
 import type { PartialDeepConfig } from "../../src/types/index.js";
-import { createTempDir, removeTempDir, writeJsonFile, writeTextFile } from "../helpers/temp.js";
+import {
+  createTempDir,
+  removeDirectoryLink,
+  removeTempDir,
+  tryCreateDirectoryLink,
+  writeJsonFile,
+  writeTextFile,
+} from "../helpers/temp.js";
 
 const tempDirs: string[] = [];
 
@@ -176,6 +184,83 @@ describe("loadConfig", () => {
     await expect(loadConfig({ projectPath, overrides })).rejects.toBeInstanceOf(
       InvalidConfigurationError,
     );
+  });
+
+  it("rejects unknown keys in nested configuration sections", async () => {
+    const cases = [
+      { logging: { unknown: true } },
+      { diagnostics: { unknown: true } },
+      { repairs: { unknown: true } },
+      { permissions: { unknown: true } },
+      { ai: { provider: "openai", unknown: true } },
+    ];
+
+    for (const value of cases) {
+      const projectPath = await makeProject();
+      await writeProjectConfig(projectPath, value);
+
+      await expect(loadConfig({ projectPath }), JSON.stringify(value)).rejects.toBeInstanceOf(
+        InvalidConfigurationError,
+      );
+    }
+  });
+
+  it("rejects raw credentials or invalid names in apiKeyEnvVar", async () => {
+    const cases = ["sk-1234567890abcdef", "not a variable", "1INVALID", ""];
+
+    for (const apiKeyEnvVar of cases) {
+      const projectPath = await makeProject();
+      await writeProjectConfig(projectPath, {
+        ai: { provider: "openai", apiKeyEnvVar },
+      });
+
+      await expect(loadConfig({ projectPath }), apiKeyEnvVar).rejects.toBeInstanceOf(
+        InvalidConfigurationError,
+      );
+    }
+  });
+
+  it("rejects a configuration path outside the project", async () => {
+    const projectPath = await makeProject();
+    const outside = await makeProject();
+    await writeProjectConfig(outside, { logging: { level: "debug" } });
+
+    await expect(
+      loadConfig({
+        projectPath,
+        configFilePath: join(outside, DEFAULT_CONFIG_FILENAME),
+      }),
+    ).rejects.toBeInstanceOf(PermissionDeniedError);
+  });
+
+  it("rejects a configuration file reached through an outside directory link", async (context) => {
+    const projectPath = await makeProject();
+    const outside = await makeProject();
+    await writeProjectConfig(outside, { logging: { level: "debug" } });
+
+    const linkPath = join(projectPath, "linked");
+    if (!(await tryCreateDirectoryLink(outside, linkPath))) {
+      context.skip("Directory links are not supported by this filesystem or environment.");
+      return;
+    }
+
+    try {
+      await expect(
+        loadConfig({
+          projectPath,
+          configFilePath: join(linkPath, DEFAULT_CONFIG_FILENAME),
+        }),
+      ).rejects.toBeInstanceOf(PermissionDeniedError);
+    } finally {
+      await removeDirectoryLink(linkPath);
+    }
+  });
+
+  it("rejects a directory at the configuration path", async () => {
+    const projectPath = await makeProject();
+    await mkdir(join(projectPath, DEFAULT_CONFIG_FILENAME));
+
+    await expect(loadConfig({ projectPath })).rejects.toBeInstanceOf(InvalidConfigurationError);
   });
 
   it("validates the resolved configuration at runtime", async () => {

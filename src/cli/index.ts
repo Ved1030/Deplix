@@ -2,7 +2,7 @@ import { pathToFileURL } from "node:url";
 import chalk from "chalk";
 import { Command, CommanderError } from "commander";
 import { EXIT_CODES, PRODUCT_NAME, VERSION } from "../constants/index.js";
-import { toErrorInfo } from "../errors/index.js";
+import { isDeplixError, toErrorInfo } from "../errors/index.js";
 
 const PRODUCT_DESCRIPTION =
   "Local-first deployment intelligence agent for detecting, diagnosing, fixing and deploying applications.";
@@ -70,6 +70,9 @@ export async function runCli(
 
     const info = toErrorInfo(error);
     process.stderr.write(`${chalk.red("Error:")} ${info.message}\n`);
+    if (isDeplixError(error) && error.code === "NOT_IMPLEMENTED") {
+      return EXIT_CODES.notImplemented;
+    }
     return EXIT_CODES.failure;
   }
 }

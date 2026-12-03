@@ -10,7 +10,6 @@
     "esModuleInterop": true,
     "resolveJsonModule": true,
     "forceConsistentCasingInFileNames": true,
-    "ignoreDeprecations": "6.0",
 
     "rootDir": ".",
     "outDir": "./dist",
@@ -29,7 +28,8 @@
     "noPropertyAccessFromIndexSignature": true,
 
     "types": ["node"],
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "ignoreDeprecations": "6.0"
   },
   "include": ["src/**/*.ts", "tests/**/*.ts", "tsup.config.ts", "vitest.config.ts"],
   "exclude": ["node_modules", "dist", "coverage", ".deplix"]

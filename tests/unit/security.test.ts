@@ -37,8 +37,28 @@ describe("redactSecrets", () => {
     expect(redacted).not.toContain("ghp_1234567890abcdefghij");
   });
 
+  it("redacts other authorization schemes and quoted named secrets", () => {
+    const redacted = redactSecrets(
+      'Authorization: Basic dXNlcjpwYXNz authorization: Token abcdef123456 client_secret="shhh1234"',
+    );
+    expect(redacted).not.toContain("dXNlcjpwYXNz");
+    expect(redacted).not.toContain("abcdef123456");
+    expect(redacted).not.toContain("shhh1234");
+  });
+
   it("leaves ordinary text intact", () => {
     expect(redactSecrets("deployment succeeded")).toBe("deployment succeeded");
+  });
+
+  it("never throws for non-string runtime values", () => {
+    const throwing = {
+      toString(): string {
+        throw new Error("cannot stringify");
+      },
+    };
+
+    expect(typeof redactSecrets(undefined as unknown as string)).toBe("string");
+    expect(typeof redactSecrets(throwing as unknown as string)).toBe("string");
   });
 });
 
@@ -54,7 +74,9 @@ describe("isSensitiveFieldName", () => {
       "database_password",
       "pwd",
       "privateKey",
+      "secretKey",
       "credentials",
+      "x-api-key",
     ];
 
     for (const name of sensitive) {
@@ -85,6 +107,35 @@ describe("redactSensitiveFields", () => {
       apiKey: "[REDACTED]",
       count: 2,
     });
+  });
+
+  it("redacts nested credential fields recursively", () => {
+    expect(
+      redactSensitiveFields({
+        database: { host: "localhost", password: "secret" },
+        providers: [{ name: "openai", apiKey: "key" }],
+      }),
+    ).toEqual({
+      database: { host: "localhost", password: "[REDACTED]" },
+      providers: [{ name: "openai", apiKey: "[REDACTED]" }],
+    });
+  });
+
+  it("handles cycles and prototype-like keys without polluting prototypes", () => {
+    const input: Record<string, unknown> = { name: "safe" };
+    input["self"] = input;
+
+    const result = redactSensitiveFields(input);
+    expect(result["self"]).toBe("[REDACTED]");
+
+    const parsed = JSON.parse('{"__proto__":{"polluted":true},"safe":1}') as Record<
+      string,
+      unknown
+    >;
+    const redacted = redactSensitiveFields(parsed);
+    expect(({} as Record<string, unknown>)["polluted"]).toBeUndefined();
+    expect(Object.getPrototypeOf(redacted)).toBe(Object.prototype);
+    expect(Object.prototype.hasOwnProperty.call(redacted, "__proto__")).toBe(true);
   });
 });
 

@@ -1,4 +1,4 @@
-import { mkdir, realpath, symlink, writeFile } from "node:fs/promises";
+import { mkdir, realpath, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -9,13 +9,19 @@ import {
 import {
   assertWithinProject,
   isDefaultIgnoredPath,
+  isSensitiveFilePath,
   isWithinDirectory,
   normalizeProjectPath,
   relativePathFrom,
   toProjectRelativePath,
   validateProjectDirectory,
 } from "../../src/utils/paths.js";
-import { createTempDir, removeTempDir } from "../helpers/temp.js";
+import {
+  createTempDir,
+  removeDirectoryLink,
+  removeTempDir,
+  tryCreateDirectoryLink,
+} from "../helpers/temp.js";
 
 const tempDirs: string[] = [];
 
@@ -108,25 +114,79 @@ describe("assertWithinProject", () => {
     );
   });
 
-  it.skipIf(process.platform === "win32")(
-    "resolves directory links to their real target",
-    async (context) => {
-      const base = await makeTemp();
-      const outside = await makeTemp();
-      const linkPath = join(base, "linked");
+  it("rejects directory-link escapes (symlink on POSIX, junction on Windows)", async (context) => {
+    const root = await makeTemp();
+    const project = join(root, "project");
+    const outside = join(root, "outside");
+    await mkdir(project);
+    await mkdir(outside);
 
-      try {
-        await symlink(outside, linkPath, "dir");
-      } catch {
-        context.skip();
-        return;
-      }
+    const linkPath = join(project, "linked");
+    if (!(await tryCreateDirectoryLink(outside, linkPath))) {
+      context.skip("Directory links are not supported by this filesystem or environment.");
+      return;
+    }
 
-      await expect(assertWithinProject(base, join(linkPath, "secret.txt"))).rejects.toBeInstanceOf(
-        PermissionDeniedError,
-      );
-    },
-  );
+    try {
+      await writeFile(join(outside, "secret.txt"), "secret", "utf8");
+
+      await expect(
+        assertWithinProject(project, join(linkPath, "secret.txt")),
+      ).rejects.toBeInstanceOf(PermissionDeniedError);
+      await expect(
+        assertWithinProject(project, join(linkPath, "missing.txt")),
+      ).rejects.toBeInstanceOf(PermissionDeniedError);
+      await expect(
+        toProjectRelativePath(project, join(linkPath, "secret.txt")),
+      ).rejects.toBeInstanceOf(PermissionDeniedError);
+    } finally {
+      await removeDirectoryLink(linkPath);
+    }
+  });
+
+  it("rejects dangling directory links instead of treating them as missing", async (context) => {
+    const root = await makeTemp();
+    const project = join(root, "project");
+    const outside = join(root, "outside");
+    await mkdir(project);
+    await mkdir(outside);
+
+    const linkPath = join(project, "linked");
+    if (!(await tryCreateDirectoryLink(outside, linkPath))) {
+      context.skip("Directory links are not supported by this filesystem or environment.");
+      return;
+    }
+
+    try {
+      await rm(outside, { recursive: true, force: true });
+
+      await expect(
+        assertWithinProject(project, join(linkPath, "future.txt")),
+      ).rejects.toBeInstanceOf(PermissionDeniedError);
+    } finally {
+      await removeDirectoryLink(linkPath);
+    }
+  });
+
+  it("accepts directory links that resolve inside the project", async (context) => {
+    const root = await makeTemp();
+    const project = join(root, "project");
+    const inside = join(project, "inside");
+    await mkdir(inside, { recursive: true });
+
+    const linkPath = join(project, "inside-link");
+    if (!(await tryCreateDirectoryLink(inside, linkPath))) {
+      context.skip("Directory links are not supported by this filesystem or environment.");
+      return;
+    }
+
+    try {
+      const resolved = await assertWithinProject(project, join(linkPath, "safe.txt"));
+      expect(resolved).toBe(join(await realpath(inside), "safe.txt"));
+    } finally {
+      await removeDirectoryLink(linkPath);
+    }
+  });
 
   it("rejects empty target input", async () => {
     const base = await makeTemp();
@@ -157,10 +217,41 @@ describe("isDefaultIgnoredPath", () => {
     expect(isDefaultIgnoredPath("coverage/report.html")).toBe(true);
     expect(isDefaultIgnoredPath("package-lock.json")).toBe(true);
     expect(isDefaultIgnoredPath("./node_modules/pkg/index.js")).toBe(true);
+    expect(isDefaultIgnoredPath("src\\node_modules\\pkg\\index.js")).toBe(true);
+  });
+
+  it("matches default exclusions case-insensitively", () => {
+    expect(isDefaultIgnoredPath("NODE_MODULES/pkg/index.js")).toBe(true);
+    expect(isDefaultIgnoredPath(".GIT/config")).toBe(true);
+    expect(isDefaultIgnoredPath("PACKAGE-LOCK.JSON")).toBe(true);
+  });
+
+  it("excludes common credential files by default", () => {
+    expect(isDefaultIgnoredPath(".env")).toBe(true);
+    expect(isDefaultIgnoredPath(".env.local")).toBe(true);
+    expect(isDefaultIgnoredPath("deploy/.env.production")).toBe(true);
+    expect(isDefaultIgnoredPath(".npmrc")).toBe(true);
+    expect(isDefaultIgnoredPath("keys/server.pem")).toBe(true);
+    expect(isDefaultIgnoredPath("id_ed25519")).toBe(true);
   });
 
   it("allows ordinary project files", () => {
     expect(isDefaultIgnoredPath("src/index.ts")).toBe(false);
+    expect(isDefaultIgnoredPath("environment.ts")).toBe(false);
     expect(isDefaultIgnoredPath("")).toBe(false);
+  });
+});
+
+describe("isSensitiveFilePath", () => {
+  it("detects credential-like file names", () => {
+    expect(isSensitiveFilePath(".env")).toBe(true);
+    expect(isSensitiveFilePath("config/.env.staging")).toBe(true);
+    expect(isSensitiveFilePath(".git-credentials")).toBe(true);
+    expect(isSensitiveFilePath("private.pfx")).toBe(true);
+  });
+
+  it("does not flag ordinary files", () => {
+    expect(isSensitiveFilePath("src/config.ts")).toBe(false);
+    expect(isSensitiveFilePath("environment.md")).toBe(false);
   });
 });

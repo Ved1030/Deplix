@@ -105,4 +105,49 @@ describe("toErrorInfo", () => {
     expect(info.message).not.toContain("abc123456789");
     expect(info.message).toContain("[REDACTED]");
   });
+
+  it("does not expose causes, details or stacks", () => {
+    const error = new InvalidInputError("bad input", {
+      cause: new Error("password=hunter2"),
+      details: { apiKey: "secret-value" },
+    });
+
+    const info = toErrorInfo(error);
+    expect(info).toEqual({
+      name: "InvalidInputError",
+      code: "INVALID_INPUT",
+      message: "bad input",
+    });
+    expect(info).not.toHaveProperty("cause");
+    expect(info).not.toHaveProperty("details");
+    expect(info).not.toHaveProperty("stack");
+    expect(JSON.stringify(info)).not.toContain("hunter2");
+    expect(JSON.stringify(info)).not.toContain("secret-value");
+  });
+
+  it("serializes hostile and unusual unknown values safely", () => {
+    const throwing = {
+      toString(): string {
+        throw new Error("cannot stringify");
+      },
+    };
+
+    for (const value of [null, undefined, 42, false, Symbol("x"), throwing]) {
+      const info = toErrorInfo(value);
+      expect(typeof info.message).toBe("string");
+      expect(() => JSON.stringify(info)).not.toThrow();
+    }
+  });
+
+  it("handles circular causes without recursing", () => {
+    const cause = new Error("root");
+    Object.defineProperty(cause, "cause", { value: cause, configurable: true });
+    const error = new InvalidInputError("wrapped", { cause });
+
+    expect(toErrorInfo(error)).toEqual({
+      name: "InvalidInputError",
+      code: "INVALID_INPUT",
+      message: "wrapped",
+    });
+  });
 });

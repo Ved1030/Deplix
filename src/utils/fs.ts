@@ -1,6 +1,8 @@
-import { readFile, stat } from "node:fs/promises";
+import { open, stat } from "node:fs/promises";
 import { DEFAULT_MAX_FILE_SIZE } from "../constants/index.js";
 import { FilesystemError, InvalidInputError, isDeplixError } from "../errors/index.js";
+
+const READ_CHUNK_SIZE = 64 * 1024;
 
 /** Options shared by safe file readers. */
 export interface ReadFileOptions {
@@ -16,41 +18,62 @@ function resolveMaxBytes(options: ReadFileOptions): number {
   return maxBytes;
 }
 
-async function assertReadableFile(filePath: string, maxBytes: number): Promise<void> {
-  let stats;
-  try {
-    stats = await stat(filePath);
-  } catch (error) {
-    throw new FilesystemError(`Unable to access file: ${filePath}`, { cause: error });
-  }
-
-  if (!stats.isFile()) {
-    throw new FilesystemError(`Expected a regular file: ${filePath}`);
-  }
-
-  if (stats.size > maxBytes) {
-    throw new FilesystemError(`File exceeds the maximum allowed size: ${filePath}`, {
-      details: { size: stats.size, maxBytes },
-    });
-  }
-}
-
 /**
- * Reads a UTF-8 text file after checking that it is a regular file within the
- * configured size limit. Filesystem failures are wrapped in a Deplix error.
+ * Reads a UTF-8 text file through a single file descriptor. Type, size and
+ * content are checked on the same descriptor, so a file that grows after the
+ * initial check still cannot exceed `maxBytes`. Filesystem failures are wrapped
+ * in a Deplix error. This does not protect against a path being replaced before
+ * it is opened; callers must validate project boundaries separately.
  */
 export async function safeReadText(
   filePath: string,
   options: ReadFileOptions = {},
 ): Promise<string> {
   const maxBytes = resolveMaxBytes(options);
-  await assertReadableFile(filePath, maxBytes);
+
+  let handle;
+  try {
+    handle = await open(filePath, "r");
+  } catch (error) {
+    throw new FilesystemError(`Unable to access file: ${filePath}`, { cause: error });
+  }
 
   try {
-    return await readFile(filePath, "utf8");
+    const stats = await handle.stat();
+
+    if (!stats.isFile()) {
+      throw new FilesystemError(`Expected a regular file: ${filePath}`);
+    }
+
+    if (stats.size > maxBytes) {
+      throw new FilesystemError(`File exceeds the maximum allowed size: ${filePath}`, {
+        details: { size: stats.size, maxBytes },
+      });
+    }
+
+    const chunkSize = Math.min(READ_CHUNK_SIZE, Math.max(1, maxBytes + 1));
+    const buffer = Buffer.allocUnsafe(chunkSize);
+    const chunks: Buffer[] = [];
+    let totalBytes = 0;
+
+    for (;;) {
+      const { bytesRead } = await handle.read(buffer, 0, chunkSize, null);
+      if (bytesRead === 0) break;
+      totalBytes += bytesRead;
+      if (totalBytes > maxBytes) {
+        throw new FilesystemError(`File exceeds the maximum allowed size: ${filePath}`, {
+          details: { maxBytes },
+        });
+      }
+      chunks.push(Buffer.from(buffer.subarray(0, bytesRead)));
+    }
+
+    return Buffer.concat(chunks, totalBytes).toString("utf8");
   } catch (error) {
     if (isDeplixError(error)) throw error;
     throw new FilesystemError(`Failed to read file: ${filePath}`, { cause: error });
+  } finally {
+    await handle.close().catch(() => undefined);
   }
 }
 
@@ -71,30 +94,31 @@ export async function safeReadJson<T = unknown>(
   }
 }
 
+/**
+ * Returns file information when the path exists, `undefined` when it does not,
+ * and throws a {@link FilesystemError} for any other failure. Security-sensitive
+ * callers must use this instead of treating every stat failure as "missing".
+ */
+export async function statIfExists(target: string) {
+  try {
+    return await stat(target);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    throw new FilesystemError(`Unable to access path: ${target}`, { cause: error });
+  }
+}
+
 /** Returns true when the path exists and is accessible. */
 export async function pathExists(target: string): Promise<boolean> {
-  try {
-    await stat(target);
-    return true;
-  } catch {
-    return false;
-  }
+  return (await statIfExists(target)) !== undefined;
 }
 
 /** Returns true when the path exists and is a regular file. */
 export async function fileExists(target: string): Promise<boolean> {
-  try {
-    return (await stat(target)).isFile();
-  } catch {
-    return false;
-  }
+  return (await statIfExists(target))?.isFile() ?? false;
 }
 
 /** Returns true when the path exists and is a directory. */
 export async function directoryExists(target: string): Promise<boolean> {
-  try {
-    return (await stat(target)).isDirectory();
-  } catch {
-    return false;
-  }
+  return (await statIfExists(target))?.isDirectory() ?? false;
 }

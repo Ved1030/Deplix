@@ -19,7 +19,7 @@ export interface LoggerOptions {
   /** Custom sink. Defaults to stdout/stderr. */
   sink?: LogSink;
   /** Environment used for NO_COLOR detection. Defaults to process.env. */
-  env?: NodeJS.ProcessEnv;
+  env?: Readonly<Record<string, string | undefined>>;
   /** Whether the output stream is interactive. Defaults to process.stdout.isTTY. */
   isTTY?: boolean;
 }

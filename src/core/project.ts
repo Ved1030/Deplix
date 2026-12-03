@@ -1,6 +1,8 @@
 import { join } from "node:path";
+import { FilesystemError } from "../errors/index.js";
 import type { ProjectInfo } from "../types/index.js";
-import { fileExists, safeReadJson } from "../utils/fs.js";
+import { safeReadJson, statIfExists } from "../utils/fs.js";
+import { assertWithinProject } from "../utils/paths.js";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -11,9 +13,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * scan the repository or infer frameworks; detection belongs to a later phase.
  */
 export async function readProjectInfo(projectPath: string): Promise<ProjectInfo> {
-  const packageJsonPath = join(projectPath, "package.json");
-  const hasPackageJson = await fileExists(packageJsonPath);
+  const packageJsonPath = await assertWithinProject(projectPath, join(projectPath, "package.json"));
+  const packageJsonStats = await statIfExists(packageJsonPath);
 
+  if (packageJsonStats !== undefined && !packageJsonStats.isFile()) {
+    throw new FilesystemError(`Expected package.json to be a regular file: ${packageJsonPath}`);
+  }
+
+  const hasPackageJson = packageJsonStats?.isFile() === true;
   let name: string | undefined;
   let version: string | undefined;
 

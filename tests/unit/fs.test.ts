@@ -7,6 +7,7 @@ import {
   pathExists,
   safeReadJson,
   safeReadText,
+  statIfExists,
 } from "../../src/utils/fs.js";
 import { createTempDir, removeTempDir, writeTextFile } from "../helpers/temp.js";
 
@@ -54,9 +55,26 @@ describe("safeReadText", () => {
     const filePath = join(base, "file.txt");
     await writeTextFile(filePath, "hello");
 
-    await expect(safeReadText(filePath, { maxBytes: -1 })).rejects.toBeInstanceOf(
-      InvalidInputError,
-    );
+    for (const maxBytes of [-1, Number.NaN, Number.POSITIVE_INFINITY]) {
+      await expect(safeReadText(filePath, { maxBytes })).rejects.toBeInstanceOf(InvalidInputError);
+    }
+  });
+
+  it("accepts files exactly at the size limit and rejects zero-byte limits for non-empty files", async () => {
+    const base = await makeTemp();
+    const filePath = join(base, "file.txt");
+    await writeTextFile(filePath, "hello");
+
+    await expect(safeReadText(filePath, { maxBytes: 5 })).resolves.toBe("hello");
+    await expect(safeReadText(filePath, { maxBytes: 0 })).rejects.toBeInstanceOf(FilesystemError);
+  });
+
+  it("supports an empty file with a zero-byte limit", async () => {
+    const base = await makeTemp();
+    const filePath = join(base, "empty.txt");
+    await writeTextFile(filePath, "");
+
+    await expect(safeReadText(filePath, { maxBytes: 0 })).resolves.toBe("");
   });
 });
 
@@ -96,5 +114,7 @@ describe("existence helpers", () => {
     await expect(directoryExists(filePath)).resolves.toBe(false);
     await expect(directoryExists(base)).resolves.toBe(true);
     await expect(pathExists(join(base, "missing"))).resolves.toBe(false);
+    await expect(statIfExists(join(base, "missing"))).resolves.toBeUndefined();
+    await expect(statIfExists(filePath)).resolves.toMatchObject({ size: 7 });
   });
 });

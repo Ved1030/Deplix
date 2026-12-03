@@ -3,6 +3,9 @@ import { AI_PROVIDER_IDS, REPAIR_MODES } from "../constants/index.js";
 
 const nonEmptyString = z.string().min(1);
 const stringList = z.array(nonEmptyString);
+const environmentVariableName = z
+  .string()
+  .regex(/^[A-Za-z_][A-Za-z0-9_]*$/, "Must be a valid environment variable name.");
 
 export const logLevelSchema = z.enum(["debug", "info", "warn", "error", "silent"]);
 
@@ -32,7 +35,7 @@ export const permissionSettingsSchema = z.strictObject({
 export const aiProviderConfigSchema = z.strictObject({
   provider: z.enum(AI_PROVIDER_IDS),
   model: nonEmptyString.optional(),
-  apiKeyEnvVar: nonEmptyString.optional(),
+  apiKeyEnvVar: environmentVariableName.optional(),
   baseUrl: z.url().optional(),
 });
 

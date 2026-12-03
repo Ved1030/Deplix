@@ -69,10 +69,26 @@ const SENSITIVE_FIELD_SUFFIXES = [
   "privatekey",
 ] as const;
 
-const SENSITIVE_FIELD_NAMES = new Set(["authorization", "auth"]);
+const SENSITIVE_FIELD_NAMES = new Set(["authorization", "auth", "secretkey"]);
+
+const MAX_REDACTION_DEPTH = 10;
 
 function normalizeFieldName(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function safeString(value: unknown): string {
+  try {
+    return String(value);
+  } catch {
+    return "[unserializable value]";
+  }
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== "object" || value === null) return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
 }
 
 /**
@@ -93,6 +109,10 @@ export function isSensitiveFieldName(name: string): boolean {
  * redaction.
  */
 export function redactSecrets(input: string): string {
+  if (typeof input !== "string") {
+    input = safeString(input);
+  }
+
   let output = input;
   for (const rule of REDACTION_RULES) {
     output = output.replace(rule.pattern, rule.replacement);
@@ -100,13 +120,54 @@ export function redactSecrets(input: string): string {
   return output;
 }
 
-/** Redacts values whose object keys look like credential fields. */
+function redactValue(value: unknown, seen: WeakSet<object>, depth: number): unknown {
+  if (depth >= MAX_REDACTION_DEPTH) return "[REDACTED]";
+
+  if (Array.isArray(value)) {
+    if (seen.has(value)) return "[REDACTED]";
+    seen.add(value);
+    return value.map((item) => redactValue(item, seen, depth + 1));
+  }
+
+  if (isPlainRecord(value)) {
+    if (seen.has(value)) return "[REDACTED]";
+    seen.add(value);
+    return redactRecord(value, seen, depth + 1);
+  }
+
+  return value;
+}
+
+function redactRecord(
+  values: Readonly<Record<string, unknown>>,
+  seen: WeakSet<object>,
+  depth: number,
+): Record<string, unknown> {
+  const result: Record<string, unknown> = {};
+
+  for (const [key, value] of Object.entries(values)) {
+    const redacted = isSensitiveFieldName(key) ? "[REDACTED]" : redactValue(value, seen, depth);
+    Object.defineProperty(result, key, {
+      value: redacted,
+      enumerable: true,
+      configurable: true,
+      writable: true,
+    });
+  }
+
+  return result;
+}
+
+/**
+ * Recursively redacts values whose object keys look like credential fields.
+ * Nested plain objects and arrays are traversed with a depth limit, and cyclic
+ * structures are replaced with a redaction marker. Non-plain objects such as
+ * `Date` instances are preserved as-is.
+ */
 export function redactSensitiveFields(
   values: Readonly<Record<string, unknown>>,
 ): Record<string, unknown> {
-  const result: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(values)) {
-    result[key] = isSensitiveFieldName(key) ? "[REDACTED]" : value;
-  }
-  return result;
+  const seen = new WeakSet<object>();
+  seen.add(values);
+  return redactRecord(values, seen, 0);
 }

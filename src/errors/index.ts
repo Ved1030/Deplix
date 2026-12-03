@@ -112,16 +112,33 @@ export function isDeplixError(error: unknown): error is DeplixError {
   return error instanceof DeplixError;
 }
 
+function safeMessage(error: Error): string {
+  try {
+    return String(error.message);
+  } catch {
+    return "[unserializable error message]";
+  }
+}
+
+function safeString(value: unknown): string {
+  try {
+    return String(value);
+  } catch {
+    return "[unserializable error]";
+  }
+}
+
 /**
- * Converts an unknown thrown value into safe, serializable information. Messages
- * are passed through pattern-based redaction before being returned.
+ * Converts an unknown thrown value into safe, serializable information. Raw
+ * causes, details and stacks are intentionally excluded. Messages are passed
+ * through pattern-based redaction before being returned.
  */
 export function toErrorInfo(error: unknown): SafeErrorInfo {
   if (error instanceof DeplixError) {
     return {
       name: error.name,
       code: error.code,
-      message: redactSecrets(error.message),
+      message: redactSecrets(safeMessage(error)),
     };
   }
 
@@ -129,13 +146,13 @@ export function toErrorInfo(error: unknown): SafeErrorInfo {
     return {
       name: error.name,
       code: "UNKNOWN",
-      message: redactSecrets(error.message),
+      message: redactSecrets(safeMessage(error)),
     };
   }
 
   return {
     name: "UnknownError",
     code: "UNKNOWN",
-    message: redactSecrets(String(error)),
+    message: redactSecrets(safeString(error)),
   };
 }

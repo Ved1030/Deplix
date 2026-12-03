@@ -85,25 +85,33 @@ export class Deplix {
   }
 
   /**
-   * Placeholder for the future deployment scanner. Always rejects until the
-   * scanning engine is implemented.
+   * Placeholder for the future deployment scanner. Always rejects with
+   * `NOT_IMPLEMENTED` until the scanning engine is implemented.
    */
   async scan(_options?: ScanOptions): Promise<never> {
-    this.requireConfig();
     throw new FeatureNotImplementedError(
       "Deployment scanning is not implemented yet. It will be added in a later phase.",
     );
   }
 
   /**
-   * Placeholder for the future repair engine. Always rejects until repairs are
-   * implemented.
+   * Placeholder for the future fix engine. Always rejects with `NOT_IMPLEMENTED`
+   * until fixes are implemented.
    */
-  async repair(_options?: RepairOptions): Promise<never> {
-    this.requireConfig();
+  async fix(_options?: RepairOptions): Promise<never> {
     throw new FeatureNotImplementedError(
-      "The repair engine is not implemented yet. It will be added in a later phase.",
+      "The fix engine is not implemented yet. It will be added in a later phase.",
     );
+  }
+
+  /**
+   * Backwards-compatible alias for {@link Deplix.fix}.
+   *
+   * @deprecated Use {@link Deplix.fix}. This alias is kept only for callers of
+   * the Phase 1 preview API and may be removed before the stable release.
+   */
+  async repair(options?: RepairOptions): Promise<never> {
+    return this.fix(options);
   }
 
   private async performInitialization(): Promise<this> {

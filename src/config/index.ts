@@ -15,7 +15,8 @@ import type {
   PartialDeepConfig,
   RepairSettings,
 } from "../types/index.js";
-import { fileExists, safeReadJson } from "../utils/fs.js";
+import { safeReadJson, statIfExists } from "../utils/fs.js";
+import { assertWithinProject } from "../utils/paths.js";
 import {
   configFileSchema,
   configOverridesSchema,
@@ -203,9 +204,20 @@ function invalidConfig(message: string, error: ZodError): InvalidConfigurationEr
 export async function loadConfig(options: LoadConfigOptions): Promise<DeplixConfig> {
   const projectPath = path.resolve(options.projectPath);
   const pending = createPendingConfig();
-  const configFilePath = options.configFilePath ?? path.join(projectPath, DEFAULT_CONFIG_FILENAME);
+  const requestedConfigPath =
+    options.configFilePath === undefined
+      ? path.join(projectPath, DEFAULT_CONFIG_FILENAME)
+      : path.resolve(projectPath, options.configFilePath);
+  const configFilePath = await assertWithinProject(projectPath, requestedConfigPath);
+  const configStats = await statIfExists(configFilePath);
 
-  if (await fileExists(configFilePath)) {
+  if (configStats !== undefined) {
+    if (!configStats.isFile()) {
+      throw new InvalidConfigurationError(
+        `Configuration path is not a regular file: ${configFilePath}`,
+      );
+    }
+
     let fileContents: unknown;
     try {
       fileContents = await safeReadJson(configFilePath);

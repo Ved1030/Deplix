@@ -1,4 +1,4 @@
-import { readdir, realpath } from "node:fs/promises";
+import { mkdir, readdir, realpath } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { Deplix } from "../../src/core/index.js";
@@ -6,6 +6,7 @@ import { DEFAULT_CONFIG_FILENAME, VERSION } from "../../src/constants/index.js";
 import {
   DeplixError,
   FeatureNotImplementedError,
+  FilesystemError,
   InvalidInputError,
   InvalidProjectPathError,
 } from "../../src/errors/index.js";
@@ -135,24 +136,37 @@ describe("Deplix initialization", () => {
     await expect(deplix.initialize()).rejects.toBeInstanceOf(InvalidInputError);
     expect(deplix.isInitialized).toBe(false);
   });
+
+  it("fails closed when package.json is not a regular file", async () => {
+    const projectPath = await makeProject();
+    await mkdir(join(projectPath, "package.json"));
+    const deplix = new Deplix({ projectPath });
+
+    await expect(deplix.initialize()).rejects.toBeInstanceOf(FilesystemError);
+    expect(deplix.isInitialized).toBe(false);
+  });
 });
 
 describe("Deplix future features", () => {
-  it("rejects scan and repair before initialization", async () => {
+  it("rejects unimplemented features with NOT_IMPLEMENTED before initialization", async () => {
     const deplix = new Deplix();
 
-    await expect(deplix.scan()).rejects.toMatchObject({ code: "NOT_INITIALIZED" });
+    await expect(deplix.scan()).rejects.toMatchObject({ code: "NOT_IMPLEMENTED" });
+    await expect(deplix.fix({ mode: "basic" })).rejects.toMatchObject({
+      code: "NOT_IMPLEMENTED",
+    });
     await expect(deplix.repair({ mode: "basic" })).rejects.toMatchObject({
-      code: "NOT_INITIALIZED",
+      code: "NOT_IMPLEMENTED",
     });
   });
 
-  it("reports that scanning and repair are not implemented", async () => {
+  it("reports that scanning and fixes are not implemented", async () => {
     const projectPath = await makeProject();
     const deplix = new Deplix({ projectPath });
     await deplix.initialize();
 
     await expect(deplix.scan()).rejects.toBeInstanceOf(FeatureNotImplementedError);
+    await expect(deplix.fix({ mode: "basic" })).rejects.toBeInstanceOf(FeatureNotImplementedError);
     await expect(deplix.repair({ mode: "basic" })).rejects.toBeInstanceOf(
       FeatureNotImplementedError,
     );
