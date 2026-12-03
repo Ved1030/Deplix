@@ -1,5 +1,8 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { createMockCliContext, createTestPermissionPromptRequest } from "../../../helpers/fixtures.js";
+import {
+  createMockCliContext,
+  createTestPermissionPromptRequest,
+} from "../../../helpers/fixtures.js";
 
 vi.mock("@clack/prompts", () => ({
   select: vi.fn().mockResolvedValue("option1"),
@@ -81,7 +84,10 @@ describe("Permission Prompts", () => {
       mockIsCancelled.mockReturnValue(false);
 
       const result = await promptPermission(
-        createTestPermissionPromptRequest({ operation: "modify-file", reason: "Need to modify file" }),
+        createTestPermissionPromptRequest({
+          operation: "modify-file",
+          reason: "Need to modify file",
+        }),
         mockContext.output,
         mockContext.cancellationToken,
         mockSettings,
@@ -140,7 +146,9 @@ describe("Permission Prompts", () => {
       );
 
       expect(mockContext.output.info).toHaveBeenCalledWith("Reversible: Yes");
-      expect(mockContext.output.warning).toHaveBeenCalledWith("If denied: Operation will not complete");
+      expect(mockContext.output.warning).toHaveBeenCalledWith(
+        "If denied: Operation will not complete",
+      );
     });
 
     it("returns granted: false when user cancels", async () => {
@@ -177,9 +185,7 @@ describe("Permission Prompts", () => {
   describe("promptPermissions", () => {
     it("prompts for multiple permissions and stops on first denial", async () => {
       const { promptPermissions } = await import("../../../../src/cli/prompts/permissions.js");
-      mockPromptConfirm
-        .mockResolvedValueOnce(true)
-        .mockResolvedValueOnce(false);
+      mockPromptConfirm.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
       mockIsCancelled.mockReturnValue(false);
 
       const requests = [
@@ -187,7 +193,12 @@ describe("Permission Prompts", () => {
         createTestPermissionPromptRequest({ operation: "execute-command", reason: "Second" }),
       ];
 
-      const result = await promptPermissions(requests, mockContext.output, mockContext.cancellationToken, mockSettings);
+      const result = await promptPermissions(
+        requests,
+        mockContext.output,
+        mockContext.cancellationToken,
+        mockSettings,
+      );
 
       expect(result.size).toBe(2);
       expect(result.get("modify-file")).toEqual({ granted: true });
@@ -204,7 +215,12 @@ describe("Permission Prompts", () => {
         createTestPermissionPromptRequest({ operation: "execute-command", reason: "Second" }),
       ];
 
-      const result = await promptPermissions(requests, mockContext.output, mockContext.cancellationToken, mockSettings);
+      const result = await promptPermissions(
+        requests,
+        mockContext.output,
+        mockContext.cancellationToken,
+        mockSettings,
+      );
 
       expect(result.size).toBe(1);
       expect(mockPromptConfirm).toHaveBeenCalledTimes(1);
@@ -230,11 +246,16 @@ describe("Permission Prompts", () => {
 
   describe("promptPermissionConfiguration", () => {
     it("shows current permissions and info message", async () => {
-      const { promptPermissionConfiguration } = await import("../../../../src/cli/prompts/permissions.js");
+      const { promptPermissionConfiguration } =
+        await import("../../../../src/cli/prompts/permissions.js");
       mockPromptSelect.mockResolvedValue("continue");
       mockIsCancelled.mockReturnValue(false);
 
-      const result = await promptPermissionConfiguration(mockSettings, mockContext.output, mockContext.cancellationToken);
+      const result = await promptPermissionConfiguration(
+        mockSettings,
+        mockContext.output,
+        mockContext.cancellationToken,
+      );
 
       expect(result).toBe(mockSettings);
       expect(mockContext.output.heading).toHaveBeenCalledWith("Permission Configuration");

@@ -1,23 +1,60 @@
 import { describe, expect, it } from "vitest";
 import { Command } from "commander";
-import { buildCommands, FEATURE_AVAILABILITY, createErrorResponse } from "../../../src/cli/router.js";
+import {
+  buildCommands,
+  FEATURE_AVAILABILITY,
+  createErrorResponse,
+} from "../../../src/cli/router.js";
 import { createMockCliContext } from "../../helpers/fixtures.js";
 
 describe("CLI Router", () => {
   describe("FEATURE_AVAILABILITY", () => {
     it("contains all expected features with correct metadata", () => {
       expect(FEATURE_AVAILABILITY["scan"]).toEqual({ implemented: false, plannedPhase: "Phase 3" });
-      expect(FEATURE_AVAILABILITY["basicFix"]).toEqual({ implemented: false, plannedPhase: "Phase 5" });
-      expect(FEATURE_AVAILABILITY["diagnostics"]).toEqual({ implemented: false, plannedPhase: "Phase 4" });
-      expect(FEATURE_AVAILABILITY["aiFix"]).toEqual({ implemented: false, plannedPhase: "Phase 9–10" });
-      expect(FEATURE_AVAILABILITY["verify"]).toEqual({ implemented: false, plannedPhase: "Phase 6" });
-      expect(FEATURE_AVAILABILITY["rollback"]).toEqual({ implemented: false, plannedPhase: "Phase 6" });
-      expect(FEATURE_AVAILABILITY["infrastructureIntel"]).toEqual({ implemented: false, plannedPhase: "Phase 7" });
-      expect(FEATURE_AVAILABILITY["environmentComparison"]).toEqual({ implemented: false, plannedPhase: "Phase 8" });
-      expect(FEATURE_AVAILABILITY["aiIntegration"]).toEqual({ implemented: false, plannedPhase: "Phase 9–10" });
-      expect(FEATURE_AVAILABILITY["securityHardening"]).toEqual({ implemented: false, plannedPhase: "Phase 11" });
-      expect(FEATURE_AVAILABILITY["reporting"]).toEqual({ implemented: false, plannedPhase: "Phase 12" });
-      expect(FEATURE_AVAILABILITY["cicdIntegration"]).toEqual({ implemented: false, plannedPhase: "Phase 13" });
+      expect(FEATURE_AVAILABILITY["basicFix"]).toEqual({
+        implemented: false,
+        plannedPhase: "Phase 5",
+      });
+      expect(FEATURE_AVAILABILITY["diagnostics"]).toEqual({
+        implemented: false,
+        plannedPhase: "Phase 4",
+      });
+      expect(FEATURE_AVAILABILITY["aiFix"]).toEqual({
+        implemented: false,
+        plannedPhase: "Phase 9–10",
+      });
+      expect(FEATURE_AVAILABILITY["verify"]).toEqual({
+        implemented: false,
+        plannedPhase: "Phase 6",
+      });
+      expect(FEATURE_AVAILABILITY["rollback"]).toEqual({
+        implemented: false,
+        plannedPhase: "Phase 6",
+      });
+      expect(FEATURE_AVAILABILITY["infrastructureIntel"]).toEqual({
+        implemented: false,
+        plannedPhase: "Phase 7",
+      });
+      expect(FEATURE_AVAILABILITY["environmentComparison"]).toEqual({
+        implemented: false,
+        plannedPhase: "Phase 8",
+      });
+      expect(FEATURE_AVAILABILITY["aiIntegration"]).toEqual({
+        implemented: false,
+        plannedPhase: "Phase 9–10",
+      });
+      expect(FEATURE_AVAILABILITY["securityHardening"]).toEqual({
+        implemented: false,
+        plannedPhase: "Phase 11",
+      });
+      expect(FEATURE_AVAILABILITY["reporting"]).toEqual({
+        implemented: false,
+        plannedPhase: "Phase 12",
+      });
+      expect(FEATURE_AVAILABILITY["cicdIntegration"]).toEqual({
+        implemented: false,
+        plannedPhase: "Phase 13",
+      });
     });
   });
 
@@ -195,7 +232,8 @@ describe("CLI Router", () => {
     });
 
     it("executes unimplemented command handlers and returns not implemented response", async () => {
-      const { handleInfoCommand, handleConfigShowCommand, handleConfigValidateCommand } = await import("../../../src/cli/router.js");
+      const { handleInfoCommand, handleConfigShowCommand, handleConfigValidateCommand } =
+        await import("../../../src/cli/router.js");
       const context = createMockCliContext({ interactionMode: "json" });
 
       const program = new Command();

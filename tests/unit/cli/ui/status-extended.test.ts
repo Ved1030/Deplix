@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { 
-  renderStatusDisplay, 
-  createStatusItem, 
-  createStatusHeader, 
-  formatBoolean, 
-  formatFeatureStatus 
+import {
+  renderStatusDisplay,
+  createStatusItem,
+  createStatusHeader,
+  formatBoolean,
+  formatFeatureStatus,
 } from "../../../../src/cli/ui/status.js";
 
 type StatusType = "error" | "warning" | "info" | "success" | "neutral";
@@ -20,7 +20,7 @@ describe("Status Extended", () => {
         { label: "Neutral", value: "PENDING", type: "neutral" },
         { label: "Default", value: "DEFAULT" }, // no type
       ];
-      
+
       const result = renderStatusDisplay({ title: "Test Status", items });
       expect(result).toContain("Test Status");
       expect(result).toContain("Success");
@@ -38,7 +38,7 @@ describe("Status Extended", () => {
         { label: "Section 2", value: "", isHeader: true },
         { label: "Item 2", value: "Value 2" },
       ];
-      
+
       const result = renderStatusDisplay({ items });
       expect(result).toContain("Section 1");
       expect(result).toContain("Section 2");
@@ -50,7 +50,7 @@ describe("Status Extended", () => {
         { label: "Hidden", value: undefined },
         { label: "Also Visible", value: "Also" },
       ];
-      
+
       const result = renderStatusDisplay({ items });
       expect(result).toContain("Visible");
       expect(result).not.toContain("Hidden");
@@ -58,10 +58,8 @@ describe("Status Extended", () => {
     });
 
     it("handles compact mode", () => {
-      const items = [
-        { label: "Item", value: "Value" },
-      ];
-      
+      const items = [{ label: "Item", value: "Value" }];
+
       const result = renderStatusDisplay({ items, compact: true });
       expect(result).toContain("Item");
       expect(result).toContain("Value");
@@ -73,10 +71,10 @@ describe("Status Extended", () => {
     });
 
     it("handles title with compact mode", () => {
-      const result = renderStatusDisplay({ 
-        title: "Compact Status", 
-        items: [{ label: "A", value: "B" }], 
-        compact: true 
+      const result = renderStatusDisplay({
+        title: "Compact Status",
+        items: [{ label: "A", value: "B" }],
+        compact: true,
       });
       expect(result).toContain("Compact Status");
     });
@@ -84,7 +82,7 @@ describe("Status Extended", () => {
     it("wraps long lines in non-compact mode", () => {
       const longText = "This is a very long label that should be wrapped";
       const items = [{ label: longText, value: "Value" }];
-      
+
       const result = renderStatusDisplay({ items, compact: false });
       expect(result).toContain(longText);
     });

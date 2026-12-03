@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { 
-  renderFinding, 
-  renderFindings, 
-  renderFindingsCompact, 
-  createJsonFindingRenderer 
+import {
+  renderFinding,
+  renderFindings,
+  renderFindingsCompact,
+  createJsonFindingRenderer,
 } from "../../../../src/cli/ui/diagnostics.js";
-import type { DiagnosticFinding, DiagnosticSeverity, FileLocation, DiagnosticEvidence } from "../../../../src/types/index.js";
+import type {
+  DiagnosticFinding,
+  DiagnosticSeverity,
+  FileLocation,
+  DiagnosticEvidence,
+} from "../../../../src/types/index.js";
 
 function createMockFinding(overrides: Partial<DiagnosticFinding> = {}): DiagnosticFinding {
   const baseFinding: DiagnosticFinding = {
@@ -16,10 +21,10 @@ function createMockFinding(overrides: Partial<DiagnosticFinding> = {}): Diagnost
     severity: "error",
     category: "configuration",
     evidence: [],
-    location: { 
-      relativePath: "test.ts", 
-      line: 1, 
-      column: 1 
+    location: {
+      relativePath: "test.ts",
+      line: 1,
+      column: 1,
     },
     repairAvailable: false,
     confidence: 0.9,
@@ -50,7 +55,7 @@ describe("Diagnostics Extended", () => {
   describe("renderFinding", () => {
     it("renders finding with all severity levels", () => {
       const severities: DiagnosticSeverity[] = ["critical", "error", "warning", "info"];
-      
+
       for (const severity of severities) {
         const finding = createMockFinding({ severity });
         const result = renderFinding(finding);
@@ -85,32 +90,32 @@ describe("Diagnostics Extended", () => {
     });
 
     it("renders finding with location", () => {
-      const finding = createMockFinding({ 
-        location: createMockLocation({ line: 10, column: 5 }) 
+      const finding = createMockFinding({
+        location: createMockLocation({ line: 10, column: 5 }),
       });
       const result = renderFinding(finding);
       expect(result).toContain("test.ts:10:5");
     });
 
     it("renders finding with location but no column", () => {
-      const finding = createMockFinding({ 
-        location: { relativePath: "test.ts", line: 10 } 
+      const finding = createMockFinding({
+        location: { relativePath: "test.ts", line: 10 },
       });
       const result = renderFinding(finding);
       expect(result).toContain("test.ts:10");
     });
 
     it("renders finding with location but no line", () => {
-      const finding = createMockFinding({ 
-        location: { relativePath: "test.ts" } 
+      const finding = createMockFinding({
+        location: { relativePath: "test.ts" },
       });
       const result = renderFinding(finding);
       expect(result).toContain("test.ts");
     });
 
     it("renders finding with evidence", () => {
-      const finding = createMockFinding({ 
-        evidence: [createMockEvidence()] 
+      const finding = createMockFinding({
+        evidence: [createMockEvidence()],
       });
       const result = renderFinding(finding);
       expect(result).toContain("Evidence:");
@@ -118,10 +123,12 @@ describe("Diagnostics Extended", () => {
     });
 
     it("renders finding with evidence location", () => {
-      const finding = createMockFinding({ 
-        evidence: [createMockEvidence({ 
-          location: createMockLocation({ line: 20, column: 3 }) 
-        })] 
+      const finding = createMockFinding({
+        evidence: [
+          createMockEvidence({
+            location: createMockLocation({ line: 20, column: 3 }),
+          }),
+        ],
       });
       const result = renderFinding(finding);
       expect(result).toContain("test.ts:20:3");
@@ -249,7 +256,8 @@ describe("Diagnostics Extended", () => {
     });
 
     it("truncates long titles", () => {
-      const longTitle = "This is a very long title that should be truncated because it exceeds the maximum allowed length for compact display";
+      const longTitle =
+        "This is a very long title that should be truncated because it exceeds the maximum allowed length for compact display";
       const findings = [createMockFinding({ title: longTitle })];
       const result = renderFindingsCompact(findings);
       expect(result).toContain("...");
@@ -295,7 +303,7 @@ describe("Diagnostics Extended", () => {
         confidence: 0.95,
         recommendedAction: "Fix it",
       });
-      
+
       const result = renderer(finding);
       expect(result).toEqual({
         id: "test-1",

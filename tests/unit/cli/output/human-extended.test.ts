@@ -116,7 +116,7 @@ describe("Human Output Extended", () => {
 
     it("returns table string", () => {
       const output = createHumanOutput();
-      const table = output.table({ 
+      const table = output.table({
         columns: [
           { header: "A", width: 10 },
           { header: "B", width: 10 },
@@ -140,11 +140,9 @@ describe("Human Output Extended", () => {
 
     it("returns statusDisplay string", () => {
       const output = createHumanOutput();
-      const status = output.statusDisplay({ 
-        title: "Test", 
-        items: [
-          { label: "Key", value: "value", type: "success" }
-        ] 
+      const status = output.statusDisplay({
+        title: "Test",
+        items: [{ label: "Key", value: "value", type: "success" }],
       });
       expect(typeof status).toBe("string");
     });
@@ -176,7 +174,11 @@ describe("Human Output Extended", () => {
 
     it("runs withSpinner with error", async () => {
       const output = createHumanOutput();
-      await expect(output.withSpinner("loading", async () => { throw new Error("fail"); })).rejects.toThrow("fail");
+      await expect(
+        output.withSpinner("loading", async () => {
+          throw new Error("fail");
+        }),
+      ).rejects.toThrow("fail");
     });
   });
 
@@ -281,7 +283,7 @@ describe("Human Output Extended", () => {
 
     it("returns table string", () => {
       const output = createMinimalOutput();
-      const table = output.table({ 
+      const table = output.table({
         columns: [{ header: "A", width: 10 }],
         rows: [{ A: "1" }],
       });
@@ -302,9 +304,9 @@ describe("Human Output Extended", () => {
 
     it("returns statusDisplay string with compact", () => {
       const output = createMinimalOutput();
-      const status = output.statusDisplay({ 
-        title: "Test", 
-        items: [{ label: "Key", value: "value", type: "success" }] 
+      const status = output.statusDisplay({
+        title: "Test",
+        items: [{ label: "Key", value: "value", type: "success" }],
       });
       expect(typeof status).toBe("string");
     });
@@ -337,7 +339,11 @@ describe("Human Output Extended", () => {
 
     it("handles error in withSpinner", async () => {
       const output = createMinimalOutput();
-      await expect(output.withSpinner("test", async () => { throw new Error("fail"); })).rejects.toThrow("fail");
+      await expect(
+        output.withSpinner("test", async () => {
+          throw new Error("fail");
+        }),
+      ).rejects.toThrow("fail");
     });
   });
 });

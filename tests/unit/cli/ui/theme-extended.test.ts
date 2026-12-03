@@ -1,17 +1,17 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { 
-  createTheme, 
-  getBoxChars, 
-  getIndicatorChars, 
-  wrapText, 
-  getTerminalWidth, 
-  visibleWidth, 
+import {
+  createTheme,
+  getBoxChars,
+  getIndicatorChars,
+  wrapText,
+  getTerminalWidth,
+  visibleWidth,
   truncateVisible,
   padRight,
   padLeft,
   padRightVisible,
   shouldUseColor,
-  shouldUseUnicode
+  shouldUseUnicode,
 } from "../../../../src/cli/ui/theme.js";
 import { resetTerminalCapabilities } from "../../../../src/cli/utils/terminal.js";
 

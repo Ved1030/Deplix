@@ -7,7 +7,12 @@ import type { HumanOutput } from "../../src/cli/output/human.js";
 import type { CliContext } from "../../src/cli/context.js";
 import type { PermissionRequest } from "../../src/types/index.js";
 import type { PermissionPromptRequest } from "../../src/cli/prompts/permissions.js";
-import type { DiagnosticFinding, DiagnosticCategory, DiagnosticSeverity, FileLocation } from "../../src/types/index.js";
+import type {
+  DiagnosticFinding,
+  DiagnosticCategory,
+  DiagnosticSeverity,
+  FileLocation,
+} from "../../src/types/index.js";
 
 /**
  * Creates a complete, typed CancellationToken for testing.
@@ -19,14 +24,18 @@ export function createTestCancellationToken(): CancellationToken {
 /**
  * Creates a complete, typed Logger for testing.
  */
-export function createTestLogger(level: "silent" | "debug" | "info" | "warn" | "error" = "silent"): Logger {
+export function createTestLogger(
+  level: "silent" | "debug" | "info" | "warn" | "error" = "silent",
+): Logger {
   return new Logger({ level, color: false });
 }
 
 /**
  * Creates a complete TerminalCapabilities fixture for testing.
  */
-export function createTestTerminalCapabilities(overrides: Partial<TerminalCapabilities> = {}): TerminalCapabilities {
+export function createTestTerminalCapabilities(
+  overrides: Partial<TerminalCapabilities> = {},
+): TerminalCapabilities {
   return {
     isTTY: true,
     isStderrTTY: true,
@@ -79,7 +88,9 @@ export function createMockHumanOutput(): HumanOutput {
 /**
  * Creates a complete PermissionRequest fixture for testing.
  */
-export function createTestPermissionRequest(overrides: Partial<PermissionRequest> = {}): PermissionRequest {
+export function createTestPermissionRequest(
+  overrides: Partial<PermissionRequest> = {},
+): PermissionRequest {
   return {
     id: "test-permission-1",
     operation: "modify-file",
@@ -93,7 +104,9 @@ export function createTestPermissionRequest(overrides: Partial<PermissionRequest
 /**
  * Creates a complete PermissionPromptRequest fixture for testing.
  */
-export function createTestPermissionPromptRequest(overrides: Partial<PermissionPromptRequest> = {}): PermissionPromptRequest {
+export function createTestPermissionPromptRequest(
+  overrides: Partial<PermissionPromptRequest> = {},
+): PermissionPromptRequest {
   return {
     id: "test-permission-1",
     operation: "modify-file",
@@ -108,7 +121,9 @@ export function createTestPermissionPromptRequest(overrides: Partial<PermissionP
 /**
  * Creates a complete DiagnosticFinding fixture for testing.
  */
-export function createTestDiagnosticFinding(overrides: Partial<DiagnosticFinding> = {}): DiagnosticFinding {
+export function createTestDiagnosticFinding(
+  overrides: Partial<DiagnosticFinding> = {},
+): DiagnosticFinding {
   return {
     id: "test-diagnostic-1",
     ruleId: "test-rule",

@@ -33,7 +33,8 @@ describe("Main Menu Prompts", () => {
 
   describe("MAIN_MENU_ITEMS", () => {
     it("contains all expected menu items", async () => {
-      const { MAIN_MENU_ITEMS, MainMenuAction } = await import("../../../../src/cli/prompts/main-menu.js");
+      const { MAIN_MENU_ITEMS, MainMenuAction } =
+        await import("../../../../src/cli/prompts/main-menu.js");
       expect(MAIN_MENU_ITEMS).toHaveLength(7);
       expect(MAIN_MENU_ITEMS.map((i) => i.value)).toEqual([
         MainMenuAction.BasicFix,
@@ -47,7 +48,8 @@ describe("Main Menu Prompts", () => {
     });
 
     it("has correct labels and hints", async () => {
-      const { MAIN_MENU_ITEMS, MainMenuAction } = await import("../../../../src/cli/prompts/main-menu.js");
+      const { MAIN_MENU_ITEMS, MainMenuAction } =
+        await import("../../../../src/cli/prompts/main-menu.js");
       expect(MAIN_MENU_ITEMS[0]).toEqual({
         label: "Detection & Basic Fix",
         value: MainMenuAction.BasicFix,
@@ -63,7 +65,8 @@ describe("Main Menu Prompts", () => {
 
   describe("showMainMenu", () => {
     it("shows banner and prompts for selection", async () => {
-      const { showMainMenu, MainMenuAction } = await import("../../../../src/cli/prompts/main-menu.js");
+      const { showMainMenu, MainMenuAction } =
+        await import("../../../../src/cli/prompts/main-menu.js");
       const mockContext = createMockCliContext();
 
       mockPromptSelect.mockResolvedValue(MainMenuAction.BasicFix);
@@ -100,7 +103,8 @@ describe("Main Menu Prompts", () => {
 
   describe("runMainMenuLoop", () => {
     it("exits loop when user selects Exit", async () => {
-      const { runMainMenuLoop, MainMenuAction } = await import("../../../../src/cli/prompts/main-menu.js");
+      const { runMainMenuLoop, MainMenuAction } =
+        await import("../../../../src/cli/prompts/main-menu.js");
       const mockContext = createMockCliContext();
 
       mockPromptSelect.mockResolvedValueOnce(MainMenuAction.Exit);
@@ -125,7 +129,8 @@ describe("Main Menu Prompts", () => {
     });
 
     it("continues loop after handling action", async () => {
-      const { runMainMenuLoop, MainMenuAction } = await import("../../../../src/cli/prompts/main-menu.js");
+      const { runMainMenuLoop, MainMenuAction } =
+        await import("../../../../src/cli/prompts/main-menu.js");
       const mockContext = createMockCliContext();
 
       let callCount = 0;
@@ -146,7 +151,8 @@ describe("Main Menu Prompts", () => {
 
   describe("handleMainMenuAction - BasicFix", () => {
     it("shows not implemented and prompts to continue", async () => {
-      const { runMainMenuLoop, MainMenuAction } = await import("../../../../src/cli/prompts/main-menu.js");
+      const { runMainMenuLoop, MainMenuAction } =
+        await import("../../../../src/cli/prompts/main-menu.js");
       const mockContext = createMockCliContext();
 
       let callCount = 0;
@@ -171,7 +177,8 @@ describe("Main Menu Prompts", () => {
 
   describe("handleMainMenuAction - AiFix", () => {
     it("shows AI provider info and warnings", async () => {
-      const { runMainMenuLoop, MainMenuAction } = await import("../../../../src/cli/prompts/main-menu.js");
+      const { runMainMenuLoop, MainMenuAction } =
+        await import("../../../../src/cli/prompts/main-menu.js");
       const mockContext = createMockCliContext();
 
       let callCount = 0;
@@ -187,14 +194,18 @@ describe("Main Menu Prompts", () => {
       await runMainMenuLoop(mockContext);
 
       expect(mockContext.output.heading).toHaveBeenCalledWith("Advanced AI Fix");
-      expect(mockContext.output.notImplemented).toHaveBeenCalledWith("Advanced AI Fix", "Phase 9–10");
+      expect(mockContext.output.notImplemented).toHaveBeenCalledWith(
+        "Advanced AI Fix",
+        "Phase 9–10",
+      );
       expect(mockContext.output.warning).toHaveBeenCalled();
     });
   });
 
   describe("handleMainMenuAction - ProjectInfo", () => {
     it("shows project information", async () => {
-      const { runMainMenuLoop, MainMenuAction } = await import("../../../../src/cli/prompts/main-menu.js");
+      const { runMainMenuLoop, MainMenuAction } =
+        await import("../../../../src/cli/prompts/main-menu.js");
       const mockContext = createMockCliContext();
 
       let callCount = 0;
@@ -216,7 +227,8 @@ describe("Main Menu Prompts", () => {
 
   describe("handleMainMenuAction - Configuration", () => {
     it("shows configuration submenu", async () => {
-      const { runMainMenuLoop, MainMenuAction } = await import("../../../../src/cli/prompts/main-menu.js");
+      const { runMainMenuLoop, MainMenuAction } =
+        await import("../../../../src/cli/prompts/main-menu.js");
       const mockContext = createMockCliContext();
 
       let callCount = 0;
@@ -237,7 +249,8 @@ describe("Main Menu Prompts", () => {
 
   describe("handleMainMenuAction - Help", () => {
     it("shows help information", async () => {
-      const { runMainMenuLoop, MainMenuAction } = await import("../../../../src/cli/prompts/main-menu.js");
+      const { runMainMenuLoop, MainMenuAction } =
+        await import("../../../../src/cli/prompts/main-menu.js");
       const mockContext = createMockCliContext();
 
       let callCount = 0;

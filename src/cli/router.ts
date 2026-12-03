@@ -289,7 +289,9 @@ export async function handleConfigShowCommand(context: CliContext): Promise<Json
   return createJsonResponse("config show", data);
 }
 
-export async function handleConfigValidateCommand(context: CliContext): Promise<JsonResponse<unknown>> {
+export async function handleConfigValidateCommand(
+  context: CliContext,
+): Promise<JsonResponse<unknown>> {
   await context.initialize();
 
   const data = {

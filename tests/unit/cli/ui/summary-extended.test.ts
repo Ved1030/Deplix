@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { 
-  renderSummary, 
-  renderStatusList, 
+import {
+  renderSummary,
+  renderStatusList,
   renderProgressBar,
-  renderStatus 
+  renderStatus,
 } from "../../../../src/cli/ui/summary.js";
 
 type StatusType = "pending" | "running" | "success" | "warning" | "error" | "skipped";
@@ -11,10 +11,10 @@ type StatusType = "pending" | "running" | "success" | "warning" | "error" | "ski
 describe("Summary Extended", () => {
   describe("renderSummary", () => {
     it("renders boxed summary with title and items", () => {
-      const result = renderSummary({ 
-        title: "Test", 
+      const result = renderSummary({
+        title: "Test",
         items: { key1: "value1", key2: "value2" },
-        boxed: true 
+        boxed: true,
       });
       expect(result).toContain("Test");
       expect(result).toContain("key1");
@@ -22,10 +22,10 @@ describe("Summary Extended", () => {
     });
 
     it("renders non-boxed summary", () => {
-      const result = renderSummary({ 
-        title: "Test", 
+      const result = renderSummary({
+        title: "Test",
         items: { key1: "value1" },
-        boxed: false 
+        boxed: false,
       });
       expect(result).toContain("Test");
       expect(result).toContain("key1");
@@ -33,9 +33,9 @@ describe("Summary Extended", () => {
     });
 
     it("skips undefined values", () => {
-      const result = renderSummary({ 
-        title: "Test", 
-        items: { key1: "value1", key2: undefined, key3: "value3" } 
+      const result = renderSummary({
+        title: "Test",
+        items: { key1: "value1", key2: undefined, key3: "value3" },
       });
       expect(result).toContain("key1");
       expect(result).not.toContain("key2");
@@ -43,45 +43,45 @@ describe("Summary Extended", () => {
     });
 
     it("uses custom formatValue function", () => {
-      const result = renderSummary({ 
-        title: "Test", 
+      const result = renderSummary({
+        title: "Test",
         items: { key1: "value1" },
-        formatValue: (v) => `CUSTOM_${v}`
+        formatValue: (v) => `CUSTOM_${v}`,
       });
       expect(result).toContain("CUSTOM_value1");
     });
 
     it("handles numeric values", () => {
-      const result = renderSummary({ 
-        title: "Test", 
-        items: { count: 42 } 
+      const result = renderSummary({
+        title: "Test",
+        items: { count: 42 },
       });
       expect(result).toContain("42");
     });
 
     it("handles boolean values", () => {
-      const result = renderSummary({ 
-        title: "Test", 
-        items: { enabled: true, disabled: false } 
+      const result = renderSummary({
+        title: "Test",
+        items: { enabled: true, disabled: false },
       });
       expect(result).toContain("true");
       expect(result).toContain("false");
     });
 
     it("handles empty items", () => {
-      const result = renderSummary({ 
-        title: "Test", 
-        items: {} 
+      const result = renderSummary({
+        title: "Test",
+        items: {},
       });
       expect(result).toContain("Test");
     });
 
     it("wraps long lines in boxed mode", () => {
       const longValue = "This is a very long value that should be wrapped in the boxed layout";
-      const result = renderSummary({ 
-        title: "Test", 
+      const result = renderSummary({
+        title: "Test",
         items: { key: longValue },
-        boxed: true 
+        boxed: true,
       });
       expect(result).toContain(longValue.slice(0, 50));
     });
@@ -97,7 +97,7 @@ describe("Summary Extended", () => {
         { label: "Error", status: "error" as StatusType },
         { label: "Skipped", status: "skipped" as StatusType },
       ];
-      
+
       const result = renderStatusList(statuses);
       expect(result).toContain("Pending");
       expect(result).toContain("Running");
@@ -108,19 +108,15 @@ describe("Summary Extended", () => {
     });
 
     it("includes detail text when provided", () => {
-      const statuses = [
-        { label: "Task", status: "success" as StatusType, detail: "completed" },
-      ];
-      
+      const statuses = [{ label: "Task", status: "success" as StatusType, detail: "completed" }];
+
       const result = renderStatusList(statuses);
       expect(result).toContain("completed");
     });
 
     it("shows spinner for running status when showSpinner=true", () => {
-      const statuses = [
-        { label: "Task", status: "running" as StatusType, showSpinner: true },
-      ];
-      
+      const statuses = [{ label: "Task", status: "running" as StatusType, showSpinner: true }];
+
       const result = renderStatusList(statuses);
       expect(result).toContain("Task");
     });

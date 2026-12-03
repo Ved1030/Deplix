@@ -95,11 +95,14 @@ describe("CLI Index Extended", () => {
 
     it("handles multiple options", () => {
       const options = parseGlobalOptions([
-        "node", "deplix",
-        "--project", "/path",
-        "--config", "config.json",
+        "node",
+        "deplix",
+        "--project",
+        "/path",
+        "--config",
+        "config.json",
         "--verbose",
-        "--json"
+        "--json",
       ]);
       expect(options.project).toBe("/path");
       expect(options.config).toBe("config.json");
@@ -109,11 +112,14 @@ describe("CLI Index Extended", () => {
 
     it("handles mixed short and long options", () => {
       const options = parseGlobalOptions([
-        "node", "deplix",
-        "-p", "/path",
-        "-c", "config.json",
+        "node",
+        "deplix",
+        "-p",
+        "/path",
+        "-c",
+        "config.json",
         "-v",
-        "-h"
+        "-h",
       ]);
       expect(options.project).toBe("/path");
       expect(options.config).toBe("config.json");
@@ -132,7 +138,7 @@ describe("CLI Index Extended", () => {
 
     it("has global options configured", () => {
       const program = createProgram();
-      const optionNames = program.options.map(o => o.flags);
+      const optionNames = program.options.map((o) => o.flags);
       expect(optionNames).toContain("-p, --project <path>");
       expect(optionNames).toContain("-c, --config <path>");
       expect(optionNames).toContain("--verbose");

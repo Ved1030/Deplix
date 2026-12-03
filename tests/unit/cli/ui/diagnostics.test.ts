@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { renderFinding, renderFindings, renderFindingsCompact, createJsonFindingRenderer } from "../../../../src/cli/ui/diagnostics.js";
+import {
+  renderFinding,
+  renderFindings,
+  renderFindingsCompact,
+  createJsonFindingRenderer,
+} from "../../../../src/cli/ui/diagnostics.js";
 import type { DiagnosticFinding, DiagnosticEvidence } from "../../../../src/types/index.js";
 
 describe("Diagnostics UI", () => {

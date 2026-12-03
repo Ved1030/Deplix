@@ -61,12 +61,20 @@ describe("JSON Output", () => {
     });
 
     it("includes details when provided", () => {
-      const response = createJsonErrorResponse("test-command", "ERROR_CODE", "Error message", { detail: "info" });
+      const response = createJsonErrorResponse("test-command", "ERROR_CODE", "Error message", {
+        detail: "info",
+      });
       expect(response.error?.details).toEqual({ detail: "info" });
     });
 
     it("includes meta when provided", () => {
-      const response = createJsonErrorResponse("test-command", "ERROR_CODE", "Error message", undefined, { meta: "data" });
+      const response = createJsonErrorResponse(
+        "test-command",
+        "ERROR_CODE",
+        "Error message",
+        undefined,
+        { meta: "data" },
+      );
       expect(response.meta).toEqual({ meta: "data" });
     });
   });
@@ -111,7 +119,9 @@ describe("JSON Output", () => {
 
   describe("createInvalidInputResponse", () => {
     it("creates invalid input response", () => {
-      const response = createInvalidInputResponse("test-command", "Invalid input", { field: "name" });
+      const response = createInvalidInputResponse("test-command", "Invalid input", {
+        field: "name",
+      });
       expect(response).toEqual({
         schemaVersion: JSON_SCHEMA_VERSION,
         command: "test-command",
@@ -128,19 +138,27 @@ describe("JSON Output", () => {
 
   describe("createInvalidConfigResponse", () => {
     it("creates invalid config response", () => {
-      const response = createInvalidConfigResponse("test-command", "Invalid config", { issue: "logging" });
+      const response = createInvalidConfigResponse("test-command", "Invalid config", {
+        issue: "logging",
+      });
       expect(response).toEqual({
         schemaVersion: JSON_SCHEMA_VERSION,
         command: "test-command",
         success: false,
-        error: { code: "INVALID_CONFIGURATION", message: "Invalid config", details: { issue: "logging" } },
+        error: {
+          code: "INVALID_CONFIGURATION",
+          message: "Invalid config",
+          details: { issue: "logging" },
+        },
       });
     });
   });
 
   describe("createInvalidProjectPathResponse", () => {
     it("creates invalid project path response", () => {
-      const response = createInvalidProjectPathResponse("test-command", "Invalid path", { path: "/bad" });
+      const response = createInvalidProjectPathResponse("test-command", "Invalid path", {
+        path: "/bad",
+      });
       expect(response).toEqual({
         schemaVersion: JSON_SCHEMA_VERSION,
         command: "test-command",

@@ -1,12 +1,12 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { 
-  detectTerminalCapabilities, 
-  resetTerminalCapabilities, 
-  isInteractive, 
-  shouldUseColor, 
-  getTerminalWidth, 
+import {
+  detectTerminalCapabilities,
+  resetTerminalCapabilities,
+  isInteractive,
+  shouldUseColor,
+  getTerminalWidth,
   shouldUseUnicode,
-  ColorSupport
+  ColorSupport,
 } from "../../../../src/cli/utils/terminal.js";
 
 describe("Terminal Extended", () => {

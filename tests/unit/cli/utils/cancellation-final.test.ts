@@ -1,12 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
-import { CancellationToken, raceWithCancellation, setupProcessSignalHandlers } from "../../../../src/cli/utils/cancellation.js";
+import {
+  CancellationToken,
+  raceWithCancellation,
+  setupProcessSignalHandlers,
+} from "../../../../src/cli/utils/cancellation.js";
 
 describe("Cancellation Token Final Coverage", () => {
   describe("raceWithCancellation - cleanup", () => {
     it("calls cleanup when promise rejects", async () => {
       const token = new CancellationToken();
-      // Use a promise that rejects, but handle it in a way that avoids unhandled rejection
-      const promise = Promise.reject(new Error("rejected"));
+      // Use a promise that rejects, but handle it immediately to avoid unhandled rejection
+      const promise = Promise.reject(new Error("rejected")).catch(() => {});
       // The raceWithCancellation will catch the rejection
       try {
         await raceWithCancellation(promise, token);
@@ -19,7 +23,7 @@ describe("Cancellation Token Final Coverage", () => {
     it("calls cleanup when promise resolves after cancellation", async () => {
       const token = new CancellationToken();
       const promise = new Promise<string>(() => {});
-      
+
       const racePromise = raceWithCancellation(promise, token);
       token.cancel();
       await expect(racePromise).rejects.toThrow("Operation cancelled");
@@ -30,10 +34,10 @@ describe("Cancellation Token Final Coverage", () => {
     it("sets up SIGINT and SIGTERM handlers", () => {
       const token = new CancellationToken();
       const cleanup = setupProcessSignalHandlers(token);
-      
+
       // The cleanup function should exist
       expect(typeof cleanup).toBe("function");
-      
+
       // Cleanup should not throw
       expect(() => cleanup()).not.toThrow();
     });

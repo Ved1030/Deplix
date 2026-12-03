@@ -49,15 +49,19 @@ describe("Spinner", () => {
     });
 
     it("handles error in operation", async () => {
-      await expect(withSpinner("loading", async () => {
-        throw new Error("operation failed");
-      })).rejects.toThrow("operation failed");
+      await expect(
+        withSpinner("loading", async () => {
+          throw new Error("operation failed");
+        }),
+      ).rejects.toThrow("operation failed");
     });
 
     it("handles rejected promise", async () => {
-      await expect(withSpinner("loading", async () => {
-        await Promise.reject(new Error("rejected"));
-      })).rejects.toThrow("rejected");
+      await expect(
+        withSpinner("loading", async () => {
+          await Promise.reject(new Error("rejected"));
+        }),
+      ).rejects.toThrow("rejected");
     });
 
     it("works without cancellation token", async () => {

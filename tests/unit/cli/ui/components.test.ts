@@ -1,13 +1,39 @@
 import { describe, expect, it } from "vitest";
-import { renderBanner, renderCompactBanner, renderMinimalBanner } from "../../../../src/cli/ui/banner.js";
-import { info, success, warning, error, heading, subHeading, muted, keyValue, bulletList, featureStatus, emptyState, notImplemented, cancelled } from "../../../../src/cli/ui/messages.js";
+import {
+  renderBanner,
+  renderCompactBanner,
+  renderMinimalBanner,
+} from "../../../../src/cli/ui/banner.js";
+import {
+  info,
+  success,
+  warning,
+  error,
+  heading,
+  subHeading,
+  muted,
+  keyValue,
+  bulletList,
+  featureStatus,
+  emptyState,
+  notImplemented,
+  cancelled,
+} from "../../../../src/cli/ui/messages.js";
 import { createTable, createKeyValueTable } from "../../../../src/cli/ui/table.js";
 import { renderSummary } from "../../../../src/cli/ui/summary.js";
 import { renderStatusDisplay } from "../../../../src/cli/ui/status.js";
 import { renderStatusList } from "../../../../src/cli/ui/summary.js";
 import { renderProgressBar } from "../../../../src/cli/ui/summary.js";
 import { createSpinner, withSpinner } from "../../../../src/cli/ui/spinner.js";
-import { getIndicatorChars, getBoxChars, wrapText, getTerminalWidth, createTheme, visibleWidth, truncateVisible } from "../../../../src/cli/ui/theme.js";
+import {
+  getIndicatorChars,
+  getBoxChars,
+  wrapText,
+  getTerminalWidth,
+  createTheme,
+  visibleWidth,
+  truncateVisible,
+} from "../../../../src/cli/ui/theme.js";
 
 describe("UI Components", () => {
   describe("Banner", () => {
@@ -175,9 +201,7 @@ describe("UI Components", () => {
     it("renderStatusDisplay returns string", () => {
       const display = renderStatusDisplay({
         title: "Status",
-        items: [
-          { label: "Key", value: "value", type: "success" },
-        ],
+        items: [{ label: "Key", value: "value", type: "success" }],
       });
       expect(typeof display).toBe("string");
       expect(display).toContain("Status");
@@ -205,9 +229,7 @@ describe("UI Components", () => {
 
   describe("Status List", () => {
     it("renderStatusList returns string", () => {
-      const list = renderStatusList([
-        { label: "Item", status: "success", detail: "detail" },
-      ]);
+      const list = renderStatusList([{ label: "Item", status: "success", detail: "detail" }]);
       expect(typeof list).toBe("string");
       expect(list).toContain("Item");
     });
@@ -272,7 +294,11 @@ describe("UI Components", () => {
     });
 
     it("withSpinner handles error", async () => {
-      await expect(withSpinner("loading", async () => { throw new Error("fail"); })).rejects.toThrow("fail");
+      await expect(
+        withSpinner("loading", async () => {
+          throw new Error("fail");
+        }),
+      ).rejects.toThrow("fail");
     });
   });
 

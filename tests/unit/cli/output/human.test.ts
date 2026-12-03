@@ -145,7 +145,7 @@ describe("Human Output", () => {
 
     it("returns table string", () => {
       const output = createHumanOutput();
-      const table = output.table({ 
+      const table = output.table({
         columns: [
           { header: "A", width: 10 },
           { header: "B", width: 10 },
@@ -169,11 +169,9 @@ describe("Human Output", () => {
 
     it("returns statusDisplay string", () => {
       const output = createHumanOutput();
-      const status = output.statusDisplay({ 
-        title: "Test", 
-        items: [
-          { label: "Key", value: "value", type: "success" }
-        ] 
+      const status = output.statusDisplay({
+        title: "Test",
+        items: [{ label: "Key", value: "value", type: "success" }],
       });
       expect(typeof status).toBe("string");
     });

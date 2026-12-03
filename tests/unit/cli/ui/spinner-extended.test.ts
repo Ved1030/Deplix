@@ -158,16 +158,24 @@ describe("Spinner Extended", () => {
     });
 
     it("throws error on failure", async () => {
-      await expect(withSpinner("loading", async () => { throw new Error("fail"); })).rejects.toThrow("fail");
+      await expect(
+        withSpinner("loading", async () => {
+          throw new Error("fail");
+        }),
+      ).rejects.toThrow("fail");
     });
 
     it("handles cancellation - spinner is cancelled but operation may complete", async () => {
       const token = new CancellationToken();
-      const promise = withSpinner("loading", async () => { 
-        await new Promise(r => setTimeout(r, 50)); 
-        token.cancel(); // Cancel during operation
-        return "done"; 
-      }, token);
+      const promise = withSpinner(
+        "loading",
+        async () => {
+          await new Promise((r) => setTimeout(r, 50));
+          token.cancel(); // Cancel during operation
+          return "done";
+        },
+        token,
+      );
       // The operation completes but the spinner is cancelled
       const result = await promise;
       expect(result).toBe("done");

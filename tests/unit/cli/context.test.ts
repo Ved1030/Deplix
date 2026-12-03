@@ -1,5 +1,9 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
-import { createCliContext, type CliContext, type GlobalCliOptions } from "../../../src/cli/context.js";
+import {
+  createCliContext,
+  type CliContext,
+  type GlobalCliOptions,
+} from "../../../src/cli/context.js";
 import { VERSION } from "../../../src/constants/index.js";
 import { Deplix } from "../../../src/core/index.js";
 import { createTempDir, removeTempDir, writeJsonFile } from "../../helpers/temp.js";
@@ -7,7 +11,9 @@ import { resetTerminalCapabilities } from "../../../src/cli/utils/terminal.js";
 
 // Mock terminal capabilities for consistent test behavior
 vi.mock("../../../src/cli/utils/terminal.js", async () => {
-  const actual = await vi.importActual("../../../src/cli/utils/terminal.js") as { ColorSupport: Record<string, number> };
+  const actual = (await vi.importActual("../../../src/cli/utils/terminal.js")) as {
+    ColorSupport: Record<string, number>;
+  };
   return {
     ...actual,
     detectTerminalCapabilities: vi.fn(() => ({

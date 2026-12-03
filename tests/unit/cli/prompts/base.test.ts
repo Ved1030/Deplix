@@ -1,24 +1,26 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { promptSelect, promptText, promptConfirm, isCancelled, CANCELLED, handleCancellation } from "../../../../src/cli/prompts/base.js";
 import { createMockCliContext } from "../../../helpers/fixtures.js";
 
-vi.mock("@clack/prompts", () => ({
-  select: vi.fn().mockResolvedValue("option1"),
-  text: vi.fn().mockResolvedValue("user input"),
-  confirm: vi.fn().mockResolvedValue(true),
-  isCancel: vi.fn().mockReturnValue(false),
-}));
-
-const mockIsCancellationError = vi.fn().mockReturnValue(false);
-
-vi.mock("../../../../src/cli/utils/cancellation.js", () => ({
-  isCancellationError: mockIsCancellationError,
-}));
-
-const mockSelect = vi.fn().mockResolvedValue("option1");
-const mockText = vi.fn().mockResolvedValue("user input");
-const mockConfirm = vi.fn().mockResolvedValue(true);
-const mockIsCancel = vi.fn().mockReturnValue(false);
+// Use vi.hoisted for all mocks to avoid hoisting issues
+const { mockSelect, mockText, mockConfirm, mockIsCancel, mockIsCancellationError } = vi.hoisted(
+  () => {
+    const controller = new AbortController();
+    return {
+      mockSelect: vi.fn().mockResolvedValue("option1"),
+      mockText: vi.fn().mockResolvedValue("user input"),
+      mockConfirm: vi.fn().mockResolvedValue(true),
+      mockIsCancel: vi.fn().mockReturnValue(false),
+      mockIsCancellationError: vi.fn().mockReturnValue(false),
+      mockCancellationToken: {
+        isCancellationRequested: false,
+        throwIfCancelled: vi.fn(),
+        cancel: vi.fn(),
+        onCancellation: vi.fn(),
+        abortSignal: controller.signal,
+      },
+    };
+  },
+);
 
 vi.mock("@clack/prompts", () => ({
   select: mockSelect,
@@ -26,6 +28,24 @@ vi.mock("@clack/prompts", () => ({
   confirm: mockConfirm,
   isCancel: mockIsCancel,
 }));
+
+vi.mock("../../../../src/cli/utils/cancellation.js", async (importOriginal) => {
+  const actual = (await importOriginal()) as Record<string, unknown>;
+  return {
+    ...actual,
+    isCancellationError: mockIsCancellationError,
+  };
+});
+
+// Import after mocks
+import {
+  promptSelect,
+  promptText,
+  promptConfirm,
+  isCancelled,
+  CANCELLED,
+  handleCancellation,
+} from "../../../../src/cli/prompts/base.js";
 
 describe("Prompt Base", () => {
   const mockContext = createMockCliContext();
@@ -136,7 +156,7 @@ describe("Prompt Base", () => {
           mockContext.output,
           cancellationToken,
         ),
-      ).rejects.toThrow("Cancelled");
+      ).rejects.toThrow("Operation cancelled");
     });
   });
 
@@ -227,7 +247,7 @@ describe("Prompt Base", () => {
           mockContext.output,
           cancellationToken,
         ),
-      ).rejects.toThrow("Cancelled");
+      ).rejects.toThrow("Operation cancelled");
     });
   });
 
@@ -303,7 +323,7 @@ describe("Prompt Base", () => {
           mockContext.output,
           cancellationToken,
         ),
-      ).rejects.toThrow("Cancelled");
+      ).rejects.toThrow("Operation cancelled");
     });
   });
 

@@ -329,7 +329,14 @@ describe("CLI Integration", () => {
     it("handles global --config option", async () => {
       const capture = captureOutput();
       try {
-        const code = await runCli(["node", "deplix", "--config", "deplix.config.json", "--json", "info"]);
+        const code = await runCli([
+          "node",
+          "deplix",
+          "--config",
+          "deplix.config.json",
+          "--json",
+          "info",
+        ]);
 
         expect(code).toBe(EXIT_CODES.success);
       } finally {
@@ -380,11 +387,11 @@ describe("CLI Integration", () => {
         // We can't easily mock the terminal detection in this integration test
         // but we can verify the logic in runCli handles zero args correctly
         const program = createProgram();
-        
+
         // The key test: zero arguments should NOT call program.parseAsync
         // and should NOT call program.help() in interactive mode
         // This is tested by ensuring the code path doesn't execute help
-        
+
         // For this test, we verify the CLI structure is correct
         expect(program.name()).toBe(PRODUCT_NAME);
       } finally {

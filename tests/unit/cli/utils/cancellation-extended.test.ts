@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { CancellationToken, createLinkedToken, raceWithCancellation, setupProcessSignalHandlers, isCancellationError } from "../../../../src/cli/utils/cancellation.js";
+import {
+  CancellationToken,
+  createLinkedToken,
+  raceWithCancellation,
+  setupProcessSignalHandlers,
+  isCancellationError,
+} from "../../../../src/cli/utils/cancellation.js";
 
 describe("Cancellation Token Extended", () => {
   describe("createLinkedToken", () => {
