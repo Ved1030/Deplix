@@ -72,18 +72,16 @@ describe("CLI behavior", () => {
     }
   });
 
-  it("prints an introductory message when run without arguments", async () => {
+  it("prints help when run without arguments in non-interactive mode", async () => {
     const capture = captureOutput();
     try {
-      const code = await runCli(["node", "deplix"]);
-      const output = capture.stdout.join("");
+      const code = await runCli(["node", "deplix", "--non-interactive"]);
+      const output = capture.stdout.join("") + capture.stderr.join("");
 
       expect(code).toBe(EXIT_CODES.success);
       expect(output).toContain(PRODUCT_NAME);
-      expect(output).toContain("Detect. Diagnose. Fix. Deploy.");
-      expect(output).toContain("Phase 1");
-      expect(output).toContain("not implemented");
-      expect(output).toContain("deplix --help");
+      expect(output).toContain("Usage: deplix");
+      expect(output).toContain("--help");
     } finally {
       capture.restore();
     }

@@ -15,6 +15,8 @@ import type {
   PartialDeepConfig,
   RepairSettings,
 } from "../types/index.js";
+
+export type { DeplixConfig };
 import { safeReadJson, statIfExists } from "../utils/fs.js";
 import { assertWithinProject } from "../utils/paths.js";
 import {

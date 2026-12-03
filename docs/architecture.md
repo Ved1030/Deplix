@@ -1,63 +1,43 @@
 # Deplix.ai Architecture
 
-This document describes the Phase 1 foundation. It covers the modules that
-exist today, the public SDK boundary and the integration points reserved for
-later phases.
+This document describes the Phase 1 foundation and Phase 2 CLI implementation. It covers the modules that exist today, the public SDK boundary and the integration points reserved for later phases.
 
 ## Design goals
 
 - Local-first operation with no mandatory network, cloud or paid service.
 - Strict TypeScript with explicit module boundaries.
-- Safe defaults: no file modification, command execution, network access or AI
-  transmission without explicit permission.
+- Safe defaults: no file modification, command execution, network access or AI transmission without explicit permission.
 - Small, testable modules with injected dependencies where isolation matters.
 - No fake results for features that are not implemented.
 
-## Current module responsibilities
+## Current module responsibilities (Phase 1 + Phase 2)
 
 ### `src/constants`
 
-Single source for product identity, package name, configuration filename, local
-state directory name, default ignored paths, supported severities and repair
-modes, AI provider identifiers, timeouts, maximum file size, exit codes and the
-default SDK log level. The package version is resolved from the nearest
-`package.json` at runtime so no independent version strings are maintained.
+Single source for product identity, package name, configuration filename, local state directory name, default ignored paths, supported severities and repair modes, AI provider identifiers, timeouts, maximum file size, exit codes and the default SDK log level. The package version is resolved from the nearest `package.json` at runtime so no independent version strings are maintained.
 
 ### `src/types`
 
 Foundational contracts shared by the public SDK and future engines:
 
-- Configuration: `DeplixConfig`, `DeplixOptions`, `DiagnosticSettings`,
-  `RepairSettings`, `PermissionSettings`, `LoggingConfig`, `LogLevel`.
+- Configuration: `DeplixConfig`, `DeplixOptions`, `DiagnosticSettings`, `RepairSettings`, `PermissionSettings`, `LoggingConfig`, `LogLevel`.
 - Project: `ProjectInfo`, `ProjectArchitecture`, `FrameworkInfo`.
-- Diagnostics: `DiagnosticSeverity`, `DiagnosticCategory`,
-  `DiagnosticRuleMetadata`, `DiagnosticEvidence`, `DiagnosticFinding`,
-  `ScanOptions`, `ScanResult`.
-- Repairs: `RepairMode`, `RepairOptions`, `RepairProposal`, `FileChange`,
-  `VerificationResult`.
+- Diagnostics: `DiagnosticSeverity`, `DiagnosticCategory`, `DiagnosticRuleMetadata`, `DiagnosticEvidence`, `DiagnosticFinding`, `ScanOptions`, `ScanResult`.
+- Repairs: `RepairMode`, `RepairOptions`, `RepairProposal`, `FileChange`, `VerificationResult`.
 - AI and permissions: `AiProviderId`, `AiProviderConfig`, `PermissionRequest`.
 
-The diagnostic and repair types are contracts only. No engine implements them in
-Phase 1.
+The diagnostic and repair types are contracts only. No engine implements them in Phase 1.
 
 ### `src/errors`
 
-A `DeplixError` base class carries a machine-readable `ErrorCode`, an optional
-cause and optional structured details. Specialized errors cover invalid
-configuration, invalid project paths, filesystem failures, permission denial,
-unsupported features, unimplemented features and invalid input.
-`toErrorInfo()` converts unknown thrown values into safe, serializable data and
-passes messages through redaction.
+A `DeplixError` base class carries a machine-readable `ErrorCode`, an optional cause and optional structured details. Specialized errors cover invalid configuration, invalid project paths, filesystem failures, permission denial, unsupported features, unimplemented features and invalid input. `toErrorInfo()` converts unknown thrown values into safe, serializable data and passes messages through redaction.
 
 ### `src/security`
 
 Foundational security utilities:
 
-- `redactSecrets()` applies best-effort pattern redaction for authorization
-  headers, bearer tokens, named keys/secrets/tokens/passwords, recognizable
-  provider key formats and credentials embedded in connection URLs.
-- `isSensitiveFieldName()` and `redactSensitiveFields()` identify common
-  credential field names.
+- `redactSecrets()` applies best-effort pattern redaction for authorization headers, bearer tokens, named keys/secrets/tokens/passwords, recognizable provider key formats and credentials embedded in connection URLs.
+- `isSensitiveFieldName()` and `redactSensitiveFields()` identify common credential field names.
 - `createDefaultPermissionSettings()` denies every privileged capability.
 - `assertOperationAllowed()` enforces a permission setting for an operation.
 
@@ -69,79 +49,115 @@ Cross-platform filesystem and path helpers:
 
 - `normalizeProjectPath()`, `relativePathFrom()`, `toProjectRelativePath()`.
 - `isWithinDirectory()` uses `path.relative`, not string prefixes.
-- `assertWithinProject()` resolves symlinks and junctions, including missing
-  descendants, before enforcing the project boundary.
+- `assertWithinProject()` resolves symlinks and junctions, including missing descendants, before enforcing the project boundary.
 - `validateProjectDirectory()` returns the canonical project root.
 - `isDefaultIgnoredPath()` recognizes default-excluded files and directories.
-- `safeReadText()` and `safeReadJson()` enforce regular-file checks and size
-  limits and wrap parse failures in Deplix errors.
+- `safeReadText()` and `safeReadJson()` enforce regular-file checks and size limits and wrap parse failures in Deplix errors.
 
 Ordinary filesystem operations use Node.js built-ins and never shell out.
 
 ### `src/config`
 
-Zod schemas validate project configuration files, explicit overrides and the
-fully resolved configuration. The loader reads JSON only, never executes
-configuration code and never creates or modifies configuration files.
+Zod schemas validate project configuration files, explicit overrides and the fully resolved configuration. The loader reads JSON only, never executes configuration code and never creates or modifies configuration files.
 
 ### `src/logging`
 
-A `Logger` supports `debug`, `info`, `warn`, `error` and `silent` levels,
-optional ANSI colors, `NO_COLOR` and non-interactive output detection, and an
-injectable `LogSink` for testing. It redacts messages before writing and performs
-no remote logging or telemetry. The default level is `silent`, so SDK consumers
-see no output unless logging is explicitly enabled.
+A `Logger` supports `debug`, `info`, `warn`, `error` and `silent` levels, optional ANSI colors, `NO_COLOR` and non-interactive output detection, and an injectable `LogSink` for testing. It redacts messages before writing and performs no remote logging or telemetry. The default level is `silent`, so SDK consumers see no output unless logging is explicitly enabled.
 
 ### `src/core`
 
-`Deplix` is the public SDK class. The constructor only stores options. The
-asynchronous `initialize()` method validates the project directory, loads
-configuration, constructs the logger and reads minimal project metadata from
-`package.json`.
+`Deplix` is the public SDK class. The constructor only stores options. The asynchronous `initialize()` method validates the project directory, loads configuration, constructs the logger and reads minimal project metadata from `package.json`.
 
-`readProjectInfo()` does not scan the repository or infer frameworks. It reads
-only safe package name and version fields.
+`readProjectInfo()` does not scan the repository or infer frameworks. It reads only safe package name and version fields.
 
-### `src/cli`
+### `src/cli` (Phase 2)
 
-A minimal Commander.js entry point. It provides `deplix`, `deplix --help` and
-`deplix --version`, returns deterministic exit codes and prints an introductory
-foundation message when run without arguments. It does not run diagnostics or
-claim that future features are implemented. The CLI is a separate build entry and
-is not imported by the SDK.
+The CLI architecture is organized into independent, testable modules:
+
+**Application Context (`src/cli/context.ts`)**
+
+- `CliContext` provides controlled access to workspace, SDK instance, configuration, terminal capabilities, output renderer, logger, interaction mode, cancellation token, permissions, and version.
+- Context is injectable for tests; workspace changes reinitialize SDK and configuration.
+
+**Terminal Capabilities (`src/cli/utils/terminal.ts`)**
+
+- Detects TTY availability, terminal dimensions, color support (basic/256/truecolor), Unicode support, dumb terminal, CI environment, `NO_COLOR`, `FORCE_COLOR`, `TERM_PROGRAM`.
+- Provides `isInteractive()`, `shouldUseColor()`, `shouldUseUnicode()`, `getTerminalWidth()`.
+
+**Output Rendering (`src/cli/output/`)**
+
+- `HumanOutput`: professional terminal output with theming, banners, summaries, tables, progress indicators.
+- `JsonOutput`: machine-readable responses with schema version, consistent envelope, secret redaction.
+- Minimal output for non-interactive/JSON modes (no banners, no spinners).
+
+**Interactive Prompts (`src/cli/prompts/`)**
+
+- Built on `@clack/prompts` for keyboard-driven menus.
+- Base prompt functions with cancellation support (`promptSelect`, `promptText`, `promptConfirm`).
+- Main menu with two primary modes (Detection & Basic Fix, Advanced AI Fix).
+- Workspace selection and change flow.
+- Configuration submenu (view, validate, inspect sections).
+- AI provider selection (planned, not implemented).
+- Permission confirmation interface (designed for future privileged operations).
+
+**Command Router (`src/cli/router.ts`)**
+
+- Extends Commander.js with subcommands: `scan`, `fix`, `info`, `config`, `verify`, `rollback`.
+- Global options: `--project`, `--config`, `--verbose`, `--quiet`, `--no-color`, `--non-interactive`, `--json`.
+- Handler/renderer pattern: commands return structured data, renderer produces human-readable output.
+- Default renderer for unimplemented commands shows "not implemented" with planned phase.
+
+**UI Components (`src/cli/ui/`)**
+
+- `theme.ts`: semantic colors (primary, success, warning, error, info, ai), box/indicator characters with ASCII fallbacks.
+- `banner.ts`: figlet-based ASCII banner with compact fallback for narrow terminals.
+- `messages.ts`: info/success/warning/error/debug formatting, bullet/numbered lists, feature status.
+- `spinner.ts`: ora-based spinner with cancellation integration and non-TTY fallback.
+- `table.ts`: cli-table3 wrapper with theming and narrow-terminal handling.
+- `summary.ts`: boxed/unboxed key-value panels, status indicators, progress bars.
+- `status.ts`: status display with sections, boolean formatting, feature availability.
+- `diagnostics.ts`: finding renderer for future diagnostic engine (severity grouping, evidence, location, repair availability).
+
+**Flows (`src/cli/flows/` - via prompts)**
+
+- Main menu loop with return-to-menu behavior.
+- Basic Fix navigation (shows planned features).
+- AI Fix navigation (shows planned providers and BYOK architecture).
+- Project info display (real metadata from SDK).
+- Configuration submenu (view, validate, inspect).
+- Workspace change (validate, reinitialize SDK).
+
+**Cancellation (`src/cli/utils/cancellation.ts`)**
+
+- `CancellationToken` wrapper around `AbortController`.
+- Process signal handlers (SIGINT, SIGTERM) with cleanup.
+- `raceWithCancellation()` for async operations.
+
+### `src/cli` (Phase 1)
+
+A minimal Commander.js entry point. It provided `deplix`, `deplix --help` and `deplix --version`, returned deterministic exit codes and printed an introductory foundation message when run without arguments. It did not run diagnostics or claim that future features are implemented. The CLI is a separate build entry and is not imported by the SDK.
 
 ## Public SDK boundary
 
-The public entry point is `src/index.ts`, built to `dist/index.js` with
-`dist/index.d.ts`. It exports:
+The public entry point is `src/index.ts`, built to `dist/index.js` with `dist/index.d.ts`. It exports:
 
 - The `Deplix` class.
 - Public configuration, diagnostic, repair and project contracts.
 - Deplix error classes, error codes and safe error conversion.
-- Supported product constants such as `VERSION`, `PRODUCT_NAME`,
-  `DEFAULT_CONFIG_FILENAME` and `EXIT_CODES`.
+- Supported product constants such as `VERSION`, `PRODUCT_NAME`, `DEFAULT_CONFIG_FILENAME` and `EXIT_CODES`.
 
-Internal implementations such as the configuration loader, logger construction,
-filesystem helpers, schemas and security internals are not exported from the
-package root. They remain importable inside the repository for tests and future
-modules.
+Internal implementations such as the configuration loader, logger construction, filesystem helpers, schemas and security internals are not exported from the package root. They remain importable inside the repository for tests and future modules.
 
-Importing the SDK has no side effects beyond reading the package version from
-`package.json`. It does not launch the CLI, display a banner, execute commands,
-scan the project or modify files.
+Importing the SDK has no side effects beyond reading the package version from `package.json`. It does not launch the CLI, display a banner, execute commands, scan the project or modify files.
 
 ## Configuration flow
 
-1. The caller supplies `DeplixOptions` (`projectPath`, optional `config` and
-   optional `logging`).
+1. The caller supplies `DeplixOptions` (`projectPath`, optional `config` and optional `logging`).
 2. `Deplix.initialize()` validates and canonicalizes the project path.
 3. `loadConfig()` starts from safe defaults.
-4. If `deplix.config.json` exists in the project, it is read as JSON, validated
-   against a strict Zod schema and applied.
-5. Explicit runtime overrides are validated against a strict schema and applied
-   last.
-6. Default ignored directories and files are merged into the effective ignored
-   lists.
+4. If `deplix.config.json` exists in the project, it is read as JSON, validated against a strict Zod schema and applied.
+5. Explicit runtime overrides are validated against a strict schema and applied last.
+6. Default ignored directories and files are merged into the effective ignored lists.
 7. The resolved configuration is validated once more before being exposed.
 
 Precedence is therefore:
@@ -150,68 +166,111 @@ Precedence is therefore:
 2. Project configuration file.
 3. Default configuration.
 
-Unknown keys, invalid types, raw AI credentials and invalid JSON produce
-`InvalidConfigurationError`. A missing file is ignored. Configuration is never
-written automatically.
+Unknown keys, invalid types, raw AI credentials and invalid JSON produce `InvalidConfigurationError`. A missing file is ignored. Configuration is never written automatically.
 
 ## Error-handling flow
 
-Expected failures raise a specialized `DeplixError` with a stable code. Errors
-retain their cause for debugging but user-facing conversion through
-`toErrorInfo()` returns only a name, code and redacted message. Core modules do
-not swallow errors silently. The CLI catches errors, prints a redacted message to
-standard error and returns a non-zero exit code where appropriate.
+Expected failures raise a specialized `DeplixError` with a stable code. Errors retain their cause for debugging but user-facing conversion through `toErrorInfo()` returns only a name, code and redacted message. Core modules do not swallow errors silently. The CLI catches errors, prints a redacted message to standard error and returns a non-zero exit code where appropriate.
 
 ## Logging flow
 
-1. `Deplix` starts with a silent logger so constructing an instance never writes
-   output.
-2. After configuration is loaded, `initialize()` creates a logger using the
-   configured level and color preference.
+1. `Deplix` starts with a silent logger so constructing an instance never writes output.
+2. After configuration is loaded, `initialize()` creates a logger using the configured level and color preference.
 3. The logger compares the requested level with its configured threshold.
-4. Enabled messages are redacted, formatted with a level label and optional color,
-   and written to the injected sink or the default stdout/stderr sink.
+4. Enabled messages are redacted, formatted with a level label and optional color, and written to the injected sink or the default stdout/stderr sink.
 5. `NO_COLOR` and non-TTY output disable color.
 
-The CLI can configure terminal output independently and does not depend on the
-SDK logger.
+The CLI can configure terminal output independently and does not depend on the SDK logger.
+
+## CLI Interaction flow
+
+1. CLI entry point parses global options and determines interaction mode (interactive/non-interactive/json).
+2. Creates `CliContext` with workspace, terminal capabilities, output renderer, cancellation token.
+3. Builds command hierarchy with handlers and renderers.
+4. If no subcommand and interactive mode: runs main menu loop.
+5. If subcommand: executes handler, renders result via renderer (human) or JSON output.
+6. Cancellation token propagates Ctrl+C to all async operations.
+7. Context disposal cleans up signal handlers.
 
 ## Security boundaries
 
 - Configuration is parsed as JSON only.
-- Secrets are referenced by environment variable name, not stored in project
-  configuration.
-- API keys, passwords, tokens, authorization headers and URL credentials are
-  redacted from error and log text on a best-effort basis.
-- Project paths are verified against a canonical root after symlink and junction
-  resolution. Traversal and outside paths are rejected.
+- Secrets are referenced by environment variable name, not stored in project configuration.
+- API keys, passwords, tokens, authorization headers and URL credentials are redacted from error and log text on a best-effort basis.
+- Project paths are verified against a canonical root after symlink and junction resolution. Traversal and outside paths are rejected.
 - Default scans exclude dependency, VCS, build, cache and coverage directories.
 - File reads are limited by size and restricted to regular files.
-- Default permissions deny file modification, command execution, network access
-  and AI transmission.
+- Default permissions deny file modification, command execution, network access and AI transmission.
 - No telemetry, remote logging or automatic secret loading is implemented.
 
 ## Planned integration points
 
 Later phases should integrate without changing the Phase 1 public contracts:
 
-- **Scanner:** implement `Deplix.scan()` using `ScanOptions` and `ScanResult`,
-  rule metadata and the existing path/ignore utilities. Rules belong under
-  `src/rules` and detection helpers under `src/scanner` and `src/detectors`.
-- **Repair engine:** implement `Deplix.repair()` using `RepairOptions`,
-  `RepairProposal` and `FileChange`. Patches, rollback and transformations belong
-  under `src/repair`.
+- **Scanner:** implement `Deplix.scan()` using `ScanOptions` and `ScanResult`, rule metadata and the existing path/ignore utilities. Rules belong under `src/rules` and detection helpers under `src/scanner` and `src/detectors`.
+- **Repair engine:** implement `Deplix.repair()` using `RepairOptions`, `RepairProposal` and `FileChange`. Patches, rollback and transformations belong under `src/repair`.
 - **Verification:** implement verification results under `src/verification`.
-- **AI providers:** add provider adapters under `src/ai/providers`, reading keys
-  from environment variables referenced by `AiProviderConfig.apiKeyEnvVar`.
-- **AI agent and tools:** use the permission contracts and require explicit
-  approval before file mutations, command execution, network access or AI
-  transmission.
-- **Reporters and CLI:** render findings and approved repairs through
-  `src/reporters` and expand the Commander program under `src/cli/commands`.
-- **Adapters and graph:** add project and infrastructure adapters under
-  `src/adapters` and `src/graph` as requirements are finalized.
+- **AI providers:** add provider adapters under `src/ai/providers`, reading keys from environment variables referenced by `AiProviderConfig.apiKeyEnvVar`.
+- **AI agent and tools:** use the permission contracts and require explicit approval before file mutations, command execution, network access or AI transmission.
+- **Reporters and CLI:** render findings and approved repairs through `src/reporters` and expand the Commander program under `src/cli/commands`.
+- **Adapters and graph:** add project and infrastructure adapters under `src/adapters` and `src/graph` as requirements are finalized.
 
-The permission manager, sandboxing and advanced secret detection will be expanded
-in those phases. Phase 1 utilities are intentionally minimal and should be
-hardened rather than bypassed.
+The permission manager, sandboxing and advanced secret detection will be expanded in those phases. Phase 1 utilities are intentionally minimal and should be hardened rather than bypassed.
+
+## Terminal capability detection details
+
+The CLI adapts to the environment:
+
+| Capability | Detection                                                      | Fallback             |
+| ---------- | -------------------------------------------------------------- | -------------------- |
+| TTY        | `process.stdout.isTTY`                                         | Non-interactive mode |
+| Width      | `process.stdout.columns`                                       | 80 columns           |
+| Height     | `process.stdout.rows`                                          | 24 rows              |
+| Color      | `COLORTERM`, `TERM`, `TERM_PROGRAM`, `FORCE_COLOR`, `NO_COLOR` | No color             |
+| Unicode    | Platform, `TERM_PROGRAM`, `WT_SESSION`                         | ASCII characters     |
+| CI         | `CI`, `GITHUB_ACTIONS`, `GITLAB_CI`                            | Non-interactive      |
+
+In non-interactive mode: no prompts, no spinners, no banners, help shown for missing command.
+
+In JSON mode: only JSON envelope to stdout, no ANSI, no prompts, no progress output.
+
+## Exit codes
+
+| Code | Name                  | Meaning                                |
+| ---- | --------------------- | -------------------------------------- |
+| 0    | SUCCESS               | Operation completed successfully       |
+| 1    | FAILURE               | General failure                        |
+| 2    | INVALID_INPUT         | Invalid arguments or options           |
+| 3    | INVALID_PROJECT_PATH  | Project directory not found or invalid |
+| 4    | INVALID_CONFIGURATION | Configuration validation failed        |
+| 5    | NOT_IMPLEMENTED       | Feature not implemented                |
+| 6    | PERMISSION_DENIED     | Operation not permitted                |
+| 130  | CANCELLED             | Interrupted by SIGINT (Ctrl+C)         |
+
+## JSON output contract
+
+```json
+{
+  "schemaVersion": 1,
+  "command": "info",
+  "success": true,
+  "data": { ... },
+  "error": null,
+  "meta": { ... }
+}
+```
+
+Error response:
+
+```json
+{
+  "schemaVersion": 1,
+  "command": "scan",
+  "success": false,
+  "data": null,
+  "error": { "code": "NOT_IMPLEMENTED", "message": "...", "details": { ... } },
+  "meta": { ... }
+}
+```
+
+Secrets are redacted from all JSON output. No secrets in `data`, `error.details`, or `meta`.

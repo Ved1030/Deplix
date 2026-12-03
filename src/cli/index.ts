@@ -1,28 +1,70 @@
 import { pathToFileURL } from "node:url";
-import chalk from "chalk";
 import { Command, CommanderError } from "commander";
 import { EXIT_CODES, PRODUCT_NAME, VERSION } from "../constants/index.js";
 import { isDeplixError, toErrorInfo } from "../errors/index.js";
+import type { GlobalCliOptions, InteractionMode } from "./context.js";
+import { createCliContext } from "./context.js";
+import { buildCommands } from "./router.js";
+import { runMainMenuLoop } from "./prompts/main-menu.js";
+import { detectTerminalCapabilities } from "./utils/terminal.js";
+import { createTheme } from "./ui/theme.js";
 
 const PRODUCT_DESCRIPTION =
   "Local-first deployment intelligence agent for detecting, diagnosing, fixing and deploying applications.";
 
-function printIntro(): void {
-  const name = chalk.bold(PRODUCT_NAME);
-  const version = chalk.dim(`v${VERSION}`);
+/** Parses global CLI options from argv. */
+function parseGlobalOptions(argv: readonly string[]): GlobalCliOptions {
+  const options: GlobalCliOptions = {};
 
-  process.stdout.write(`${name} ${version}\n`);
-  process.stdout.write("Detect. Diagnose. Fix. Deploy.\n\n");
-  process.stdout.write(
-    "Phase 1 foundation build: configuration, SDK scaffolding and core contracts.\n",
-  );
-  process.stdout.write(
-    "Diagnostic scanning, automatic repair and AI-assisted fixes are not implemented yet.\n\n",
-  );
-  process.stdout.write(`Run ${chalk.cyan("deplix --help")} to see available options.\n`);
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    const nextArg = argv[i + 1];
+
+    switch (arg) {
+      case "--project":
+      case "-p":
+        if (nextArg && !nextArg.startsWith("-")) {
+          options.project = nextArg;
+          i++;
+        }
+        break;
+      case "--config":
+      case "-c":
+        if (nextArg && !nextArg.startsWith("-")) {
+          options.config = nextArg;
+          i++;
+        }
+        break;
+      case "--verbose":
+        options.verbose = true;
+        break;
+      case "--quiet":
+        options.quiet = true;
+        break;
+      case "--no-color":
+        options.noColor = true;
+        break;
+      case "--non-interactive":
+        options.nonInteractive = true;
+        break;
+      case "--json":
+        options.json = true;
+        break;
+      case "--help":
+      case "-h":
+        options.help = true;
+        break;
+      case "--version":
+      case "-v":
+        options.version = true;
+        break;
+    }
+  }
+
+  return options;
 }
 
-/** Builds the Commander program without parsing arguments. */
+/** Builds the Commander program with all commands. */
 export function createProgram(): Command {
   const program = new Command();
 
@@ -32,27 +74,99 @@ export function createProgram(): Command {
     .version(VERSION, "-v, --version", "Print the Deplix version.")
     .helpOption("-h, --help", "Display help for command.")
     .showHelpAfterError()
-    .exitOverride();
+    .exitOverride()
+    .addHelpText(
+      "after",
+      `
+Examples:
+  $ deplix                    Launch interactive mode
+  $ deplix info               Show project information
+  $ deplix info --json        Show project information as JSON
+  $ deplix config show        View effective configuration
+  $ deplix config validate    Validate configuration
+  $ deplix scan               Scan for deployment issues (not implemented)
+  $ deplix fix --basic        Run basic fixes (not implemented)
+  $ deplix fix --ai           Run AI-assisted fixes (not implemented)
+  $ deplix verify             Verify repairs (not implemented)
+  $ deplix rollback           Rollback changes (not implemented)
 
-  program.action(() => {
-    printIntro();
-  });
+Documentation: https://github.com/Ved1030/Deplix
+`,
+    );
+
+  // Global options
+  program
+    .option("-p, --project <path>", "Project directory")
+    .option("-c, --config <path>", "Configuration file path")
+    .option("--verbose", "Verbose output")
+    .option("--quiet", "Quiet output")
+    .option("--no-color", "Disable color output")
+    .option("--non-interactive", "Non-interactive mode")
+    .option("--json", "JSON output");
 
   return program;
 }
 
 /**
- * Runs the CLI with the provided argv array (including the node and script
- * entries) and returns a process exit code instead of exiting the process.
+ * Runs the CLI with the provided argv array and returns a process exit code.
  */
 export async function runCli(
   argv: readonly string[] = process.argv,
   program: Command = createProgram(),
 ): Promise<number> {
+  const globalOptions = parseGlobalOptions(argv);
+  const terminal = detectTerminalCapabilities();
+
+  // Determine interaction mode early
+  let interactionMode: InteractionMode;
+  if (globalOptions.json) {
+    interactionMode = "json";
+  } else if (globalOptions.nonInteractive || !terminal.isTTY || terminal.isCI) {
+    interactionMode = "non-interactive";
+  } else {
+    interactionMode = "interactive";
+  }
+
+  // Resolve project path
+  const projectPath = globalOptions.project ?? process.cwd();
+
+  // Create CLI context
+  const context = createCliContext(projectPath, globalOptions, VERSION);
+
   try {
-    await program.parseAsync([...argv]);
+    // Build commands with context
+    buildCommands(program, context);
+
+    // Check if there are any arguments after the script name
+    // If there are NO arguments at all, we skip parsing to avoid Commander showing help
+    // If there ARE arguments (global options, commands, etc.), we parse them
+    const argsWithoutNodeScript = argv.slice(2);
+    const hasAnyArgs = argsWithoutNodeScript.length > 0;
+
+    // Only parse arguments if there are any arguments to parse
+    // This prevents Commander from showing help when no arguments are given
+    if (hasAnyArgs) {
+      await program.parseAsync([...argv]);
+    }
+
+    // If no command was executed (no subcommand), run the main menu or show help
+    const hasCommand = argsWithoutNodeScript.some((arg) => !arg.startsWith("-"));
+
+    if (!hasCommand) {
+      if (interactionMode === "interactive") {
+        await context.initialize();
+        await runMainMenuLoop(context);
+      } else {
+        // Non-interactive mode: show help
+        program.help();
+      }
+    }
+
+    context.dispose();
     return EXIT_CODES.success;
   } catch (error) {
+    context.dispose();
+
     if (error instanceof CommanderError) {
       if (
         error.code === "commander.helpDisplayed" ||
@@ -69,7 +183,13 @@ export async function runCli(
     }
 
     const info = toErrorInfo(error);
-    process.stderr.write(`${chalk.red("Error:")} ${info.message}\n`);
+
+    // In JSON mode, errors are already handled by command handlers
+    if (interactionMode !== "json") {
+      const theme = createTheme();
+      process.stderr.write(`${theme.error("Error:")} ${info.message}\n`);
+    }
+
     if (isDeplixError(error) && error.code === "NOT_IMPLEMENTED") {
       return EXIT_CODES.notImplemented;
     }
@@ -90,3 +210,7 @@ function isExecutedDirectly(): boolean {
 if (isExecutedDirectly()) {
   process.exitCode = await runCli();
 }
+
+export type { GlobalCliOptions, InteractionMode } from "./context.js";
+export { createCliContext } from "./context.js";
+export { runMainMenuLoop } from "./prompts/main-menu.js";
