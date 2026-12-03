@@ -125,7 +125,7 @@ export function createHumanOutput(): HumanOutput {
 }
 
 /** Creates a minimal output renderer for non-interactive/JSON modes. */
-export function createMinimalOutput(): Partial<HumanOutput> {
+export function createMinimalOutput(): HumanOutput {
   return {
     banner: () => {},
     compactBanner: () => {},

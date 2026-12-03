@@ -30,25 +30,25 @@ describe("Human Output Extended", () => {
 
     it("calls info with options", () => {
       const output = createHumanOutput();
-      output.info("test", { option: "value" });
+      output.info("test", { details: ["detail line"] });
       expect(captured.stdout.join("")).toContain("test");
     });
 
     it("calls success with options", () => {
       const output = createHumanOutput();
-      output.success("test", { option: "value" });
+      output.success("test", { details: ["detail line"] });
       expect(captured.stdout.join("")).toContain("test");
     });
 
     it("calls warning with options", () => {
       const output = createHumanOutput();
-      output.warning("test", { option: "value" });
+      output.warning("test", { details: ["detail line"] });
       expect(captured.stdout.join("")).toContain("test");
     });
 
     it("calls error with options", () => {
       const output = createHumanOutput();
-      output.error("test", { option: "value" });
+      output.error("test", { details: ["detail line"] });
       expect(captured.stderr.join("")).toContain("test");
     });
 
@@ -121,14 +121,14 @@ describe("Human Output Extended", () => {
           { header: "A", width: 10 },
           { header: "B", width: 10 },
         ],
-        rows: [["1", "2"]],
+        rows: [{ A: "1", B: "2" }],
       });
       expect(typeof table).toBe("string");
     });
 
     it("returns keyValueTable string", () => {
       const output = createHumanOutput();
-      const table = output.keyValueTable({ key: "value" });
+      const table = output.keyValueTable({ key: "value", another: "entry" });
       expect(typeof table).toBe("string");
     });
 
@@ -283,7 +283,7 @@ describe("Human Output Extended", () => {
       const output = createMinimalOutput();
       const table = output.table({ 
         columns: [{ header: "A", width: 10 }],
-        rows: [["1"]],
+        rows: [{ A: "1" }],
       });
       expect(typeof table).toBe("string");
     });

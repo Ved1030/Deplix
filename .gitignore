@@ -1,6 +1,7 @@
 node_modules/
 dist/
 coverage/
+coverage-output.txt
 .vitest/
 test-results/
 .env

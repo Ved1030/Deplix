@@ -377,10 +377,6 @@ describe("CLI Integration", () => {
       // The CLI should not show help, it should initialize the interactive menu
       const capture = captureOutput();
       try {
-        // Mock terminal as interactive
-        const { detectTerminalCapabilities } = await import("../../../src/cli/utils/terminal.js");
-        const originalDetect = detectTerminalCapabilities;
-        
         // We can't easily mock the terminal detection in this integration test
         // but we can verify the logic in runCli handles zero args correctly
         const program = createProgram();

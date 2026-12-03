@@ -1,13 +1,13 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { createCliContext, type CliContext, type GlobalCliOptions } from "../../../src/cli/context.js";
-import { EXIT_CODES, PRODUCT_NAME, VERSION } from "../../../src/constants/index.js";
+import { VERSION } from "../../../src/constants/index.js";
 import { Deplix } from "../../../src/core/index.js";
 import { createTempDir, removeTempDir, writeJsonFile } from "../../helpers/temp.js";
 import { resetTerminalCapabilities } from "../../../src/cli/utils/terminal.js";
 
 // Mock terminal capabilities for consistent test behavior
-vi.mock("../../../src/cli/utils/terminal.js", async (importOriginal) => {
-  const actual = await importOriginal();
+vi.mock("../../../src/cli/utils/terminal.js", async () => {
+  const actual: typeof import("../../../src/cli/utils/terminal.js") = await vi.importActual("../../../src/cli/utils/terminal.js");
   return {
     ...actual,
     detectTerminalCapabilities: vi.fn(() => ({
