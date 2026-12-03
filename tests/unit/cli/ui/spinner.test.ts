@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createSpinner, withSpinner, type Spinner } from "../../../../src/cli/ui/spinner.js";
-import { ora } from "ora";
+import { createSpinner, withSpinner } from "../../../../src/cli/ui/spinner.js";
 
 vi.mock("ora", () => ({
   default: vi.fn(() => ({

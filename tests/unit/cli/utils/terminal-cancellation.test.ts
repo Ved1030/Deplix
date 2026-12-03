@@ -1,6 +1,6 @@
-import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
+import { describe, expect, it, vi, beforeEach } from "vitest";
 import { CancellationToken, isCancellationError } from "../../../../src/cli/utils/cancellation.js";
-import { detectTerminalCapabilities, resetTerminalCapabilities, shouldUseColor, isInteractive, getTerminalWidth, shouldUseUnicode, ColorSupport } from "../../../../src/cli/utils/terminal.js";
+import { detectTerminalCapabilities, resetTerminalCapabilities, shouldUseColor, getTerminalWidth, shouldUseUnicode, ColorSupport } from "../../../../src/cli/utils/terminal.js";
 
 describe("Terminal Utilities", () => {
   beforeEach(() => {
@@ -164,7 +164,11 @@ describe("Cancellation Token", () => {
       token.onCancellation(errorHandler);
       token.onCancellation(normalHandler);
 
+      // The cancel() call itself doesn't throw synchronously
       expect(() => token.cancel()).not.toThrow();
+      
+      // The error handler throws, but the normal handler should still be called
+      // We need to verify this after the synchronous abort handlers run
       expect(normalHandler).toHaveBeenCalled();
       expect(errorHandler).toHaveBeenCalled();
     });

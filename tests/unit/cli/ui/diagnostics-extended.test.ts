@@ -1,11 +1,11 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { 
   renderFinding, 
   renderFindings, 
   renderFindingsCompact, 
   createJsonFindingRenderer 
 } from "../../../../src/cli/ui/diagnostics.js";
-import type { DiagnosticFinding, DiagnosticSeverity, FileLocation, EvidenceItem } from "../../../../src/types/index.js";
+import type { DiagnosticFinding, DiagnosticSeverity, FileLocation, DiagnosticEvidence } from "../../../../src/types/index.js";
 
 function createMockFinding(overrides: Partial<DiagnosticFinding> = {}): DiagnosticFinding {
   const baseFinding: DiagnosticFinding = {
@@ -14,13 +14,12 @@ function createMockFinding(overrides: Partial<DiagnosticFinding> = {}): Diagnost
     title: "Test finding",
     description: "Test description",
     severity: "error",
-    category: "config",
+    category: "configuration",
     evidence: [],
     location: { 
-      file: "test.ts", 
+      relativePath: "test.ts", 
       line: 1, 
-      column: 1, 
-      relativePath: "test.ts" 
+      column: 1 
     },
     repairAvailable: false,
     confidence: 0.9,
@@ -29,21 +28,20 @@ function createMockFinding(overrides: Partial<DiagnosticFinding> = {}): Diagnost
   return { ...baseFinding, ...overrides };
 }
 
-function createMockEvidence(overrides: Partial<EvidenceItem> = {}): EvidenceItem {
+function createMockEvidence(overrides: Partial<DiagnosticEvidence> = {}): DiagnosticEvidence {
   return {
     label: "test",
     detail: "test detail",
-    location: { file: "test.ts", line: 1, column: 1, relativePath: "test.ts" },
+    location: { relativePath: "test.ts", line: 1, column: 1 },
     ...overrides,
   };
 }
 
 function createMockLocation(overrides: Partial<FileLocation> = {}): FileLocation {
   return {
-    file: "test.ts",
+    relativePath: "test.ts",
     line: 1,
     column: 1,
-    relativePath: "test.ts",
     ...overrides,
   };
 }
@@ -96,7 +94,7 @@ describe("Diagnostics Extended", () => {
 
     it("renders finding with location but no column", () => {
       const finding = createMockFinding({ 
-        location: createMockLocation({ line: 10, column: undefined }) 
+        location: { relativePath: "test.ts", line: 10 } 
       });
       const result = renderFinding(finding);
       expect(result).toContain("test.ts:10");
@@ -104,7 +102,7 @@ describe("Diagnostics Extended", () => {
 
     it("renders finding with location but no line", () => {
       const finding = createMockFinding({ 
-        location: createMockLocation({ line: undefined, column: undefined }) 
+        location: { relativePath: "test.ts" } 
       });
       const result = renderFinding(finding);
       expect(result).toContain("test.ts");
@@ -257,10 +255,10 @@ describe("Diagnostics Extended", () => {
       expect(result).toContain("...");
     });
 
-    it("handles finding without location", () => {
-      const findings = [createMockFinding({ location: undefined })];
+    it("handles finding without line/column in location", () => {
+      const findings = [createMockFinding({ location: { relativePath: "test.ts" } })];
       const result = renderFindingsCompact(findings);
-      expect(result).toContain("-"); // placeholder for missing file
+      expect(result).toContain("test.ts");
     });
 
     it("handles color option", () => {
@@ -290,7 +288,7 @@ describe("Diagnostics Extended", () => {
         title: "Test finding",
         description: "Test description",
         severity: "error",
-        category: "config",
+        category: "configuration",
         evidence: [createMockEvidence()],
         location: createMockLocation({ line: 10, column: 5 }),
         repairAvailable: true,
@@ -305,7 +303,7 @@ describe("Diagnostics Extended", () => {
         title: "Test finding",
         description: "Test description",
         severity: "error",
-        category: "config",
+        category: "configuration",
         evidence: [createMockEvidence()],
         location: finding.location,
         repairAvailable: true,

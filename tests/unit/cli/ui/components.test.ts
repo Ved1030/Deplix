@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
+import { describe, expect, it } from "vitest";
 import { renderBanner, renderCompactBanner, renderMinimalBanner } from "../../../../src/cli/ui/banner.js";
 import { info, success, warning, error, heading, subHeading, muted, keyValue, bulletList, featureStatus, emptyState, notImplemented, cancelled } from "../../../../src/cli/ui/messages.js";
 import { createTable, createKeyValueTable } from "../../../../src/cli/ui/table.js";
@@ -6,9 +6,8 @@ import { renderSummary } from "../../../../src/cli/ui/summary.js";
 import { renderStatusDisplay } from "../../../../src/cli/ui/status.js";
 import { renderStatusList } from "../../../../src/cli/ui/summary.js";
 import { renderProgressBar } from "../../../../src/cli/ui/summary.js";
-import { createSpinner, withSpinner, type Spinner } from "../../../../src/cli/ui/spinner.js";
+import { createSpinner, withSpinner } from "../../../../src/cli/ui/spinner.js";
 import { getIndicatorChars, getBoxChars, wrapText, getTerminalWidth, createTheme, visibleWidth, truncateVisible } from "../../../../src/cli/ui/theme.js";
-import { renderDiagnostics } from "../../../../src/cli/ui/diagnostics.js";
 
 describe("UI Components", () => {
   describe("Banner", () => {
@@ -122,12 +121,11 @@ describe("UI Components", () => {
           { header: "Name", width: 20 },
           { header: "Value", width: 10 },
         ],
-        rows: [["test", "123"]],
+        rows: [{ Name: "test", Value: "123" }],
       });
       expect(typeof table).toBe("string");
       expect(table).toContain("Name");
       expect(table).toContain("Value");
-      // The rows might be formatted differently
     });
 
     it("createTable handles empty rows", () => {

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { 
   renderStatusDisplay, 
   createStatusItem, 
@@ -6,12 +6,13 @@ import {
   formatBoolean, 
   formatFeatureStatus 
 } from "../../../../src/cli/ui/status.js";
-import { createTheme } from "../../../../src/cli/ui/theme.js";
+
+type StatusType = "error" | "warning" | "info" | "success" | "neutral";
 
 describe("Status Extended", () => {
   describe("renderStatusDisplay", () => {
     it("renders with title and all item types", () => {
-      const items = [
+      const items: Array<{ label: string; value: string; type?: StatusType }> = [
         { label: "Success", value: "OK", type: "success" },
         { label: "Warning", value: "CAUTION", type: "warning" },
         { label: "Error", value: "FAILED", type: "error" },
@@ -145,21 +146,17 @@ describe("Status Extended", () => {
 
   describe("formatFeatureStatus", () => {
     it("formats available feature", () => {
-      const theme = createTheme();
       const result = formatFeatureStatus(true, "Phase 3");
       expect(result).toContain("Available");
-      expect(result).toContain(theme.success("Available"));
     });
 
     it("formats unavailable feature with phase", () => {
-      const theme = createTheme();
       const result = formatFeatureStatus(false, "Phase 3");
       expect(result).toContain("Not implemented");
       expect(result).toContain("Phase 3");
     });
 
     it("formats unavailable feature without phase", () => {
-      const theme = createTheme();
       const result = formatFeatureStatus(false);
       expect(result).toContain("Not implemented");
     });

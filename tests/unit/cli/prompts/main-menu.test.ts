@@ -1,140 +1,39 @@
-import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
-import { showMainMenu, runMainMenuLoop, MAIN_MENU_ITEMS, MainMenuAction } from "../../../../src/cli/prompts/main-menu.js";
-import type { CliContext } from "../../../../src/cli/context.js";
-import type { HumanOutput } from "../../../../src/cli/output/human.js";
+import { describe, expect, it, vi, beforeEach } from "vitest";
+import { createMockCliContext } from "../../../helpers/fixtures.js";
 
-// Mock the base prompts
+vi.mock("@clack/prompts", () => ({
+  select: vi.fn().mockResolvedValue("option1"),
+  text: vi.fn().mockResolvedValue("test"),
+  confirm: vi.fn().mockResolvedValue(true),
+  isCancel: vi.fn().mockReturnValue(false),
+  intro: vi.fn(),
+  outro: vi.fn(),
+}));
+
+const mockPromptSelect = vi.fn().mockResolvedValue("back");
+const mockPromptText = vi.fn().mockResolvedValue("test");
+const mockIsCancelled = vi.fn().mockReturnValue(false);
+
 vi.mock("../../../../src/cli/prompts/base.js", () => ({
-  promptSelect: vi.fn(),
-  promptText: vi.fn(),
-  isCancelled: vi.fn(),
+  promptSelect: mockPromptSelect,
+  promptText: mockPromptText,
+  isCancelled: mockIsCancelled,
   CANCELLED: Symbol("cancelled"),
 }));
 
-const { promptSelect, promptText, isCancelled, CANCELLED } = await import("../../../../src/cli/prompts/base.js");
-
-function createMockContext(overrides: Partial<CliContext> = {}): CliContext {
-  return {
-    workspace: "/test/project",
-    sdk: {
-      isInitialized: true,
-      config: {
-        projectPath: "/test/project",
-        logging: { level: "silent", color: true },
-        ignoredDirectories: [],
-        ignoredFiles: [],
-        diagnostics: {},
-        repairs: { mode: "basic", requireApproval: true },
-        permissions: {
-          allowFileModification: false,
-          allowCommandExecution: false,
-          allowNetworkAccess: false,
-          allowAiTransmission: false,
-        },
-      },
-      projectInfo: {
-        projectPath: "/test/project",
-        hasPackageJson: true,
-        name: "test-project",
-        version: "1.0.0",
-        architecture: { frontend: false, backend: false, database: false, container: false, hints: [] },
-        frameworks: [],
-      },
-      version: "0.1.0",
-      initialize: vi.fn().mockResolvedValue(undefined),
-    } as any,
-    config: {
-      projectPath: "/test/project",
-      logging: { level: "silent", color: true },
-      ignoredDirectories: [],
-      ignoredFiles: [],
-      diagnostics: {},
-      repairs: { mode: "basic", requireApproval: true },
-      permissions: {
-        allowFileModification: false,
-        allowCommandExecution: false,
-        allowNetworkAccess: false,
-        allowAiTransmission: false,
-      },
-    },
-    terminal: {
-      isTTY: true,
-      isStderrTTY: true,
-      width: 80,
-      height: 24,
-      colorSupport: 3,
-      unicodeSupport: true,
-      isDumb: false,
-      isCI: false,
-      noColor: false,
-      forceColor: false,
-      term: "xterm",
-      termProgram: undefined,
-      isWindows: false,
-    },
-    output: {
-      banner: vi.fn(),
-      compactBanner: vi.fn(),
-      info: vi.fn(),
-      success: vi.fn(),
-      warning: vi.fn(),
-      error: vi.fn(),
-      heading: vi.fn(),
-      subHeading: vi.fn(),
-      muted: vi.fn(),
-      keyValue: vi.fn(),
-      bulletList: vi.fn(),
-      featureStatus: vi.fn(),
-      emptyState: vi.fn(),
-      notImplemented: vi.fn(),
-      cancelled: vi.fn(),
-      table: vi.fn(),
-      keyValueTable: vi.fn(),
-      summary: vi.fn(),
-      statusDisplay: vi.fn(),
-      statusList: vi.fn(),
-      progressBar: vi.fn(),
-      createSpinner: vi.fn(),
-      withSpinner: vi.fn(),
-    },
-    logger: {
-      debug: vi.fn(),
-      info: vi.fn(),
-      warn: vi.fn(),
-      error: vi.fn(),
-      currentLevel: "silent",
-      isLevelEnabled: vi.fn().mockReturnValue(false),
-    },
-    interactionMode: "interactive",
-    cancellationToken: {
-      isCancellationRequested: false,
-      throwIfCancelled: vi.fn(),
-      cancel: vi.fn(),
-      onCancellation: vi.fn(),
-    },
-    permissions: {
-      allowFileModification: false,
-      allowCommandExecution: false,
-      allowNetworkAccess: false,
-      allowAiTransmission: false,
-    },
-    version: "0.1.0",
-    isInitialized: true,
-    initialize: vi.fn().mockResolvedValue(undefined),
-    changeWorkspace: vi.fn().mockResolvedValue(undefined),
-    setInteractionMode: vi.fn(),
-    dispose: vi.fn(),
-    ...overrides,
-  };
-}
+const { CANCELLED } = await import("../../../../src/cli/prompts/base.js");
 
 describe("Main Menu Prompts", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockPromptSelect.mockResolvedValue("back");
+    mockPromptText.mockResolvedValue("test");
+    mockIsCancelled.mockReturnValue(false);
   });
 
   describe("MAIN_MENU_ITEMS", () => {
-    it("contains all expected menu items", () => {
+    it("contains all expected menu items", async () => {
+      const { MAIN_MENU_ITEMS, MainMenuAction } = await import("../../../../src/cli/prompts/main-menu.js");
       expect(MAIN_MENU_ITEMS).toHaveLength(7);
       expect(MAIN_MENU_ITEMS.map((i) => i.value)).toEqual([
         MainMenuAction.BasicFix,
@@ -147,7 +46,8 @@ describe("Main Menu Prompts", () => {
       ]);
     });
 
-    it("has correct labels and hints", () => {
+    it("has correct labels and hints", async () => {
+      const { MAIN_MENU_ITEMS, MainMenuAction } = await import("../../../../src/cli/prompts/main-menu.js");
       expect(MAIN_MENU_ITEMS[0]).toEqual({
         label: "Detection & Basic Fix",
         value: MainMenuAction.BasicFix,
@@ -163,36 +63,36 @@ describe("Main Menu Prompts", () => {
 
   describe("showMainMenu", () => {
     it("shows banner and prompts for selection", async () => {
-      const mockContext = createMockContext();
-      const mockCancellationToken = mockContext.cancellationToken;
+      const { showMainMenu, MainMenuAction } = await import("../../../../src/cli/prompts/main-menu.js");
+      const mockContext = createMockCliContext();
 
-      promptSelect.mockResolvedValue(MainMenuAction.BasicFix);
-      isCancelled.mockReturnValue(false);
+      mockPromptSelect.mockResolvedValue(MainMenuAction.BasicFix);
+      mockIsCancelled.mockReturnValue(false);
 
-      const result = await showMainMenu(mockContext, mockCancellationToken);
+      const result = await showMainMenu(mockContext, mockContext.cancellationToken);
 
       expect(result).toBe(MainMenuAction.BasicFix);
       expect(mockContext.output.banner).toHaveBeenCalledWith("0.1.0", "/test/project");
       expect(mockContext.output.info).toHaveBeenCalledWith("What would you like to do?");
-      expect(promptSelect).toHaveBeenCalledWith(
+      expect(mockPromptSelect).toHaveBeenCalledWith(
         expect.objectContaining({
           message: "",
-          items: MAIN_MENU_ITEMS,
+          items: expect.any(Array),
           initialValue: MainMenuAction.BasicFix,
         }),
         mockContext.output,
-        mockCancellationToken,
+        mockContext.cancellationToken,
       );
     });
 
     it("returns CANCELLED when user cancels", async () => {
-      const mockContext = createMockContext();
-      const mockCancellationToken = mockContext.cancellationToken;
+      const { showMainMenu } = await import("../../../../src/cli/prompts/main-menu.js");
+      const mockContext = createMockCliContext();
 
-      promptSelect.mockResolvedValue(CANCELLED);
-      isCancelled.mockReturnValue(true);
+      mockPromptSelect.mockResolvedValue(CANCELLED);
+      mockIsCancelled.mockReturnValue(true);
 
-      const result = await showMainMenu(mockContext, mockCancellationToken);
+      const result = await showMainMenu(mockContext, mockContext.cancellationToken);
 
       expect(result).toBe(CANCELLED);
     });
@@ -200,24 +100,24 @@ describe("Main Menu Prompts", () => {
 
   describe("runMainMenuLoop", () => {
     it("exits loop when user selects Exit", async () => {
-      const mockContext = createMockContext();
-      const mockCancellationToken = mockContext.cancellationToken;
+      const { runMainMenuLoop, MainMenuAction } = await import("../../../../src/cli/prompts/main-menu.js");
+      const mockContext = createMockCliContext();
 
-      promptSelect.mockResolvedValueOnce(MainMenuAction.Exit);
-      isCancelled.mockReturnValue(false);
+      mockPromptSelect.mockResolvedValueOnce(MainMenuAction.Exit);
+      mockIsCancelled.mockReturnValue(false);
 
       await runMainMenuLoop(mockContext);
 
-      expect(promptSelect).toHaveBeenCalledTimes(1);
+      expect(mockPromptSelect).toHaveBeenCalledTimes(1);
       expect(mockContext.output.info).toHaveBeenCalledWith("Goodbye!");
     });
 
     it("handles cancellation", async () => {
-      const mockContext = createMockContext();
-      const mockCancellationToken = mockContext.cancellationToken;
+      const { runMainMenuLoop } = await import("../../../../src/cli/prompts/main-menu.js");
+      const mockContext = createMockCliContext();
 
-      promptSelect.mockResolvedValue(CANCELLED);
-      isCancelled.mockReturnValue(true);
+      mockPromptSelect.mockResolvedValue(CANCELLED);
+      mockIsCancelled.mockReturnValue(true);
 
       await runMainMenuLoop(mockContext);
 
@@ -225,40 +125,39 @@ describe("Main Menu Prompts", () => {
     });
 
     it("continues loop after handling action", async () => {
-      const mockContext = createMockContext();
-      const mockCancellationToken = mockContext.cancellationToken;
+      const { runMainMenuLoop, MainMenuAction } = await import("../../../../src/cli/prompts/main-menu.js");
+      const mockContext = createMockCliContext();
 
       let callCount = 0;
-      promptSelect.mockImplementation(() => {
+      mockPromptSelect.mockImplementation(() => {
         callCount++;
         if (callCount === 1) return Promise.resolve(MainMenuAction.ProjectInfo);
-        if (callCount === 2) return Promise.resolve("continue"); // promptContinue
+        if (callCount === 2) return Promise.resolve("continue");
         if (callCount === 3) return Promise.resolve(MainMenuAction.Exit);
         return Promise.resolve(MainMenuAction.Exit);
       });
-      isCancelled.mockReturnValue(false);
+      mockIsCancelled.mockReturnValue(false);
 
       await runMainMenuLoop(mockContext);
 
-      // Called for: main menu (ProjectInfo), promptContinue, main menu (Exit)
-      expect(promptSelect).toHaveBeenCalledTimes(3);
+      expect(mockPromptSelect).toHaveBeenCalledTimes(3);
     });
   });
 
   describe("handleMainMenuAction - BasicFix", () => {
     it("shows not implemented and prompts to continue", async () => {
-      const mockContext = createMockContext();
-      const mockCancellationToken = mockContext.cancellationToken;
+      const { runMainMenuLoop, MainMenuAction } = await import("../../../../src/cli/prompts/main-menu.js");
+      const mockContext = createMockCliContext();
 
       let callCount = 0;
-      promptSelect.mockImplementation(() => {
+      mockPromptSelect.mockImplementation(() => {
         callCount++;
         if (callCount === 1) return Promise.resolve(MainMenuAction.BasicFix);
         if (callCount === 2) return Promise.resolve("continue");
         if (callCount === 3) return Promise.resolve(MainMenuAction.Exit);
         return Promise.resolve(MainMenuAction.Exit);
       });
-      isCancelled.mockReturnValue(false);
+      mockIsCancelled.mockReturnValue(false);
 
       await runMainMenuLoop(mockContext);
 
@@ -272,42 +171,41 @@ describe("Main Menu Prompts", () => {
 
   describe("handleMainMenuAction - AiFix", () => {
     it("shows AI provider info and warnings", async () => {
-      const mockContext = createMockContext();
-      const mockCancellationToken = mockContext.cancellationToken;
+      const { runMainMenuLoop, MainMenuAction } = await import("../../../../src/cli/prompts/main-menu.js");
+      const mockContext = createMockCliContext();
 
       let callCount = 0;
-      promptSelect.mockImplementation(() => {
+      mockPromptSelect.mockImplementation(() => {
         callCount++;
         if (callCount === 1) return Promise.resolve(MainMenuAction.AiFix);
         if (callCount === 2) return Promise.resolve("continue");
         if (callCount === 3) return Promise.resolve(MainMenuAction.Exit);
         return Promise.resolve(MainMenuAction.Exit);
       });
-      isCancelled.mockReturnValue(false);
+      mockIsCancelled.mockReturnValue(false);
 
       await runMainMenuLoop(mockContext);
 
       expect(mockContext.output.heading).toHaveBeenCalledWith("Advanced AI Fix");
       expect(mockContext.output.notImplemented).toHaveBeenCalledWith("Advanced AI Fix", "Phase 9–10");
-      // Check that warning was called with some message (the first call is "Important notes:")
       expect(mockContext.output.warning).toHaveBeenCalled();
     });
   });
 
   describe("handleMainMenuAction - ProjectInfo", () => {
     it("shows project information", async () => {
-      const mockContext = createMockContext();
-      const mockCancellationToken = mockContext.cancellationToken;
+      const { runMainMenuLoop, MainMenuAction } = await import("../../../../src/cli/prompts/main-menu.js");
+      const mockContext = createMockCliContext();
 
       let callCount = 0;
-      promptSelect.mockImplementation(() => {
+      mockPromptSelect.mockImplementation(() => {
         callCount++;
         if (callCount === 1) return Promise.resolve(MainMenuAction.ProjectInfo);
         if (callCount === 2) return Promise.resolve("continue");
         if (callCount === 3) return Promise.resolve(MainMenuAction.Exit);
         return Promise.resolve(MainMenuAction.Exit);
       });
-      isCancelled.mockReturnValue(false);
+      mockIsCancelled.mockReturnValue(false);
 
       await runMainMenuLoop(mockContext);
 
@@ -318,18 +216,18 @@ describe("Main Menu Prompts", () => {
 
   describe("handleMainMenuAction - Configuration", () => {
     it("shows configuration submenu", async () => {
-      const mockContext = createMockContext();
-      const mockCancellationToken = mockContext.cancellationToken;
+      const { runMainMenuLoop, MainMenuAction } = await import("../../../../src/cli/prompts/main-menu.js");
+      const mockContext = createMockCliContext();
 
       let callCount = 0;
-      promptSelect.mockImplementation(() => {
+      mockPromptSelect.mockImplementation(() => {
         callCount++;
         if (callCount === 1) return Promise.resolve(MainMenuAction.Configuration);
         if (callCount === 2) return Promise.resolve("back");
         if (callCount === 3) return Promise.resolve(MainMenuAction.Exit);
         return Promise.resolve(MainMenuAction.Exit);
       });
-      isCancelled.mockReturnValue(false);
+      mockIsCancelled.mockReturnValue(false);
 
       await runMainMenuLoop(mockContext);
 
@@ -339,18 +237,18 @@ describe("Main Menu Prompts", () => {
 
   describe("handleMainMenuAction - Help", () => {
     it("shows help information", async () => {
-      const mockContext = createMockContext();
-      const mockCancellationToken = mockContext.cancellationToken;
+      const { runMainMenuLoop, MainMenuAction } = await import("../../../../src/cli/prompts/main-menu.js");
+      const mockContext = createMockCliContext();
 
       let callCount = 0;
-      promptSelect.mockImplementation(() => {
+      mockPromptSelect.mockImplementation(() => {
         callCount++;
         if (callCount === 1) return Promise.resolve(MainMenuAction.Help);
         if (callCount === 2) return Promise.resolve("continue");
         if (callCount === 3) return Promise.resolve(MainMenuAction.Exit);
         return Promise.resolve(MainMenuAction.Exit);
       });
-      isCancelled.mockReturnValue(false);
+      mockIsCancelled.mockReturnValue(false);
 
       await runMainMenuLoop(mockContext);
 

@@ -89,7 +89,7 @@ describe("JSON Output", () => {
     it("works without planned phase", () => {
       const response = createNotImplementedResponse("test-command", "Feature Name");
       expect(response.data).toEqual({ feature: "Feature Name" });
-      expect(response.meta?.message).toBe("Feature Name is not implemented yet.");
+      expect(response.meta?.["message"]).toBe("Feature Name is not implemented yet.");
     });
   });
 

@@ -1,62 +1,35 @@
-import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
+import { describe, expect, it, vi, beforeEach } from "vitest";
+import { createMockCliContext } from "../../../helpers/fixtures.js";
+
+vi.mock("@clack/prompts", () => ({
+  select: vi.fn().mockResolvedValue("option1"),
+  text: vi.fn().mockResolvedValue("test"),
+  confirm: vi.fn().mockResolvedValue(true),
+  isCancel: vi.fn().mockReturnValue(false),
+  intro: vi.fn(),
+  outro: vi.fn(),
+}));
+
+const mockPromptSelect = vi.fn().mockResolvedValue("back");
+const mockIsCancelled = vi.fn().mockReturnValue(false);
+
+vi.mock("../../../../src/cli/prompts/base.js", () => ({
+  promptSelect: mockPromptSelect,
+  isCancelled: mockIsCancelled,
+  CANCELLED: Symbol("cancelled"),
+}));
+
+// Static imports after mocks
 import { showAiProviderSelection, showByokInfo, PLANNED_PROVIDERS } from "../../../../src/cli/prompts/ai-provider.js";
-import type { HumanOutput } from "../../../../src/cli/output/human.js";
-
-// Mock the base prompts
-vi.mock("../../../../src/cli/prompts/base.js", () => {
-  const CANCELLED = Symbol("cancelled");
-  return {
-    promptSelect: vi.fn(),
-    isCancelled: vi.fn(),
-    CANCELLED,
-  };
-});
-
-const { promptSelect, isCancelled, CANCELLED: BASE_CANCELLED } = await import("../../../../src/cli/prompts/base.js");
-
-// The AI provider selection returns Symbol("cancelled") directly, not BASE_CANCELLED
-const AI_CANCELLED = Symbol("cancelled");
-
-function createMockOutput(): HumanOutput {
-  return {
-    banner: vi.fn(),
-    compactBanner: vi.fn(),
-    info: vi.fn(),
-    success: vi.fn(),
-    warning: vi.fn(),
-    error: vi.fn(),
-    heading: vi.fn(),
-    subHeading: vi.fn(),
-    muted: vi.fn(),
-    keyValue: vi.fn(),
-    bulletList: vi.fn(),
-    featureStatus: vi.fn(),
-    emptyState: vi.fn(),
-    notImplemented: vi.fn(),
-    cancelled: vi.fn(),
-    table: vi.fn(),
-    keyValueTable: vi.fn(),
-    summary: vi.fn(),
-    statusDisplay: vi.fn(),
-    statusList: vi.fn(),
-    progressBar: vi.fn(),
-    createSpinner: vi.fn(),
-    withSpinner: vi.fn(),
-  };
-}
-
-const mockCancellationToken = {
-  isCancellationRequested: false,
-  throwIfCancelled: vi.fn(),
-  cancel: vi.fn(),
-  onCancellation: vi.fn(),
-};
+const { CANCELLED } = await import("../../../../src/cli/prompts/base.js");
 
 describe("AI Provider Prompts", () => {
-  const mockOutput = createMockOutput();
+  const mockContext = createMockCliContext();
 
   beforeEach(() => {
     vi.clearAllMocks();
+    mockPromptSelect.mockResolvedValue("back");
+    mockIsCancelled.mockReturnValue(false);
   });
 
   describe("PLANNED_PROVIDERS", () => {
@@ -94,81 +67,83 @@ describe("AI Provider Prompts", () => {
   });
 
   describe("showAiProviderSelection", () => {
-    it("shows heading, warning and bullet list", async () => {
-      promptSelect.mockResolvedValue("back");
-      isCancelled.mockReturnValue(false);
+    it("shows heading, warning and bullet list", () => {
+      mockPromptSelect.mockResolvedValue("back");
+      mockIsCancelled.mockReturnValue(false);
 
-      const result = await showAiProviderSelection(mockOutput, mockCancellationToken);
+      const result = showAiProviderSelection(mockContext.output, mockContext.cancellationToken);
 
       expect(typeof result).toBe("symbol");
-      expect(mockOutput.heading).toHaveBeenCalledWith("Advanced AI Fix - Provider Selection");
-      // The BYOK message is in bulletList, not warning
-      const bulletListCalls = mockOutput.bulletList.mock.calls;
-      const hasByokWarning = bulletListCalls.some((call: any[]) => 
-        call[0]?.some?.((item: string) => item.includes("BYOK = Bring Your Own Key"))
+      expect(mockContext.output.heading).toHaveBeenCalledWith("Advanced AI Fix - Provider Selection");
+      const bulletListMock = mockContext.output.bulletList as ReturnType<typeof vi.fn>;
+      const bulletListCalls = bulletListMock.mock.calls;
+      const hasByokWarning = bulletListCalls.some((call: unknown[]) => 
+        (call[0] as string[])?.some?.((item: string) => item.includes("BYOK = Bring Your Own Key"))
       );
       expect(hasByokWarning).toBe(true);
-      expect(mockOutput.bulletList).toHaveBeenCalled();
+      expect(mockContext.output.bulletList).toHaveBeenCalled();
     });
 
-    it("returns a cancelled symbol when user cancels", async () => {
-      promptSelect.mockResolvedValue(BASE_CANCELLED);
-      isCancelled.mockReturnValue(true);
+    it("returns a cancelled symbol when user cancels", () => {
+      mockPromptSelect.mockResolvedValue(CANCELLED);
+      mockIsCancelled.mockReturnValue(true);
 
-      const result = await showAiProviderSelection(mockOutput, mockCancellationToken);
+      const result = showAiProviderSelection(mockContext.output, mockContext.cancellationToken);
 
       expect(typeof result).toBe("symbol");
     });
 
-    it("returns a cancelled symbol when user selects back", async () => {
-      promptSelect.mockResolvedValue("back");
-      isCancelled.mockReturnValue(false);
+    it("returns a cancelled symbol when user selects back", () => {
+      mockPromptSelect.mockResolvedValue("back");
+      mockIsCancelled.mockReturnValue(false);
 
-      const result = await showAiProviderSelection(mockOutput, mockCancellationToken);
+      const result = showAiProviderSelection(mockContext.output, mockContext.cancellationToken);
 
       expect(typeof result).toBe("symbol");
     });
 
-    it("shows provider details when provider is selected", async () => {
-      // First call returns a provider, second call returns "continue", third returns "back"
+    it("shows provider details when provider is selected", () => {
       let callCount = 0;
-      promptSelect.mockImplementation(() => {
+      mockPromptSelect.mockImplementation(() => {
         callCount++;
         if (callCount === 1) return Promise.resolve("gemini");
         if (callCount === 2) return Promise.resolve("continue");
         return Promise.resolve("back");
       });
-      isCancelled.mockReturnValue(false);
+      mockIsCancelled.mockReturnValue(false);
 
-      const result = await showAiProviderSelection(mockOutput, mockCancellationToken);
+      const result = showAiProviderSelection(mockContext.output, mockContext.cancellationToken);
 
       expect(result).toBe("gemini");
-      expect(mockOutput.summary).toHaveBeenCalledWith(
+      expect(mockContext.output.summary).toHaveBeenCalledWith(
         expect.objectContaining({
           title: "Google Gemini",
         }),
       );
     });
 
-    it("disables all provider items in Phase 2", async () => {
-      promptSelect.mockResolvedValue("back");
-      isCancelled.mockReturnValue(false);
+    it("disables all provider items in Phase 2", () => {
+      mockPromptSelect.mockResolvedValue("back");
+      mockIsCancelled.mockReturnValue(false);
 
-      await showAiProviderSelection(mockOutput, mockCancellationToken);
+      showAiProviderSelection(mockContext.output, mockContext.cancellationToken);
 
-      const selectCall = promptSelect.mock.calls[0][0];
-      expect(selectCall.items.every((item: any) => item.disabled === true || item.value === "back")).toBe(true);
+      const selectCall = mockPromptSelect.mock.calls[0]?.[0];
+      expect(selectCall).toBeDefined();
+      if (selectCall) {
+        expect(selectCall.items.every((item: { disabled?: boolean; value: string }) => item.disabled === true || item.value === "back")).toBe(true);
+      }
     });
   });
 
   describe("showByokInfo", () => {
     it("shows BYOK architecture information", () => {
-      showByokInfo(mockOutput);
+      showByokInfo(mockContext.output);
 
-      expect(mockOutput.heading).toHaveBeenCalledWith("Bring Your Own Key (BYOK) Architecture");
-      expect(mockOutput.info).toHaveBeenCalledWith(expect.stringContaining("BYOK model"));
-      expect(mockOutput.bulletList).toHaveBeenCalled();
-      expect(mockOutput.warning).toHaveBeenCalledWith(
+      expect(mockContext.output.heading).toHaveBeenCalledWith("Bring Your Own Key (BYOK) Architecture");
+      expect(mockContext.output.info).toHaveBeenCalledWith(expect.stringContaining("BYOK model"));
+      expect(mockContext.output.bulletList).toHaveBeenCalled();
+      expect(mockContext.output.warning).toHaveBeenCalledWith(
         expect.stringContaining("not implemented yet"),
       );
     });

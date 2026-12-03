@@ -1,10 +1,12 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { 
   renderSummary, 
   renderStatusList, 
   renderProgressBar,
   renderStatus 
 } from "../../../../src/cli/ui/summary.js";
+
+type StatusType = "pending" | "running" | "success" | "warning" | "error" | "skipped";
 
 describe("Summary Extended", () => {
   describe("renderSummary", () => {
@@ -88,12 +90,12 @@ describe("Summary Extended", () => {
   describe("renderStatusList", () => {
     it("renders all status types", () => {
       const statuses = [
-        { label: "Pending", status: "pending" },
-        { label: "Running", status: "running" },
-        { label: "Success", status: "success" },
-        { label: "Warning", status: "warning" },
-        { label: "Error", status: "error" },
-        { label: "Skipped", status: "skipped" },
+        { label: "Pending", status: "pending" as StatusType },
+        { label: "Running", status: "running" as StatusType },
+        { label: "Success", status: "success" as StatusType },
+        { label: "Warning", status: "warning" as StatusType },
+        { label: "Error", status: "error" as StatusType },
+        { label: "Skipped", status: "skipped" as StatusType },
       ];
       
       const result = renderStatusList(statuses);
@@ -107,7 +109,7 @@ describe("Summary Extended", () => {
 
     it("includes detail text when provided", () => {
       const statuses = [
-        { label: "Task", status: "success", detail: "completed" },
+        { label: "Task", status: "success" as StatusType, detail: "completed" },
       ];
       
       const result = renderStatusList(statuses);
@@ -116,7 +118,7 @@ describe("Summary Extended", () => {
 
     it("shows spinner for running status when showSpinner=true", () => {
       const statuses = [
-        { label: "Task", status: "running", showSpinner: true },
+        { label: "Task", status: "running" as StatusType, showSpinner: true },
       ];
       
       const result = renderStatusList(statuses);

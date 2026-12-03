@@ -1,14 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { createHumanOutput, createMinimalOutput } from "../../../../src/cli/output/human.js";
-import type { HumanOutput } from "../../../../src/cli/output/human.js";
-import { renderBanner, renderCompactBanner } from "../../../../src/cli/ui/banner.js";
-import { createTable, createKeyValueTable } from "../../../../src/cli/ui/table.js";
-import { renderSummary } from "../../../../src/cli/ui/summary.js";
-import { renderStatusDisplay } from "../../../../src/cli/ui/status.js";
-import { renderStatusList } from "../../../../src/cli/ui/summary.js";
-import { renderProgressBar } from "../../../../src/cli/ui/summary.js";
-import { createSpinner, withSpinner } from "../../../../src/cli/ui/spinner.js";
-import { info, success, warning, error, heading, subHeading, muted, keyValue, bulletList, featureStatus, emptyState, notImplemented, cancelled } from "../../../../src/cli/ui/messages.js";
 
 describe("Human Output", () => {
   const captured: { stdout: string[]; stderr: string[] } = { stdout: [], stderr: [] };
@@ -155,19 +146,18 @@ describe("Human Output", () => {
     it("returns table string", () => {
       const output = createHumanOutput();
       const table = output.table({ 
-        headers: ["A", "B"], 
-        rows: [["1", "2"]],
         columns: [
           { header: "A", width: 10 },
           { header: "B", width: 10 },
-        ]
+        ],
+        rows: [{ A: "1", B: "2" }],
       });
       expect(typeof table).toBe("string");
     });
 
     it("returns keyValueTable string", () => {
       const output = createHumanOutput();
-      const table = output.keyValueTable({ key: "value" });
+      const table = output.keyValueTable({ key: "value", another: "entry" });
       expect(typeof table).toBe("string");
     });
 

@@ -1,63 +1,48 @@
-import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
+import { describe, expect, it, vi, beforeEach } from "vitest";
 import { promptSelect, promptText, promptConfirm, isCancelled, CANCELLED, handleCancellation } from "../../../../src/cli/prompts/base.js";
-import type { HumanOutput } from "../../../../src/cli/output/human.js";
+import { createMockCliContext } from "../../../helpers/fixtures.js";
 
-// Mock @clack/prompts
 vi.mock("@clack/prompts", () => ({
-  select: vi.fn(),
-  text: vi.fn(),
-  confirm: vi.fn(),
-  isCancel: vi.fn(),
+  select: vi.fn().mockResolvedValue("option1"),
+  text: vi.fn().mockResolvedValue("user input"),
+  confirm: vi.fn().mockResolvedValue(true),
+  isCancel: vi.fn().mockReturnValue(false),
 }));
 
-const { select, text, confirm, isCancel } = await import("@clack/prompts");
+const mockIsCancellationError = vi.fn().mockReturnValue(false);
 
-// Mock cancellation utilities
 vi.mock("../../../../src/cli/utils/cancellation.js", () => ({
-  isCancellationError: vi.fn(),
+  isCancellationError: mockIsCancellationError,
 }));
 
-const { isCancellationError } = await import("../../../../src/cli/utils/cancellation.js");
+const mockSelect = vi.fn().mockResolvedValue("option1");
+const mockText = vi.fn().mockResolvedValue("user input");
+const mockConfirm = vi.fn().mockResolvedValue(true);
+const mockIsCancel = vi.fn().mockReturnValue(false);
 
-function createMockOutput(): HumanOutput {
-  return {
-    banner: vi.fn(),
-    compactBanner: vi.fn(),
-    info: vi.fn(),
-    success: vi.fn(),
-    warning: vi.fn(),
-    error: vi.fn(),
-    heading: vi.fn(),
-    subHeading: vi.fn(),
-    muted: vi.fn(),
-    keyValue: vi.fn(),
-    bulletList: vi.fn(),
-    featureStatus: vi.fn(),
-    emptyState: vi.fn(),
-    notImplemented: vi.fn(),
-    cancelled: vi.fn(),
-    table: vi.fn(),
-    keyValueTable: vi.fn(),
-    summary: vi.fn(),
-    statusDisplay: vi.fn(),
-    statusList: vi.fn(),
-    progressBar: vi.fn(),
-    createSpinner: vi.fn(),
-    withSpinner: vi.fn(),
-  };
-}
+vi.mock("@clack/prompts", () => ({
+  select: mockSelect,
+  text: mockText,
+  confirm: mockConfirm,
+  isCancel: mockIsCancel,
+}));
 
 describe("Prompt Base", () => {
-  const mockOutput = createMockOutput();
+  const mockContext = createMockCliContext();
 
   beforeEach(() => {
     vi.clearAllMocks();
+    mockSelect.mockResolvedValue("option1");
+    mockText.mockResolvedValue("user input");
+    mockConfirm.mockResolvedValue(true);
+    mockIsCancel.mockReturnValue(false);
+    mockIsCancellationError.mockReturnValue(false);
   });
 
   describe("promptSelect", () => {
     it("returns selected value", async () => {
-      select.mockResolvedValue("option1");
-      isCancel.mockReturnValue(false);
+      mockSelect.mockResolvedValue("option1");
+      mockIsCancel.mockReturnValue(false);
 
       const result = await promptSelect(
         {
@@ -67,11 +52,11 @@ describe("Prompt Base", () => {
             { label: "Option 2", value: "option2" },
           ],
         },
-        mockOutput,
+        mockContext.output,
       );
 
       expect(result).toBe("option1");
-      expect(select).toHaveBeenCalledWith({
+      expect(mockSelect).toHaveBeenCalledWith({
         message: "Select an option",
         options: [
           { value: "option1", label: "Option 1", hint: undefined, disabled: undefined },
@@ -81,39 +66,39 @@ describe("Prompt Base", () => {
     });
 
     it("returns CANCELLED when user cancels", async () => {
-      select.mockResolvedValue(Symbol("cancel"));
-      isCancel.mockReturnValue(true);
+      mockSelect.mockResolvedValue(Symbol("cancel"));
+      mockIsCancel.mockReturnValue(true);
 
       const result = await promptSelect(
         {
           message: "Select an option",
           items: [{ label: "Option 1", value: "option1" }],
         },
-        mockOutput,
+        mockContext.output,
       );
 
       expect(result).toBe(CANCELLED);
     });
 
     it("returns CANCELLED when cancellation error is thrown", async () => {
-      select.mockRejectedValue(new Error("Cancelled"));
-      isCancel.mockReturnValue(false);
-      isCancellationError.mockReturnValue(true);
+      mockSelect.mockRejectedValue(new Error("Cancelled"));
+      mockIsCancel.mockReturnValue(false);
+      mockIsCancellationError.mockReturnValue(true);
 
       const result = await promptSelect(
         {
           message: "Select an option",
           items: [{ label: "Option 1", value: "option1" }],
         },
-        mockOutput,
+        mockContext.output,
       );
 
       expect(result).toBe(CANCELLED);
     });
 
     it("includes hint and disabled in options", async () => {
-      select.mockResolvedValue("option1");
-      isCancel.mockReturnValue(false);
+      mockSelect.mockResolvedValue("option1");
+      mockIsCancel.mockReturnValue(false);
 
       await promptSelect(
         {
@@ -124,10 +109,10 @@ describe("Prompt Base", () => {
           ],
           initialValue: "option1",
         },
-        mockOutput,
+        mockContext.output,
       );
 
-      expect(select).toHaveBeenCalledWith({
+      expect(mockSelect).toHaveBeenCalledWith({
         message: "Select an option",
         options: [
           { value: "option1", label: "Option 1", hint: "First option", disabled: undefined },
@@ -138,10 +123,9 @@ describe("Prompt Base", () => {
     });
 
     it("throws if cancellationToken is cancelled before prompt", async () => {
-      const cancellationToken = {
-        isCancellationRequested: true,
-        throwIfCancelled: vi.fn(() => { throw new Error("Cancelled"); }),
-      };
+      const { createTestCancellationToken } = await import("../../../helpers/fixtures.js");
+      const cancellationToken = createTestCancellationToken();
+      cancellationToken.cancel();
 
       await expect(
         promptSelect(
@@ -149,7 +133,7 @@ describe("Prompt Base", () => {
             message: "Select an option",
             items: [{ label: "Option 1", value: "option1" }],
           },
-          mockOutput,
+          mockContext.output,
           cancellationToken,
         ),
       ).rejects.toThrow("Cancelled");
@@ -158,8 +142,8 @@ describe("Prompt Base", () => {
 
   describe("promptText", () => {
     it("returns entered text", async () => {
-      text.mockResolvedValue("user input");
-      isCancel.mockReturnValue(false);
+      mockText.mockResolvedValue("user input");
+      mockIsCancel.mockReturnValue(false);
 
       const result = await promptText(
         {
@@ -167,11 +151,11 @@ describe("Prompt Base", () => {
           placeholder: "Type here",
           defaultValue: "default",
         },
-        mockOutput,
+        mockContext.output,
       );
 
       expect(result).toBe("user input");
-      expect(text).toHaveBeenCalledWith(
+      expect(mockText).toHaveBeenCalledWith(
         expect.objectContaining({
           message: "Enter text",
           placeholder: "Type here",
@@ -181,37 +165,37 @@ describe("Prompt Base", () => {
     });
 
     it("returns CANCELLED when user cancels", async () => {
-      text.mockResolvedValue(Symbol("cancel"));
-      isCancel.mockReturnValue(true);
+      mockText.mockResolvedValue(Symbol("cancel"));
+      mockIsCancel.mockReturnValue(true);
 
       const result = await promptText(
         {
           message: "Enter text",
         },
-        mockOutput,
+        mockContext.output,
       );
 
       expect(result).toBe(CANCELLED);
     });
 
     it("returns CANCELLED when cancellation error is thrown", async () => {
-      text.mockRejectedValue(new Error("Cancelled"));
-      isCancel.mockReturnValue(false);
-      isCancellationError.mockReturnValue(true);
+      mockText.mockRejectedValue(new Error("Cancelled"));
+      mockIsCancel.mockReturnValue(false);
+      mockIsCancellationError.mockReturnValue(true);
 
       const result = await promptText(
         {
           message: "Enter text",
         },
-        mockOutput,
+        mockContext.output,
       );
 
       expect(result).toBe(CANCELLED);
     });
 
     it("calls validate function", async () => {
-      text.mockResolvedValue("valid input");
-      isCancel.mockReturnValue(false);
+      mockText.mockResolvedValue("valid input");
+      mockIsCancel.mockReturnValue(false);
 
       const validate = vi.fn().mockReturnValue(undefined);
 
@@ -220,11 +204,10 @@ describe("Prompt Base", () => {
           message: "Enter text",
           validate,
         },
-        mockOutput,
+        mockContext.output,
       );
 
-      // The validate function is wrapped internally, verify the call was made with validate
-      expect(text).toHaveBeenCalledWith(
+      expect(mockText).toHaveBeenCalledWith(
         expect.objectContaining({
           validate: expect.any(Function),
         }),
@@ -232,17 +215,16 @@ describe("Prompt Base", () => {
     });
 
     it("throws if cancellationToken is cancelled before prompt", async () => {
-      const cancellationToken = {
-        isCancellationRequested: true,
-        throwIfCancelled: vi.fn(() => { throw new Error("Cancelled"); }),
-      };
+      const { createTestCancellationToken } = await import("../../../helpers/fixtures.js");
+      const cancellationToken = createTestCancellationToken();
+      cancellationToken.cancel();
 
       await expect(
         promptText(
           {
             message: "Enter text",
           },
-          mockOutput,
+          mockContext.output,
           cancellationToken,
         ),
       ).rejects.toThrow("Cancelled");
@@ -251,75 +233,74 @@ describe("Prompt Base", () => {
 
   describe("promptConfirm", () => {
     it("returns true when confirmed", async () => {
-      confirm.mockResolvedValue(true);
-      isCancel.mockReturnValue(false);
+      mockConfirm.mockResolvedValue(true);
+      mockIsCancel.mockReturnValue(false);
 
       const result = await promptConfirm(
         {
           message: "Confirm?",
           initialValue: false,
         },
-        mockOutput,
+        mockContext.output,
       );
 
       expect(result).toBe(true);
     });
 
     it("returns false when denied", async () => {
-      confirm.mockResolvedValue(false);
-      isCancel.mockReturnValue(false);
+      mockConfirm.mockResolvedValue(false);
+      mockIsCancel.mockReturnValue(false);
 
       const result = await promptConfirm(
         {
           message: "Confirm?",
         },
-        mockOutput,
+        mockContext.output,
       );
 
       expect(result).toBe(false);
     });
 
     it("returns CANCELLED when user cancels", async () => {
-      confirm.mockResolvedValue(Symbol("cancel"));
-      isCancel.mockReturnValue(true);
+      mockConfirm.mockResolvedValue(Symbol("cancel"));
+      mockIsCancel.mockReturnValue(true);
 
       const result = await promptConfirm(
         {
           message: "Confirm?",
         },
-        mockOutput,
+        mockContext.output,
       );
 
       expect(result).toBe(CANCELLED);
     });
 
     it("returns CANCELLED when cancellation error is thrown", async () => {
-      confirm.mockRejectedValue(new Error("Cancelled"));
-      isCancel.mockReturnValue(false);
-      isCancellationError.mockReturnValue(true);
+      mockConfirm.mockRejectedValue(new Error("Cancelled"));
+      mockIsCancel.mockReturnValue(false);
+      mockIsCancellationError.mockReturnValue(true);
 
       const result = await promptConfirm(
         {
           message: "Confirm?",
         },
-        mockOutput,
+        mockContext.output,
       );
 
       expect(result).toBe(CANCELLED);
     });
 
     it("throws if cancellationToken is cancelled before prompt", async () => {
-      const cancellationToken = {
-        isCancellationRequested: true,
-        throwIfCancelled: vi.fn(() => { throw new Error("Cancelled"); }),
-      };
+      const { createTestCancellationToken } = await import("../../../helpers/fixtures.js");
+      const cancellationToken = createTestCancellationToken();
+      cancellationToken.cancel();
 
       await expect(
         promptConfirm(
           {
             message: "Confirm?",
           },
-          mockOutput,
+          mockContext.output,
           cancellationToken,
         ),
       ).rejects.toThrow("Cancelled");

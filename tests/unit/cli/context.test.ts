@@ -7,7 +7,7 @@ import { resetTerminalCapabilities } from "../../../src/cli/utils/terminal.js";
 
 // Mock terminal capabilities for consistent test behavior
 vi.mock("../../../src/cli/utils/terminal.js", async () => {
-  const actual: typeof import("../../../src/cli/utils/terminal.js") = await vi.importActual("../../../src/cli/utils/terminal.js");
+  const actual = await vi.importActual("../../../src/cli/utils/terminal.js") as { ColorSupport: Record<string, number> };
   return {
     ...actual,
     detectTerminalCapabilities: vi.fn(() => ({
@@ -15,7 +15,7 @@ vi.mock("../../../src/cli/utils/terminal.js", async () => {
       isStderrTTY: true,
       width: 80,
       height: 24,
-      colorSupport: actual.ColorSupport.TrueColor,
+      colorSupport: actual.ColorSupport["TrueColor"],
       unicodeSupport: true,
       isDumb: false,
       isCI: false,
