@@ -156,7 +156,7 @@ async function handleMainMenuAction(
   }
 }
 
-async function runBasicFixFlow(
+export async function runBasicFixFlow(
   context: CliContext,
   cancellationToken: CancellationToken,
 ): Promise<void> {
@@ -179,7 +179,7 @@ async function runBasicFixFlow(
   await promptContinue(context.output, cancellationToken);
 }
 
-async function runAiFixFlow(
+export async function runAiFixFlow(
   context: CliContext,
   cancellationToken: CancellationToken,
 ): Promise<void> {
@@ -219,7 +219,7 @@ async function runAiFixFlow(
   await promptContinue(context.output, cancellationToken);
 }
 
-async function runProjectInfoFlow(
+export async function runProjectInfoFlow(
   context: CliContext,
   cancellationToken: CancellationToken,
 ): Promise<void> {
@@ -295,7 +295,7 @@ async function runProjectInfoFlow(
   await promptContinue(output, cancellationToken);
 }
 
-async function runConfigurationFlow(
+export async function runConfigurationFlow(
   context: CliContext,
   cancellationToken: CancellationToken,
 ): Promise<void> {
@@ -436,7 +436,7 @@ async function handleConfigAction(
   }
 }
 
-async function runChangeWorkspaceFlow(
+export async function runChangeWorkspaceFlow(
   context: CliContext,
   cancellationToken: CancellationToken,
 ): Promise<boolean> {
@@ -479,7 +479,7 @@ async function runChangeWorkspaceFlow(
   return true; // Continue main menu loop
 }
 
-async function showHelp(output: HumanOutput): Promise<void> {
+export async function showHelp(output: HumanOutput): Promise<void> {
   output.heading("Help & Documentation");
   output.muted("");
 
@@ -525,7 +525,7 @@ async function showHelp(output: HumanOutput): Promise<void> {
   await promptContinue(output);
 }
 
-async function promptContinue(
+export async function promptContinue(
   output: HumanOutput,
   cancellationToken?: CancellationToken,
 ): Promise<void> {

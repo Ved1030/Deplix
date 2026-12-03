@@ -13,7 +13,7 @@ const PRODUCT_DESCRIPTION =
   "Local-first deployment intelligence agent for detecting, diagnosing, fixing and deploying applications.";
 
 /** Parses global CLI options from argv. */
-function parseGlobalOptions(argv: readonly string[]): GlobalCliOptions {
+export function parseGlobalOptions(argv: readonly string[]): GlobalCliOptions {
   const options: GlobalCliOptions = {};
 
   for (let i = 0; i < argv.length; i++) {

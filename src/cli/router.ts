@@ -104,7 +104,8 @@ async function renderNotImplemented(context: CliContext, data: unknown): Promise
   const d = data as { feature: string; plannedPhase?: string };
   output.notImplemented(d.feature, d.plannedPhase);
 }
-function createErrorResponse(command: string, error: unknown): JsonResponse<never> {
+
+export function createErrorResponse(command: string, error: unknown): JsonResponse<never> {
   if (error instanceof Error) {
     const code = (error as Error & { code?: string }).code;
     if (error.name === "CancellationError" || code === "ERR_CANCELLED") {
@@ -212,7 +213,7 @@ export function buildCommands(program: Command, context: CliContext): void {
   }
 }
 
-async function handleInfoCommand(context: CliContext): Promise<JsonResponse<unknown>> {
+export async function handleInfoCommand(context: CliContext): Promise<JsonResponse<unknown>> {
   await context.initialize();
 
   const { sdk, config, version, terminal, interactionMode } = context;
@@ -269,7 +270,7 @@ async function configHasFile(projectPath: string): Promise<boolean> {
   }
 }
 
-async function handleConfigShowCommand(context: CliContext): Promise<JsonResponse<unknown>> {
+export async function handleConfigShowCommand(context: CliContext): Promise<JsonResponse<unknown>> {
   await context.initialize();
 
   const { config } = context;
@@ -288,7 +289,7 @@ async function handleConfigShowCommand(context: CliContext): Promise<JsonRespons
   return createJsonResponse("config show", data);
 }
 
-async function handleConfigValidateCommand(context: CliContext): Promise<JsonResponse<unknown>> {
+export async function handleConfigValidateCommand(context: CliContext): Promise<JsonResponse<unknown>> {
   await context.initialize();
 
   const data = {
@@ -456,7 +457,7 @@ async function renderConfigShow(context: CliContext, data: unknown): Promise<voi
   });
 }
 
-async function renderConfigValidate(context: CliContext, data: unknown): Promise<void> {
+export async function renderConfigValidate(context: CliContext, data: unknown): Promise<void> {
   const { output } = context;
   const d = data as { valid: boolean; projectPath: string };
   if (d.valid) {
