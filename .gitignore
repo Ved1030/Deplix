@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+.vitest/
+test-results/
+.env
+.env.*
+!.env.example
+.deplix/
+*.log
+*.tsbuildinfo
+*.tgz
+*.tar.gz
+.eslintcache
+.DS_Store
+Thumbs.db
