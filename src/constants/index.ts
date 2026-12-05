@@ -70,15 +70,18 @@ export const DEFAULT_IGNORED_DIRECTORIES: readonly string[] = [
   ".turbo",
   ".deplix",
   ".DS_Store",
+  ".venv",
+  "venv",
+  "env",
+  ".env",
+  "__pycache__",
+  ".pytest_cache",
+  ".mypy_cache",
+  ".tox",
 ];
 
 /** Files excluded from scanning by default. */
-export const DEFAULT_IGNORED_FILES: readonly string[] = [
-  "package-lock.json",
-  "yarn.lock",
-  "pnpm-lock.yaml",
-  ".DS_Store",
-];
+export const DEFAULT_IGNORED_FILES: readonly string[] = [".DS_Store"];
 
 /** Supported diagnostic severities. */
 export const DIAGNOSTIC_SEVERITIES = ["critical", "error", "warning", "info"] as const;
@@ -108,6 +111,9 @@ export const DEFAULT_TIMEOUTS = {
 
 /** Maximum default file size (bytes) that utilities will read. */
 export const DEFAULT_MAX_FILE_SIZE = 5 * 1024 * 1024;
+
+/** Default maximum total bytes to read during a scan. */
+export const DEFAULT_MAX_TOTAL_BYTES_READ = 500 * 1024 * 1024;
 
 /** CLI exit codes. */
 export const EXIT_CODES = {

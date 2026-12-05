@@ -15,3 +15,5 @@ test-results/
 .eslintcache
 .DS_Store
 Thumbs.db
+scan-output.json
+scan-output-*.json

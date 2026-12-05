@@ -189,6 +189,13 @@ export function wrapText(text: string, maxWidth: number): string[] {
     } else {
       if (currentLine) lines.push(currentLine);
       currentLine = word;
+      const width = Math.floor(maxWidth);
+      if (width > 0) {
+        while (currentLine.length > width) {
+          lines.push(currentLine.slice(0, width));
+          currentLine = currentLine.slice(width);
+        }
+      }
     }
   }
   if (currentLine) lines.push(currentLine);

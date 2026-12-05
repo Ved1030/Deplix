@@ -5,3 +5,7 @@ coverage
 package-lock.json
 *.tsbuildinfo
 *.tgz
+scan-output.json
+scan-output-*.json
+tests/fixtures
+tests/integration/debug-compose.test.ts

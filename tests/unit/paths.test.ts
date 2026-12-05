@@ -215,7 +215,7 @@ describe("isDefaultIgnoredPath", () => {
     expect(isDefaultIgnoredPath(".git/config")).toBe(true);
     expect(isDefaultIgnoredPath("dist/index.js")).toBe(true);
     expect(isDefaultIgnoredPath("coverage/report.html")).toBe(true);
-    expect(isDefaultIgnoredPath("package-lock.json")).toBe(true);
+    expect(isDefaultIgnoredPath(".DS_Store")).toBe(true);
     expect(isDefaultIgnoredPath("./node_modules/pkg/index.js")).toBe(true);
     expect(isDefaultIgnoredPath("src\\node_modules\\pkg\\index.js")).toBe(true);
   });
@@ -223,7 +223,7 @@ describe("isDefaultIgnoredPath", () => {
   it("matches default exclusions case-insensitively", () => {
     expect(isDefaultIgnoredPath("NODE_MODULES/pkg/index.js")).toBe(true);
     expect(isDefaultIgnoredPath(".GIT/config")).toBe(true);
-    expect(isDefaultIgnoredPath("PACKAGE-LOCK.JSON")).toBe(true);
+    expect(isDefaultIgnoredPath(".DS_STORE")).toBe(true);
   });
 
   it("excludes common credential files by default", () => {

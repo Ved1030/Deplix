@@ -1,6 +1,7 @@
 import { Deplix } from "../core/index.js";
 import type { DeplixConfig } from "../config/index.js";
-import { CancellationToken } from "./utils/cancellation.js";
+import type { CancellationToken } from "./utils/cancellation.js";
+import { getGlobalProcessToken, createLinkedToken } from "./utils/cancellation.js";
 import type { TerminalCapabilities } from "./utils/terminal.js";
 import { detectTerminalCapabilities, shouldUseColor } from "./utils/terminal.js";
 import type { HumanOutput } from "./output/human.js";
@@ -77,6 +78,7 @@ interface ContextState {
   logger: Logger;
   interactionMode: InteractionMode;
   cancellationToken: CancellationToken;
+  globalTokenCleanup: (() => void) | undefined;
   permissions: PermissionSettings;
   version: string;
   initialized: boolean;
@@ -92,11 +94,14 @@ export function createCliContext(
   const terminal = detectTerminalCapabilities();
   const interactionMode = determineInteractionMode(globalOptions, terminal);
   const output = createOutputRenderer(interactionMode);
-  const cancellationToken = new CancellationToken();
   const logger = new Logger({
     level: "silent",
     color: shouldUseColorForMode(interactionMode, terminal),
   });
+
+  // Get or create global process token and link our token to it
+  const globalToken = getGlobalProcessToken();
+  const cancellationToken = createLinkedToken(globalToken.abortSignal);
 
   const state: ContextState = {
     workspace: initialWorkspace,
@@ -107,6 +112,7 @@ export function createCliContext(
     logger,
     interactionMode,
     cancellationToken,
+    globalTokenCleanup: undefined,
     permissions: {
       allowFileModification: false,
       allowCommandExecution: false,
@@ -117,10 +123,6 @@ export function createCliContext(
     initialized: false,
     cleanupHandlers: [],
   };
-
-  // Set up process signal handlers
-  const cleanupSignals = setupProcessSignalHandlers(cancellationToken);
-  state.cleanupHandlers.push(cleanupSignals);
 
   const context: CliContext = {
     get workspace() {
@@ -234,6 +236,7 @@ export function createCliContext(
         }
       }
       state.cleanupHandlers = [];
+      state.cancellationToken.cancel();
     },
   };
 
@@ -261,14 +264,4 @@ function shouldUseColorForMode(mode: InteractionMode, terminal: TerminalCapabili
   if (terminal.noColor) return false;
   if (terminal.forceColor) return true;
   return shouldUseColor();
-}
-
-function setupProcessSignalHandlers(token: CancellationToken): () => void {
-  const handleSignal = () => token.cancel();
-  process.on("SIGINT", handleSignal);
-  process.on("SIGTERM", handleSignal);
-  return () => {
-    process.off("SIGINT", handleSignal);
-    process.off("SIGTERM", handleSignal);
-  };
 }

@@ -1,9 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  CancellationToken,
-  raceWithCancellation,
-  setupProcessSignalHandlers,
-} from "../../../../src/cli/utils/cancellation.js";
+import { CancellationToken, raceWithCancellation } from "../../../../src/cli/utils/cancellation.js";
 
 describe("Cancellation Token Final Coverage", () => {
   describe("raceWithCancellation - cleanup", () => {
@@ -27,19 +23,6 @@ describe("Cancellation Token Final Coverage", () => {
       const racePromise = raceWithCancellation(promise, token);
       token.cancel();
       await expect(racePromise).rejects.toThrow("Operation cancelled");
-    });
-  });
-
-  describe("setupProcessSignalHandlers", () => {
-    it("sets up SIGINT and SIGTERM handlers", () => {
-      const token = new CancellationToken();
-      const cleanup = setupProcessSignalHandlers(token);
-
-      // The cleanup function should exist
-      expect(typeof cleanup).toBe("function");
-
-      // Cleanup should not throw
-      expect(() => cleanup()).not.toThrow();
     });
   });
 

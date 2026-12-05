@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 
 describe("SDK import side effects", () => {
   it("imports without printing, launching a CLI or failing", async () => {
+    const signalListeners = [process.listenerCount("SIGINT"), process.listenerCount("SIGTERM")];
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
     const stdout: string[] = [];
     const stderr: string[] = [];
 
@@ -25,9 +27,14 @@ describe("SDK import side effects", () => {
       expect(typeof sdk.Deplix).toBe("function");
       expect(stdout).toEqual([]);
       expect(stderr).toEqual([]);
+      expect([process.listenerCount("SIGINT"), process.listenerCount("SIGTERM")]).toEqual(
+        signalListeners,
+      );
+      expect(fetchSpy).not.toHaveBeenCalled();
     } finally {
       stdoutSpy.mockRestore();
       stderrSpy.mockRestore();
+      fetchSpy.mockRestore();
     }
   });
 });

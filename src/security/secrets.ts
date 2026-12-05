@@ -120,54 +120,62 @@ export function redactSecrets(input: string): string {
   return output;
 }
 
-function redactValue(value: unknown, seen: WeakSet<object>, depth: number): unknown {
-  if (depth >= MAX_REDACTION_DEPTH) return "[REDACTED]";
+interface RedactionContext {
+  readonly memo: Map<object, unknown>;
+  readonly depth: number;
+}
+
+function redactValue(value: unknown, ctx: RedactionContext): unknown {
+  if (ctx.depth >= MAX_REDACTION_DEPTH) return "[REDACTED]";
 
   if (Array.isArray(value)) {
-    if (seen.has(value)) return "[REDACTED]";
-    seen.add(value);
-    return value.map((item) => redactValue(item, seen, depth + 1));
+    const memoized = ctx.memo.get(value);
+    if (memoized !== undefined) return memoized;
+
+    const result: unknown[] = [];
+    const newCtx: RedactionContext = { memo: ctx.memo, depth: ctx.depth + 1 };
+    ctx.memo.set(value, result);
+
+    for (const item of value) {
+      result.push(redactValue(item, newCtx));
+    }
+    return result;
   }
 
   if (isPlainRecord(value)) {
-    if (seen.has(value)) return "[REDACTED]";
-    seen.add(value);
-    return redactRecord(value, seen, depth + 1);
+    const memoized = ctx.memo.get(value);
+    if (memoized !== undefined) return memoized;
+
+    const result: Record<string, unknown> = {};
+    const newCtx: RedactionContext = { memo: ctx.memo, depth: ctx.depth + 1 };
+    ctx.memo.set(value, result);
+
+    for (const [key, val] of Object.entries(value)) {
+      const redacted = isSensitiveFieldName(key) ? "[REDACTED]" : redactValue(val, newCtx);
+      Object.defineProperty(result, key, {
+        value: redacted,
+        enumerable: true,
+        configurable: true,
+        writable: true,
+      });
+    }
+    return result;
   }
 
   return value;
 }
 
-function redactRecord(
-  values: Readonly<Record<string, unknown>>,
-  seen: WeakSet<object>,
-  depth: number,
-): Record<string, unknown> {
-  const result: Record<string, unknown> = {};
-
-  for (const [key, value] of Object.entries(values)) {
-    const redacted = isSensitiveFieldName(key) ? "[REDACTED]" : redactValue(value, seen, depth);
-    Object.defineProperty(result, key, {
-      value: redacted,
-      enumerable: true,
-      configurable: true,
-      writable: true,
-    });
-  }
-
-  return result;
-}
-
 /**
  * Recursively redacts values whose object keys look like credential fields.
- * Nested plain objects and arrays are traversed with a depth limit, and cyclic
- * structures are replaced with a redaction marker. Non-plain objects such as
- * `Date` instances are preserved as-is.
+ * Nested plain objects and arrays are traversed with a depth limit. Cyclic
+ * structures and shared references are handled by memoizing redacted results,
+ * so repeated encounters produce the same redacted output rather than a marker.
+ * Non-plain objects such as `Date` instances are preserved as-is.
  */
 export function redactSensitiveFields(
   values: Readonly<Record<string, unknown>>,
 ): Record<string, unknown> {
-  const seen = new WeakSet<object>();
-  seen.add(values);
-  return redactRecord(values, seen, 0);
+  const memo = new Map<object, unknown>();
+  const ctx: RedactionContext = { memo, depth: 0 };
+  return redactValue(values, ctx) as Record<string, unknown>;
 }

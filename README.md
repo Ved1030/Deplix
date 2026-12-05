@@ -7,10 +7,11 @@ teams find, understand and repair deployment problems across frontend
 applications, backend services, databases, networking, containers, servers and
 infrastructure.
 
-> Status: Phase 2 complete (`0.1.0`). Deplix is not published to npm yet.
+> Status: Phase 3.3.1 (v0.1.0). See the [quality gate report](docs/phase-3.3.1-report.md) for local validation results and remote CI status. Deplix is not published to npm.
 > The diagnostic engine, repair engine, AI providers and full AI agent are
 > not implemented in this phase. The interactive CLI, workspace management,
-> configuration interface, and command routing are implemented.
+> configuration interface, command routing, and project intelligence scanner
+> are implemented.
 
 ## The problem
 
@@ -44,7 +45,7 @@ Deplix is designed so that maintainers do not carry mandatory AI inference,
 cloud hosting or database costs. AI features will always be opt-in and
 bring-your-own-key.
 
-## Current status (Phase 2.1)
+## Current status (Phase 3.3.1)
 
 Phase 1 implemented the core foundation:
 
@@ -83,11 +84,32 @@ Phase 2.1 adds corrections and refinements:
 - Corrected all development phase references to match roadmap.
 - Added regression tests for interactive launch and terminal rendering.
 
+Phase 3 implements the Project Intelligence and Automatic Scanner Engine:
+
+- Recursive workspace discovery with configurable ignore rules (`.gitignore`, `.deplixignore`, defaults).
+- Multi-language detection (TypeScript, JavaScript, Python, CSS, HTML, Shell, etc.) by file extensions.
+- Framework detection with dependency/config evidence: React, Vue, Next.js, Express, Fastify, NestJS, etc.
+- **CLI framework detection**: Commander, @clack/prompts, Yargs, Oclif, Caporal, Vorpal.
+- Runtime detection (Node.js via package.json engines, .nvmrc, .node-version).
+- Package manager detection with lockfile evidence (npm, pnpm, Yarn, Bun).
+- Dependency analysis with heuristic usage detection (CLI frameworks, build tools, test tools).
+- Docker/container analysis (Dockerfile stages, Compose services, exposed ports, volumes).
+- Infrastructure detection: Nginx, Docker Compose, Railway, Nixpacks, Render, Fly.io.
+- Project classification: CLI, SDK, Frontend, Backend, Full-stack, Worker, Library, Shared Package, Workspace Coordinator, Infrastructure-only.
+- **Multi-application dependency aggregation**: project-level dependencies include all discovered applications plus root.
+- **Application ownership tracking**: each dependency knows its owning application.
+- Environment intelligence: referenced/declared variables, `.env*` files, public-prefixed variable tracking, declaration discovery status.
+- **Accurate terminology**: "Public-prefixed variables" instead of "Values exposed"; no false exposure claims.
+- Secret-safe JSON output with recursive redaction preserving legitimate structure.
+- **Unified CLI rendering**: identical scanner output for interactive and direct scan commands.
+- Accurate scan statistics (files discovered, parsed, scanned for env, unique inspected, detectors executed).
+- **Docker Compose database detection**: PostgreSQL, MySQL, MariaDB, MongoDB, Redis, Valkey from service images.
+- **Evidence-based application classification**: Next.js with API routes → fullstack; without → frontend; CLI frameworks → CLI; workspace coordinators → workspace-coordinator.
+- **Secret safety**: synthetic secret-canary tests verify no secrets leak in any output.
+
 The following are explicitly not implemented yet:
 
-- Diagnostic rules and the scanning engine (Phase 3).
 - Automatic or AI-assisted repairs (Phase 5).
-- Framework, database, container or infrastructure detection (Phase 3).
 - AI providers, prompts and the AI agent (Phase 9–10).
 - Dashboard and MCP server (later phases).
 - Actual deployment diagnostics and repairs.
@@ -170,24 +192,30 @@ deplix rollback                # Rollback changes (Phase 6)
 | `--help`            | Show help                                      |
 | `--version`         | Show version                                   |
 
-### Examples
+### Windows PowerShell UTF-8 JSON export
 
-```bash
-# Interactive mode (when TTY is available)
-deplix
+When redirecting JSON output to a file in Windows PowerShell 5.1, the default encoding may not be UTF-8. Use one of these methods:
 
-# Non-interactive project info
-deplix info --non-interactive
+**Method 1: Using `Out-File` with explicit UTF-8 encoding**
 
-# JSON output for automation
-deplix info --json
-
-# Validate configuration
-deplix config validate
-
-# Show help
-deplix --help
+```powershell
+deplix scan --json | Out-File -FilePath scan.json -Encoding utf8
 ```
+
+**Method 2: Using System.IO.File with .NET**
+
+```powershell
+$output = deplix scan --json
+[System.IO.File]::WriteAllText("scan.json", $output, [System.Text.Encoding]::UTF8)
+```
+
+**Method 3: Using PowerShell 7+ (Core) which defaults to UTF-8**
+
+```powershell
+pwsh -c "deplix scan --json | Out-File -FilePath scan.json -Encoding utf8"
+```
+
+Setting `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8` alone does not guarantee UTF-8 file redirection in PowerShell 5.1.
 
 ## Development commands
 

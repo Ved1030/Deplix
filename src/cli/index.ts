@@ -8,6 +8,7 @@ import { buildCommands } from "./router.js";
 import { runMainMenuLoop } from "./prompts/main-menu.js";
 import { detectTerminalCapabilities } from "./utils/terminal.js";
 import { createTheme } from "./ui/theme.js";
+import { cleanupGlobalProcessToken } from "./utils/cancellation.js";
 
 const PRODUCT_DESCRIPTION =
   "Local-first deployment intelligence agent for detecting, diagnosing, fixing and deploying applications.";
@@ -84,7 +85,9 @@ Examples:
   $ deplix info --json        Show project information as JSON
   $ deplix config show        View effective configuration
   $ deplix config validate    Validate configuration
-  $ deplix scan               Scan for deployment issues (not implemented)
+  $ deplix scan               Scan project for deployment intelligence
+  $ deplix scan --json        Scan project and output JSON
+  $ deplix scan --workspace /path/to/project  Scan specific workspace
   $ deplix fix --basic        Run basic fixes (not implemented)
   $ deplix fix --ai           Run AI-assisted fixes (not implemented)
   $ deplix verify             Verify repairs (not implemented)
@@ -163,9 +166,11 @@ export async function runCli(
     }
 
     context.dispose();
+    cleanupGlobalProcessToken();
     return EXIT_CODES.success;
   } catch (error) {
     context.dispose();
+    cleanupGlobalProcessToken();
 
     if (error instanceof CommanderError) {
       if (

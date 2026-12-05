@@ -1,0 +1,225 @@
+import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
+import {
+  parseGlobalOptions,
+  createProgram,
+  runCli,
+  isExecutedDirectly,
+} from "../../../src/cli/index.js";
+import { Command, CommanderError } from "commander";
+
+describe("CLI Index", () => {
+  describe("parseGlobalOptions", () => {
+    it("parses --project option", () => {
+      const result = parseGlobalOptions(["--project", "/path/to/project"]);
+      expect(result.project).toBe("/path/to/project");
+    });
+
+    it("parses -p shorthand for --project", () => {
+      const result = parseGlobalOptions(["-p", "/path/to/project"]);
+      expect(result.project).toBe("/path/to/project");
+    });
+
+    it("parses --config option", () => {
+      const result = parseGlobalOptions(["--config", "/path/to/config.json"]);
+      expect(result.config).toBe("/path/to/config.json");
+    });
+
+    it("parses -c shorthand for --config", () => {
+      const result = parseGlobalOptions(["-c", "/path/to/config.json"]);
+      expect(result.config).toBe("/path/to/config.json");
+    });
+
+    it("parses --verbose flag", () => {
+      const result = parseGlobalOptions(["--verbose"]);
+      expect(result.verbose).toBe(true);
+    });
+
+    it("parses --quiet flag", () => {
+      const result = parseGlobalOptions(["--quiet"]);
+      expect(result.quiet).toBe(true);
+    });
+
+    it("parses --no-color flag", () => {
+      const result = parseGlobalOptions(["--no-color"]);
+      expect(result.noColor).toBe(true);
+    });
+
+    it("parses --non-interactive flag", () => {
+      const result = parseGlobalOptions(["--non-interactive"]);
+      expect(result.nonInteractive).toBe(true);
+    });
+
+    it("parses --json flag", () => {
+      const result = parseGlobalOptions(["--json"]);
+      expect(result.json).toBe(true);
+    });
+
+    it("parses --help flag", () => {
+      const result = parseGlobalOptions(["--help"]);
+      expect(result.help).toBe(true);
+    });
+
+    it("parses -h shorthand for --help", () => {
+      const result = parseGlobalOptions(["-h"]);
+      expect(result.help).toBe(true);
+    });
+
+    it("parses --version flag", () => {
+      const result = parseGlobalOptions(["--version"]);
+      expect(result.version).toBe(true);
+    });
+
+    it("parses -v shorthand for --version", () => {
+      const result = parseGlobalOptions(["-v"]);
+      expect(result.version).toBe(true);
+    });
+
+    it("ignores unknown flags", () => {
+      const result = parseGlobalOptions(["--unknown-flag"]);
+      expect(result).toEqual({});
+    });
+
+    it("handles missing value for --project", () => {
+      const result = parseGlobalOptions(["--project"]);
+      expect(result.project).toBeUndefined();
+    });
+
+    it("handles missing value for --config", () => {
+      const result = parseGlobalOptions(["--config"]);
+      expect(result.config).toBeUndefined();
+    });
+
+    it("does not treat next flag as value for --project", () => {
+      const result = parseGlobalOptions(["--project", "--verbose"]);
+      expect(result.project).toBeUndefined();
+      expect(result.verbose).toBe(true);
+    });
+
+    it("handles multiple flags", () => {
+      const result = parseGlobalOptions(["--project", "/path", "--verbose", "--json"]);
+      expect(result.project).toBe("/path");
+      expect(result.verbose).toBe(true);
+      expect(result.json).toBe(true);
+    });
+
+    it("returns empty object for empty argv", () => {
+      const result = parseGlobalOptions([]);
+      expect(result).toEqual({});
+    });
+  });
+
+  describe("createProgram", () => {
+    it("creates a Commander program with correct name and description", () => {
+      const program = createProgram();
+
+      expect(program.name()).toBe("deplix");
+      expect(program.description()).toContain("deployment intelligence");
+    });
+
+    it("includes version option", () => {
+      const program = createProgram();
+
+      const versionOption = program.options.find((o) => o.flags.includes("--version"));
+      expect(versionOption).toBeDefined();
+    });
+
+    it("includes global options", () => {
+      const program = createProgram();
+
+      const optionFlags = program.options.map((o) => o.flags);
+      expect(optionFlags).toContain("-p, --project <path>");
+      expect(optionFlags).toContain("-c, --config <path>");
+      expect(optionFlags).toContain("--verbose");
+      expect(optionFlags).toContain("--quiet");
+      expect(optionFlags).toContain("--no-color");
+      expect(optionFlags).toContain("--non-interactive");
+      expect(optionFlags).toContain("--json");
+    });
+  });
+
+  describe("runCli", () => {
+    it("returns success exit code for valid execution", async () => {
+      const program = new Command();
+      program.exitOverride();
+
+      const exitCode = await runCli(["node", "deplix"], program);
+
+      expect(exitCode).toBe(0);
+    });
+
+    it("handles --help flag", async () => {
+      const program = new Command();
+      program.exitOverride();
+
+      const exitCode = await runCli(["node", "deplix", "--help"], program);
+
+      expect(exitCode).toBe(0);
+    });
+
+    it("handles --version flag", async () => {
+      const program = new Command();
+      program.exitOverride();
+
+      const exitCode = await runCli(["node", "deplix", "--version"], program);
+
+      expect(exitCode).toBe(0);
+    });
+
+    it("handles CommanderError with helpDisplayed", async () => {
+      const program = new Command();
+      program.exitOverride();
+
+      // Trigger help display
+      try {
+        await runCli(["node", "deplix", "unknown-command"], program);
+      } catch (error) {
+        // CommanderError is caught internally
+      }
+      // The runCli function catches CommanderError and returns appropriate exit code
+    });
+
+    it("handles invalid input error", async () => {
+      const program = new Command();
+      program.exitOverride();
+
+      const exitCode = await runCli(["node", "deplix", "invalid-command"], program);
+
+      expect(exitCode).toBe(1); // invalidInput
+    });
+
+    it("handles not implemented error", async () => {
+      const program = new Command();
+      program.exitOverride();
+
+      // The fix command is not implemented
+      const exitCode = await runCli(["node", "deplix", "fix"], program);
+
+      expect(exitCode).toBe(2); // notImplemented
+    });
+
+    it("handles JSON mode", async () => {
+      const program = new Command();
+      program.exitOverride();
+
+      const exitCode = await runCli(["node", "deplix", "scan", "--json"], program);
+
+      expect(exitCode).toBe(0);
+    });
+
+    it("handles non-interactive mode", async () => {
+      const program = new Command();
+      program.exitOverride();
+
+      const exitCode = await runCli(["node", "deplix", "info", "--non-interactive"], program);
+
+      expect(exitCode).toBe(0);
+    });
+  });
+
+  describe("isExecutedDirectly", () => {
+    it("returns boolean", () => {
+      const result = isExecutedDirectly();
+      expect(typeof result).toBe("boolean");
+    });
+  });
+});

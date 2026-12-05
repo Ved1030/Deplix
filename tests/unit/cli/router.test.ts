@@ -10,7 +10,7 @@ import { createMockCliContext } from "../../helpers/fixtures.js";
 describe("CLI Router", () => {
   describe("FEATURE_AVAILABILITY", () => {
     it("contains all expected features with correct metadata", () => {
-      expect(FEATURE_AVAILABILITY["scan"]).toEqual({ implemented: false, plannedPhase: "Phase 3" });
+      expect(FEATURE_AVAILABILITY["scan"]).toEqual({ implemented: true, plannedPhase: "Phase 3" });
       expect(FEATURE_AVAILABILITY["basicFix"]).toEqual({
         implemented: false,
         plannedPhase: "Phase 5",

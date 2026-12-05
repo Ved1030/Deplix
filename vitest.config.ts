@@ -11,7 +11,7 @@ export default defineConfig({
     restoreMocks: true,
     coverage: {
       provider: "v8",
-      reporter: ["text", "html", "json-summary"],
+      reporter: ["text", "html", "json", "json-summary"],
       include: ["src/**/*.ts"],
       exclude: [
         "src/index.ts",
@@ -22,7 +22,7 @@ export default defineConfig({
       ],
       thresholds: {
         statements: 80,
-        branches: 75,
+        branches: 80,
         functions: 80,
         lines: 80,
       },

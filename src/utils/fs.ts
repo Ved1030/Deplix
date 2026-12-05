@@ -1,4 +1,5 @@
 import { open, stat } from "node:fs/promises";
+import * as fs from "node:fs";
 import { DEFAULT_MAX_FILE_SIZE } from "../constants/index.js";
 import { FilesystemError, InvalidInputError, isDeplixError } from "../errors/index.js";
 
@@ -121,4 +122,33 @@ export async function fileExists(target: string): Promise<boolean> {
 /** Returns true when the path exists and is a directory. */
 export async function directoryExists(target: string): Promise<boolean> {
   return (await statIfExists(target))?.isDirectory() ?? false;
+}
+
+/**
+ * Synchronously reads a UTF-8 text file with size limit.
+ * Used for scanning source files for environment variable references.
+ */
+export function safeReadTextSync(filePath: string, options: ReadFileOptions = {}): string {
+  const maxBytes = resolveMaxBytes(options);
+
+  const stats = fs.statSync(filePath);
+
+  if (!stats.isFile()) {
+    throw new FilesystemError(`Expected a regular file: ${filePath}`);
+  }
+
+  if (stats.size > maxBytes) {
+    throw new FilesystemError(`File exceeds the maximum allowed size: ${filePath}`, {
+      details: { size: stats.size, maxBytes },
+    });
+  }
+
+  const buffer = Buffer.allocUnsafe(stats.size);
+  const fd = fs.openSync(filePath, "r");
+  try {
+    fs.readSync(fd, buffer, 0, stats.size, 0);
+    return buffer.toString("utf8");
+  } finally {
+    fs.closeSync(fd);
+  }
 }

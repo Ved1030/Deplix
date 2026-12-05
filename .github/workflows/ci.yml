@@ -43,6 +43,9 @@ jobs:
       - name: Run tests
         run: npm run test
 
+      - name: Verify coverage thresholds
+        run: npm run test:coverage
+
       - name: Build
         run: npm run build
 

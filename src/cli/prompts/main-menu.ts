@@ -3,6 +3,11 @@ import type { PromptResult } from "./base.js";
 import type { CancellationToken } from "../utils/cancellation.js";
 import type { HumanOutput } from "../output/human.js";
 import type { CliContext } from "../context.js";
+import { scanProject } from "../../scanner/index.js";
+import { CancellationToken as ScannerCancellationToken } from "../utils/cancellation.js";
+import type { ProjectIntelligence } from "../../scanner/types/index.js";
+import { DEFAULT_MAX_TOTAL_BYTES_READ } from "../../constants/index.js";
+import { renderScanResults } from "../output/scanner.js";
 
 /** Main menu action identifiers. */
 export enum MainMenuAction {
@@ -24,7 +29,7 @@ export const MAIN_MENU_ITEMS: Array<{
   {
     label: "Detection & Basic Fix",
     value: MainMenuAction.BasicFix,
-    hint: "FREE - Rule-based detection and deterministic repairs",
+    hint: "FREE - Rule-based detection (repairs planned for Phase 5)",
   },
   {
     label: "Advanced AI Fix",
@@ -161,22 +166,167 @@ export async function runBasicFixFlow(
   cancellationToken: CancellationToken,
 ): Promise<void> {
   const { output } = context;
-  output.heading("Detection & Basic Fix");
+
+  const scannerMenuItems = [
+    { label: "Scan current project", value: "scan-current" },
+    { label: "Scan another project", value: "scan-other" },
+    { label: "Back to main menu", value: "back" },
+  ];
+
+  while (!cancellationToken.isCancellationRequested) {
+    output.heading("DETECTION & BASIC FIX");
+    output.muted("");
+
+    const actionResult = await promptSelect(
+      {
+        message: "",
+        items: scannerMenuItems,
+        initialValue: "scan-current",
+      },
+      output,
+      cancellationToken,
+    );
+
+    if (isCancelled(actionResult)) {
+      return;
+    }
+
+    const action = actionResult as string;
+    if (action === "back") {
+      return;
+    }
+
+    if (action === "scan-current") {
+      await runScanFlow(context, cancellationToken, context.workspace);
+    } else if (action === "scan-other") {
+      const newPathResult = await promptText(
+        {
+          message: "Enter project directory path:",
+          placeholder: "e.g., /path/to/project or ../relative/path",
+          validate: (value) => {
+            if (!value.trim()) return "Path cannot be empty";
+            return undefined;
+          },
+        },
+        output,
+        cancellationToken,
+      );
+
+      if (isCancelled(newPathResult)) {
+        continue;
+      }
+
+      const newPath = newPathResult as string;
+      try {
+        await context.changeWorkspace(newPath);
+        output.success(`Workspace changed to: ${context.workspace}`);
+        await runScanFlow(context, cancellationToken, context.workspace);
+      } catch (error) {
+        output.error(
+          `Failed to change workspace: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
+    }
+  }
+}
+
+async function runScanFlow(
+  context: CliContext,
+  cancellationToken: CancellationToken,
+  workspace: string,
+): Promise<void> {
+  const { output } = context;
+  const scanCancellationToken = new ScannerCancellationToken();
+
+  output.heading("Scanning Project");
+  output.muted(`Workspace: ${workspace}`);
   output.muted("");
-  output.notImplemented("Detection & Basic Fix", "Phase 3 (scanner) / Phase 5 (repairs)");
-  output.muted("");
-  output.info("This mode will provide:");
-  output.bulletList([
-    "Rule-based deployment issue detection (Phase 3)",
-    "Static code analysis (Phase 3)",
-    "Configuration validation (Phase 3)",
-    "Common deployment diagnostics (Phase 4)",
-    "Deterministic minor repairs (Phase 5)",
-    "No AI API key requirement",
-    "No mandatory internet connection",
-  ]);
-  output.muted("");
-  await promptContinue(context.output, cancellationToken);
+
+  const spinner = output.createSpinner({ text: "Running project intelligence scan..." });
+
+  let intelligence: ProjectIntelligence;
+  try {
+    intelligence = await scanProject({
+      projectRoot: workspace,
+      cancellationToken: scanCancellationToken,
+      enabledDetectors: [],
+      disabledDetectors: [],
+      config: {
+        maxFileSize: 5 * 1024 * 1024,
+        maxFiles: 10000,
+        maxDirectoryDepth: 50,
+        maxTotalBytesRead: DEFAULT_MAX_TOTAL_BYTES_READ,
+        maxConcurrency: 16,
+        scanTimeoutMs: 120_000,
+        ignoredDirectories: context.config.ignoredDirectories,
+        ignoredFiles: context.config.ignoredFiles,
+        enableEnvironmentDiscovery: true,
+        environmentDiscoveryPolicy: "safe",
+      },
+    });
+
+    spinner.stop();
+    output.muted("");
+
+    renderScanResults(output, intelligence);
+
+    output.muted("");
+    const postScanItems = [
+      { label: "Scan again", value: "scan-again" },
+      { label: "Change workspace", value: "change-workspace" },
+      { label: "Return to main menu", value: "back" },
+    ];
+
+    const postActionResult = await promptSelect(
+      {
+        message: "What would you like to do next?",
+        items: postScanItems,
+        initialValue: "scan-again",
+      },
+      output,
+      cancellationToken,
+    );
+
+    if (isCancelled(postActionResult)) {
+      return;
+    }
+
+    const postAction = postActionResult as string;
+    if (postAction === "change-workspace") {
+      const newPathResult = await promptText(
+        {
+          message: "Enter new project directory path:",
+          placeholder: "e.g., /path/to/project or ../relative/path",
+          validate: (value) => {
+            if (!value.trim()) return "Path cannot be empty";
+            return undefined;
+          },
+        },
+        output,
+        cancellationToken,
+      );
+
+      if (!isCancelled(newPathResult)) {
+        const newPath = newPathResult as string;
+        try {
+          await context.changeWorkspace(newPath);
+          output.success(`Workspace changed to: ${context.workspace}`);
+          await runScanFlow(context, cancellationToken, context.workspace);
+        } catch (error) {
+          output.error(
+            `Failed to change workspace: ${error instanceof Error ? error.message : String(error)}`,
+          );
+        }
+      }
+    } else if (postAction === "back") {
+      return;
+    }
+  } catch (error) {
+    spinner.stop();
+    output.error(`Scan failed: ${error instanceof Error ? error.message : String(error)}`);
+    output.muted("");
+    await promptContinue(output, cancellationToken);
+  }
 }
 
 export async function runAiFixFlow(

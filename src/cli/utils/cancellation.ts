@@ -55,6 +55,46 @@ export class CancellationToken {
 }
 
 /**
+ * Global cancellation token for process-level signals (SIGINT, SIGTERM).
+ * Initialized lazily on first use.
+ */
+let globalProcessToken: CancellationToken | undefined;
+let globalSignalCleanup: (() => void) | undefined;
+
+/**
+ * Gets or creates the global process cancellation token.
+ * Sets up process signal handlers on first call.
+ */
+export function getGlobalProcessToken(): CancellationToken {
+  if (!globalProcessToken) {
+    globalProcessToken = new CancellationToken();
+    const handleSignal = () => globalProcessToken!.cancel();
+    process.on("SIGINT", handleSignal);
+    process.on("SIGTERM", handleSignal);
+    globalSignalCleanup = () => {
+      process.off("SIGINT", handleSignal);
+      process.off("SIGTERM", handleSignal);
+    };
+  }
+  return globalProcessToken;
+}
+
+/**
+ * Cleans up global process signal handlers.
+ * Should be called on process exit or when all contexts are disposed.
+ */
+export function cleanupGlobalProcessToken(): void {
+  if (globalSignalCleanup) {
+    globalSignalCleanup();
+    globalSignalCleanup = undefined;
+  }
+  if (globalProcessToken) {
+    globalProcessToken.cancel();
+    globalProcessToken = undefined;
+  }
+}
+
+/**
  * Creates a cancellation token that is linked to a parent signal.
  * When the parent is aborted, the returned token is also aborted.
  */
@@ -85,22 +125,6 @@ export function raceWithCancellation<T>(promise: Promise<T>, token: Cancellation
       promise.finally(cleanup);
     }),
   ]);
-}
-
-/**
- * Sets up process-level signal handlers for graceful cancellation.
- * Returns a cleanup function to remove the handlers.
- */
-export function setupProcessSignalHandlers(token: CancellationToken): () => void {
-  const handleSignal = () => token.cancel();
-
-  process.on("SIGINT", handleSignal);
-  process.on("SIGTERM", handleSignal);
-
-  return () => {
-    process.off("SIGINT", handleSignal);
-    process.off("SIGTERM", handleSignal);
-  };
 }
 
 /**

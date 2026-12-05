@@ -39,7 +39,7 @@ describe("createDefaultConfig", () => {
     expect(config.logging.color).toBe(true);
     expect(config.ignoredDirectories).toContain("node_modules");
     expect(config.ignoredDirectories).toContain(".git");
-    expect(config.ignoredFiles).toContain("package-lock.json");
+    expect(config.ignoredFiles).toContain(".DS_Store");
     expect(config.repairs).toEqual({ mode: "basic", requireApproval: true });
     expect(config.permissions).toEqual({
       allowFileModification: false,

@@ -1,0 +1,13 @@
+{
+  "name": "test-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "echo 'Building frontend'",
+    "start": "echo 'Starting frontend'"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  }
+}

@@ -93,7 +93,7 @@ describe("Theme Extended", () => {
 
     it("handles word longer than maxWidth", () => {
       const result = wrapText("superlongword", 5);
-      expect(result).toEqual(["superlongword"]);
+      expect(result).toEqual(["super", "longw", "ord"]);
     });
 
     it("handles multiple spaces", () => {

@@ -1,11 +1,16 @@
 import { type Command } from "commander";
 import type { CliContext } from "./context.js";
 import type { JsonResponse } from "./output/json.js";
+import type { ProjectIntelligence } from "../scanner/types/index.js";
+import { scanProject } from "../scanner/index.js";
 import {
   createJsonResponse,
   createNotImplementedResponse,
   outputJsonResponse,
 } from "./output/json.js";
+import { CancellationToken } from "./utils/cancellation.js";
+import { DEFAULT_MAX_TOTAL_BYTES_READ } from "../constants/index.js";
+import { renderScanResults } from "./output/scanner.js";
 
 /** Command handler function type. */
 export type CommandHandler = (
@@ -134,7 +139,7 @@ export function createErrorResponse(command: string, error: unknown): JsonRespon
 /** Feature availability metadata - centralized to avoid duplication. */
 export const FEATURE_AVAILABILITY: Record<string, { implemented: boolean; plannedPhase: string }> =
   {
-    scan: { implemented: false, plannedPhase: "Phase 3" },
+    scan: { implemented: true, plannedPhase: "Phase 3" },
     basicFix: { implemented: false, plannedPhase: "Phase 5" },
     diagnostics: { implemented: false, plannedPhase: "Phase 4" },
     aiFix: { implemented: false, plannedPhase: "Phase 9–10" },
@@ -153,9 +158,24 @@ export function buildCommands(program: Command, context: CliContext): void {
   const commands: CommandDefinition[] = [
     {
       name: "scan",
-      description: "Scan project for deployment issues",
-      implemented: false,
-      plannedPhase: "Phase 3",
+      description: "Scan project for deployment intelligence",
+      implemented: true,
+      handler: handleScanCommand,
+      renderer: renderScan,
+      options: [
+        {
+          flags: "--workspace <workspace>",
+          description: "Path to project workspace (default: current directory)",
+        },
+        {
+          flags: "--json",
+          description: "Output as JSON",
+        },
+        {
+          flags: "--non-interactive",
+          description: "Run in non-interactive mode",
+        },
+      ],
     },
     {
       name: "fix",
@@ -467,4 +487,41 @@ export async function renderConfigValidate(context: CliContext, data: unknown): 
   } else {
     output.error(`Configuration is invalid: ${d.projectPath}`);
   }
+}
+
+export async function handleScanCommand(
+  context: CliContext,
+  options: Record<string, unknown>,
+): Promise<JsonResponse<unknown>> {
+  await context.initialize();
+
+  const workspace = (options["workspace"] as string) ?? context.config.projectPath;
+  const cancellationToken = new CancellationToken();
+
+  const intelligence = await scanProject({
+    projectRoot: workspace,
+    cancellationToken,
+    enabledDetectors: [],
+    disabledDetectors: [],
+    config: {
+      maxFileSize: 5 * 1024 * 1024,
+      maxFiles: 10000,
+      maxDirectoryDepth: 50,
+      maxTotalBytesRead: DEFAULT_MAX_TOTAL_BYTES_READ,
+      maxConcurrency: 16,
+      scanTimeoutMs: 120_000,
+      ignoredDirectories: context.config.ignoredDirectories,
+      ignoredFiles: context.config.ignoredFiles,
+      enableEnvironmentDiscovery: true,
+      environmentDiscoveryPolicy: "safe",
+    },
+  });
+
+  return createJsonResponse("scan", intelligence);
+}
+
+export async function renderScan(context: CliContext, data: unknown): Promise<void> {
+  const { output } = context;
+  const intelligence = data as ProjectIntelligence;
+  renderScanResults(output, intelligence);
 }

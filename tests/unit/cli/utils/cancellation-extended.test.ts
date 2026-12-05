@@ -1,10 +1,11 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi, afterEach } from "vitest";
 import {
   CancellationToken,
   createLinkedToken,
   raceWithCancellation,
-  setupProcessSignalHandlers,
   isCancellationError,
+  getGlobalProcessToken,
+  cleanupGlobalProcessToken,
 } from "../../../../src/cli/utils/cancellation.js";
 
 describe("Cancellation Token Extended", () => {
@@ -57,19 +58,39 @@ describe("Cancellation Token Extended", () => {
     });
   });
 
-  describe("setupProcessSignalHandlers", () => {
-    it("returns cleanup function", () => {
-      const token = new CancellationToken();
-      const cleanup = setupProcessSignalHandlers(token);
-      expect(typeof cleanup).toBe("function");
-      // Clean up
-      cleanup();
+  describe("getGlobalProcessToken", () => {
+    afterEach(() => {
+      cleanupGlobalProcessToken();
     });
 
-    it("cleanup function removes signal handlers", () => {
-      const token = new CancellationToken();
-      const cleanup = setupProcessSignalHandlers(token);
-      expect(() => cleanup()).not.toThrow();
+    it("returns a CancellationToken instance", () => {
+      const token = getGlobalProcessToken();
+      expect(token).toBeInstanceOf(CancellationToken);
+    });
+
+    it("returns the same instance on subsequent calls", () => {
+      const token1 = getGlobalProcessToken();
+      const token2 = getGlobalProcessToken();
+      expect(token1).toBe(token2);
+    });
+
+    it("cancels token when process receives SIGINT", () => {
+      const token = getGlobalProcessToken();
+      expect(token.isCancellationRequested).toBe(false);
+      process.emit("SIGINT");
+      expect(token.isCancellationRequested).toBe(true);
+    });
+  });
+
+  describe("cleanupGlobalProcessToken", () => {
+    it("removes signal handlers and cancels token", () => {
+      const token = getGlobalProcessToken();
+      cleanupGlobalProcessToken();
+      // After cleanup, token should be cancelled
+      expect(token.isCancellationRequested).toBe(true);
+      // Subsequent calls should create a new token
+      const newToken = getGlobalProcessToken();
+      expect(newToken).not.toBe(token);
     });
   });
 
