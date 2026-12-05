@@ -55,6 +55,17 @@ function contentWidth(columns: number): number {
   return Math.max(4, columns - 1);
 }
 
+interface ContentBounds {
+  left: number;
+  width: number;
+}
+
+function contentBounds(width: number): ContentBounds {
+  const contentWidth = Math.max(4, Math.min(Math.floor(width * 0.95), width - 4));
+  const left = Math.max(0, Math.floor((width - contentWidth) / 2));
+  return { left, width: contentWidth };
+}
+
 function separator(theme: TuiTheme): string {
   return theme.unicode ? " · " : " | ";
 }
@@ -424,6 +435,9 @@ function buildComposer(
   const shown = lines.slice(start, start + visible);
 
   const rows: string[] = [];
+  if (full.length === 0) {
+    rows.push(accent + lineOf(theme, [{ text: " ".repeat(leftPad) }], width - 1, { surface }));
+  }
   shown.forEach((line, index) => {
     const empty = full.length === 0;
     const content: Segment = empty
@@ -459,7 +473,7 @@ function buildComposer(
 
   return {
     rows,
-    caretRow: caretLine - start,
+    caretRow: caretLine - start + (full.length === 0 ? 1 : 0),
     caretColumn: leftPad + caretColumn,
   };
 }
@@ -660,21 +674,20 @@ function composerBlock(
   width: number,
   available: number,
 ): { rows: string[]; composerLeft: number; composerWidth: number; caret: ComposerView } {
-  const composerWidth = Math.max(4, Math.min(Math.floor(width * 0.88), 90));
-  const composerLeft = Math.max(0, Math.floor((width - composerWidth) / 2));
-  const maxLines = Math.max(1, Math.min(6, Math.floor(available / 4)));
+  const bounds = contentBounds(width);
+  const maxLines = Math.max(1, Math.min(8, Math.floor(available / 3)));
   const caret = buildComposer(
     theme,
     state.composer,
     session.mode,
-    composerWidth,
+    bounds.width,
     state.composer.text.length ? maxLines : 1,
     available >= 12,
   );
   return {
-    rows: caret.rows.map((row) => place(composerLeft, row)),
-    composerLeft,
-    composerWidth,
+    rows: caret.rows.map((row) => place(bounds.left, row)),
+    composerLeft: bounds.left,
+    composerWidth: bounds.width,
     caret,
   };
 }
@@ -687,6 +700,7 @@ function emptySession(
   height: number,
 ): Frame {
   const available = Math.max(1, height - 1);
+  const bounds = contentBounds(width);
   const composer = composerBlock(theme, state, session, width, available);
   const full = canUseFullLogo(width, available) && composer.rows.length + 10 <= available;
   const logo = logoRows(theme, full).map((row) => centerStyled(row, width));
@@ -697,14 +711,14 @@ function emptySession(
   const composerStart = rows.length;
   rows.push(...composer.rows);
   if (available >= rows.length + 2)
-    rows.push("", centered(theme.paint(shortcutText(width), { tone: "muted" }), width));
+    rows.push("", place(bounds.left, theme.paint(shortcutText(bounds.width), { tone: "muted" })));
   if (available - rows.length >= 2) {
     rows.push("");
     rows.push(
-      centered(
+      place(
+        bounds.left,
         theme.paint(theme.unicode ? "● " : "* ", { tone: "brand" }) +
           theme.paint(tipText(session.mode), { tone: "muted" }),
-        width,
       ),
     );
   }
@@ -715,7 +729,7 @@ function emptySession(
   });
   const caretRow = top + composerStart + composer.caret.caretRow;
   return {
-    rows: [...canvas, footerRow(theme, state, session, width)],
+    rows: [...canvas, footerRow(theme, state, session, width, bounds)],
     cursorRow: Math.min(height, caretRow + 1),
     cursorColumn: Math.min(width, composer.composerLeft + 1 + composer.caret.caretColumn + 1),
     pageSize: 0,
@@ -728,28 +742,30 @@ function footerRow(
   theme: TuiTheme,
   state: ViewState,
   session: AgentSession,
-  width: number,
+  _width: number,
+  bounds: ContentBounds,
 ): string {
-  const version = truncateCells(`v${session.version}`, width);
+  const version = truncateCells(`v${session.version}`, bounds.width);
   const branch = state.branch ? `:${state.branch}` : "";
   const left = safeText(`${session.workspace}${branch}`);
   const rightWidth = textWidth(version);
   const gap = 2;
-  const room = Math.max(0, width - rightWidth - gap);
+  const room = Math.max(0, bounds.width - rightWidth - gap);
   const leftText = truncateCells(left, room, theme.unicode);
   const used = textWidth(leftText) + rightWidth;
   return (
+    place(bounds.left, "") +
     theme.paint(leftText, { tone: "muted" }) +
-    " ".repeat(Math.max(0, width - used)) +
+    " ".repeat(Math.max(0, bounds.width - used)) +
     theme.paint(version, { tone: "subtle" })
   );
 }
 
-function leftRight(left: string, right: string, width: number): string {
+function leftRightBounds(left: string, right: string, bounds: ContentBounds): string {
   const leftWidth = textWidth(left);
   const rightWidth = textWidth(right);
-  if (leftWidth + rightWidth + 2 > width) return leftWidth <= width ? left : "";
-  return left + " ".repeat(width - leftWidth - rightWidth) + right;
+  if (leftWidth + rightWidth + 2 > bounds.width) return leftWidth <= bounds.width ? left : "";
+  return place(bounds.left, left + " ".repeat(bounds.width - leftWidth - rightWidth) + right);
 }
 
 function conversationRows(theme: TuiTheme, session: AgentSession, width: number): string[] {
@@ -774,8 +790,9 @@ function activeSession(
   const available = Math.max(1, height - 1);
   const conversationWidth = Math.max(12, Math.min(width - 2, 100));
   const conversationLeft = Math.max(0, Math.floor((width - conversationWidth) / 2));
+  const bounds = contentBounds(width);
   const composer = composerBlock(theme, state, session, width, available);
-  const status = state.notice ? truncateCells(safeText(state.notice), width) : "";
+  const status = state.notice ? truncateCells(safeText(state.notice), bounds.width) : "";
   const remaining = height - composer.rows.length - 1;
   const showShortcuts = remaining >= 2;
   const showStatus = remaining >= 3;
@@ -796,26 +813,32 @@ function activeSession(
   const scrolled = viewStart < latestStart;
   const hidden = built.length > bodyHeight;
   const statusLine = status
-    ? theme.paint(status, { tone: "warning" })
+    ? place(bounds.left, theme.paint(status, { tone: "warning" }))
     : scrolled
-      ? theme.paint(
-          theme.unicode ? "Older messages · PgDn for latest" : "Older messages | PgDn for latest",
-          { tone: "muted" },
+      ? place(
+          bounds.left,
+          theme.paint(
+            theme.unicode ? "Older messages · PgDn for latest" : "Older messages | PgDn for latest",
+            { tone: "muted" },
+          ),
         )
       : hidden
-        ? theme.paint(
-            theme.unicode ? "Older messages · PgUp to review" : "Older messages | PgUp to review",
-            { tone: "muted" },
+        ? place(
+            bounds.left,
+            theme.paint(
+              theme.unicode ? "Older messages · PgUp to review" : "Older messages | PgUp to review",
+              { tone: "muted" },
+            ),
           )
         : "";
-  const shortcuts = leftRight(
+  const shortcuts = leftRightBounds(
     theme.paint(theme.unicode ? "ctrl+t mode   ctrl+p commands" : "ctrl+t mode   ctrl+p commands", {
       tone: "muted",
     }),
     theme.paint(theme.unicode ? "enter send · ctrl+j newline" : "enter send | ctrl+j newline", {
       tone: "subtle",
     }),
-    width,
+    bounds,
   );
   const composerStart = historyCapacity + Number(showStatus);
   const caretRow = composerStart + composer.caret.caretRow;
@@ -828,7 +851,7 @@ function activeSession(
       ...(gaps >= 1 ? [""] : []),
       ...(showShortcuts ? [shortcuts] : []),
       ...(gaps === 2 ? [""] : []),
-      footerRow(theme, state, session, width),
+      footerRow(theme, state, session, width, bounds),
     ],
     cursorRow: Math.min(height, caretRow + 1),
     cursorColumn: Math.min(width, composer.composerLeft + 1 + composer.caret.caretColumn + 1),
@@ -979,8 +1002,9 @@ function paletteView(
   });
   const searchRow = 2;
   const visibleCaret = Math.min(caret, searchWidth);
+  const bounds = contentBounds(width);
   return {
-    rows: [...canvas, footerRow(theme, state, session, width)],
+    rows: [...canvas, footerRow(theme, state, session, width, bounds)],
     cursorRow: Math.min(canvasHeight, top + searchRow + 1),
     cursorColumn: Math.min(width, panelLeft + 2 + 2 + textWidth("Search ") + visibleCaret + 1),
     pageSize: listHeight,
@@ -1078,8 +1102,9 @@ function workspaceView(
   rows.forEach((row, index) => {
     if (top + index < canvasHeight) canvas[top + index] = place(panelLeft, row);
   });
+  const bounds = contentBounds(width);
   return {
-    rows: [...canvas, footerRow(theme, state, session, width)],
+    rows: [...canvas, footerRow(theme, state, session, width, bounds)],
     cursorRow: Math.min(canvasHeight, top + 5 + caretLine - start),
     cursorColumn: Math.min(
       width,
@@ -1106,8 +1131,9 @@ function modeView(
     rows.forEach((row, index) => {
       if (top + index < available) canvas[top + index] = row;
     });
+    const bounds = contentBounds(width);
     return {
-      rows: [...canvas, footerRow(theme, state, session, width)],
+      rows: [...canvas, footerRow(theme, state, session, width, bounds)],
       cursorRow: height,
       cursorColumn: 1,
       pageSize: 0,
@@ -1123,8 +1149,9 @@ function modeView(
   rows.forEach((row, index) => {
     if (top + index < canvas.length) canvas[top + index] = place(panelLeft, row);
   });
+  const bounds = contentBounds(width);
   return {
-    rows: [...canvas, footerRow(theme, state, session, width)],
+    rows: [...canvas, footerRow(theme, state, session, width, bounds)],
     cursorRow: height,
     cursorColumn: 1,
     pageSize: 0,
@@ -1147,8 +1174,9 @@ function welcomeView(
   rows.forEach((row, index) => {
     if (top + index < available) canvas[top + index] = row;
   });
+  const bounds = contentBounds(width);
   return {
-    rows: [...canvas, footerRow(theme, state, session, width)],
+    rows: [...canvas, footerRow(theme, state, session, width, bounds)],
     cursorRow: height,
     cursorColumn: 1,
     pageSize: 0,

@@ -270,8 +270,10 @@ describe("composed TUI frames", () => {
     expect(frame.viewStart).toBe(0);
     expect(text).toContain("Older messages · PgDn for latest");
     expect(text).toContain("Ask Deplix");
-    expect(frame.rows[frame.cursorRow - 3]).toBe("Older messages · PgDn for latest");
-    expect(frame.rows[frame.cursorRow - 2]).toBe("");
+    // Status line is now aligned to composer left edge (2 spaces at 80 columns)
+    expect(frame.rows[frame.cursorRow - 4]).toBe("  Older messages · PgDn for latest");
+    expect(frame.rows[frame.cursorRow - 3]).toBe("");
+    expect(frame.rows[frame.cursorRow - 2]).toContain("▌"); // padding line with accent
     expect(frame.rows[frame.cursorRow - 1]).toContain("Ask Deplix");
   });
 
@@ -296,8 +298,17 @@ describe("composed TUI frames", () => {
         expect(frame.rows.at(-4)).toBe("");
         expect(frame.rows.at(-3)).toContain("ctrl+p commands");
         expect(frame.rows.at(-2)).toBe("");
-        expect(frame.rows.at(-1)).toMatch(/^\/test\/project:main\s+v0\.1\.0$/);
-        expect(textWidth(frame.rows.at(-1) ?? "")).toBe(columns - 1);
+        // Footer is now aligned to composer bounds
+        const width = Math.max(4, columns - 1);
+        const contentWidth = Math.max(4, Math.min(Math.floor(width * 0.95), width - 4));
+        const boundsLeft = Math.max(0, Math.floor((width - contentWidth) / 2));
+        const expectedFooterPrefix = " ".repeat(boundsLeft) + "/test/project:main";
+        expect(frame.rows.at(-1)).toMatch(
+          new RegExp(
+            `^${expectedFooterPrefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s+v0\\.1\\.0$`,
+          ),
+        );
+        expect(textWidth(frame.rows.at(-1) ?? "")).toBe(boundsLeft + contentWidth);
         expect(frame.viewStart).toBe(0);
       }
       expect(multiline.pageSize).toBe(single.pageSize - 2);
