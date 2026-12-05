@@ -1,4 +1,5 @@
 import chalk from "chalk";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { redactSecrets } from "../security/secrets.js";
 import type { LogLevel } from "../types/index.js";
 
@@ -46,9 +47,17 @@ const LEVEL_COLORS: Record<EmittableLogLevel, (text: string) => string> = {
   error: chalk.red,
 };
 
+const mutedTerminal = new AsyncLocalStorage<boolean>();
+
+/** Keeps diagnostic stream writes out of an application's owned terminal frame. */
+export function withoutTerminalLogs<T>(run: () => T): T {
+  return mutedTerminal.run(true, run);
+}
+
 function createDefaultSink(): LogSink {
   return {
     write(level, message) {
+      if (mutedTerminal.getStore()) return;
       if (level === "warn" || level === "error") {
         process.stderr.write(`${message}\n`);
       } else {

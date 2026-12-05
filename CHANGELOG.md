@@ -7,6 +7,27 @@ versioning once releases begin.
 
 ## [Unreleased]
 
+### Changed (Phase 3.4.2)
+
+- Added a pure-black dark terminal viewport, neutral composer and user message surfaces, and restrained workspace, mode and command selection.
+- Made alternate-screen redraws background-aware and kept the final terminal column reserved to prevent wrapping.
+- Refined scan summaries with application classifications, singular and plural counts, and separate web framework and CLI library labels.
+
+### Changed (Phase 3.4.1)
+
+- Redesigned the interactive workspace with a centered block wordmark, full and compact mark variants, rounded surface panels, and responsive startup, workspace, mode and agent layouts.
+- Replaced the conversation renderer with styled user, agent, system, warning, error and report blocks; tool rows now show real phases, progress, duration, cancellation and failure details.
+- Added a centered composer with mode metadata, multiline wrapping, cursor tracking and a live command palette with disabled-command phases.
+- Added a light/dark-aware theme, ANSI-aware cell measurement and word wrapping, ASCII and no-color fallbacks, and a workspace/Git branch/version footer.
+- Added renderer, cell, logo, theme, Git, intelligence and viewport tests without changing the public SDK, scanner behavior, dependencies or six-environment CI matrix.
+
+### Added (Phase 3.4)
+
+- Persistent terminal agent workspace with workspace and mode selection, multiline composition, scrollable reports, and a searchable command palette.
+- Deterministic local command routing and a session-scoped scanner cache with real progress and cancellation.
+- Advanced AI mode shell with local tools and an explicit planned provider status.
+- Terminal lifecycle and session tests while preserving direct Commander commands and the SDK entry point.
+
 ### Fixed (Phase 3.3.1 - Final Coverage, Regression Testing and Quality Gate Closure)
 
 - Enforced 80% global thresholds for statements, branches, functions, and lines in local coverage runs and the six-environment CI matrix.

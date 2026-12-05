@@ -1,6 +1,7 @@
 node_modules/
 dist/
 coverage/
+.visual-review/
 coverage-output.txt
 .vitest/
 test-results/

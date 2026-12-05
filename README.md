@@ -7,7 +7,7 @@ teams find, understand and repair deployment problems across frontend
 applications, backend services, databases, networking, containers, servers and
 infrastructure.
 
-> Status: Phase 3.3.1 (v0.1.0). See the [quality gate report](docs/phase-3.3.1-report.md) for local validation results and remote CI status. Deplix is not published to npm.
+> Status: Phase 3.4.2 (v0.1.0). See the [terminal polish report](docs/phase-3.4.2-report.md) and the [interactive TUI report](docs/phase-3.4-report.md) for local validation and remote CI status. Deplix is not published to npm.
 > The diagnostic engine, repair engine, AI providers and full AI agent are
 > not implemented in this phase. The interactive CLI, workspace management,
 > configuration interface, command routing, and project intelligence scanner
@@ -45,7 +45,7 @@ Deplix is designed so that maintainers do not carry mandatory AI inference,
 cloud hosting or database costs. AI features will always be opt-in and
 bring-your-own-key.
 
-## Current status (Phase 3.3.1)
+## Current status (Phase 3.4.2)
 
 Phase 1 implemented the core foundation:
 
@@ -155,14 +155,41 @@ from `dist/`.
 node dist/cli/index.js
 ```
 
-Launches the interactive menu with navigation for:
+Deplix opens with a centered wordmark, workspace picker and mode selector.
+**Detection & Basic Fix** uses deterministic phrase matching and runs the local
+scanner on request. **Advanced AI Agent** shares the same workspace and local
+commands. Provider execution is planned for a later phase. The setup screens do
+not start a scan. The interface keeps the terminal's own background, uses a
+readable light or dark palette, and falls back to ASCII when Unicode is unsafe.
+A footer shows the workspace, the current Git branch when readable, and the
+installed version.
 
-- Detection & Basic Fix (scanner: Phase 3, repairs: Phase 5)
-- Advanced AI Fix (Phase 9–10)
-- Project Information
-- Configuration
-- Change Workspace
-- Help & Documentation
+Type **Scan my project** or **/scan**. Results appear inline with actual scanner
+progress. Try **Show my backend dependencies**, **Inspect Docker configuration**,
+**Which package manager am I using?**, or **Show my environment references**.
+Follow-up requests use the last scan for the current workspace and show its timestamp.
+Use **/scan** to refresh or **/workspace** to switch directories and invalidate the cache.
+
+| Commands                                                       | Use                                                                                 |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `/scan`, `/project`, `/apps`, `/frameworks`                    | Refresh or inspect project intelligence                                             |
+| `/dependencies [application]`, `/env`, `/docker`               | Inspect dependency versions, variable names and containers                          |
+| `/infrastructure`, `/database`, `/runtime`                     | Inspect infrastructure, databases, runtimes and package managers                    |
+| `/config [validate]`, `/workspace [path]`, `/mode [local\|ai]` | Inspect configuration or change session context                                     |
+| `/status`, `/clear`, `/help`, `/exit`                          | Manage the session. Clear empties the conversation view and retains the scan cache. |
+
+Press **Ctrl+P** or type **/** to search commands. Use **Tab** to complete a
+command into the composer and **Enter** to submit. **Ctrl+J** or **Alt+Enter**
+inserts a new line. Bracketed paste preserves pasted line breaks as a single draft.
+**Up/Down** recalls submitted commands, **PgUp/PgDn** scrolls reports, and
+**Ctrl+L** redraws the terminal. **Ctrl+T** changes mode. **Esc** closes overlays.
+**Ctrl+C** cancels an active scan or exits when idle.
+
+Sessions keep bounded history in memory. Reports display environment names and
+omit assigned values. The local session does not execute project code or invoke
+external services. Direct commands and JSON output remain available. CI,
+redirected streams, and terminals reporting `TERM=dumb` use direct CLI behavior.
+The terminal keeps its own background theme and honors `NO_COLOR`.
 
 ### Commands
 
@@ -290,12 +317,14 @@ Example:
 
 ```text
 src/
-├── cli/              Interactive CLI, commands, prompts, output, context
+├── agent/            Local intents, command registry, sessions, and report data
+├── cli/              Direct commands, terminal workspace, prompts, and output
 ├── config/           Zod schemas and configuration loading
 ├── constants/        Shared product constants and version source
 ├── core/             Deplix SDK class and project metadata
 ├── errors/           Structured error types and safe error conversion
 ├── logging/          Configurable logger with injectable sink
+├── scanner/          Workspace discovery, parsing, detectors, and intelligence
 ├── security/         Secret redaction and foundational permissions
 ├── types/            Public configuration, diagnostic and repair contracts
 └── utils/            Cross-platform filesystem and path utilities

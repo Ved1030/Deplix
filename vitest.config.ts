@@ -1,14 +1,17 @@
 import { defineConfig } from "vitest/config";
 
+const windows = process.platform === "win32";
+
 export default defineConfig({
   test: {
     environment: "node",
     include: ["tests/**/*.test.ts"],
     exclude: ["node_modules", "dist", "coverage"],
-    testTimeout: 15_000,
-    hookTimeout: 15_000,
+    testTimeout: windows ? 60_000 : 15_000,
+    hookTimeout: windows ? 60_000 : 15_000,
     isolate: true,
     restoreMocks: true,
+    ...(windows ? { maxWorkers: 1 } : {}),
     coverage: {
       provider: "v8",
       reporter: ["text", "html", "json", "json-summary"],

@@ -19,7 +19,7 @@ This document describes the command-line interface for Deplix.ai Phase 2.1.
 
 Deplix.ai provides a professional CLI for deployment intelligence. The CLI has two primary interfaces:
 
-- **Interactive mode** – Keyboard-driven menu system for guided workflows.
+- **Interactive mode** – Terminal agent workspace with a persistent composer and command palette.
 - **Command mode** – Direct subcommand execution for automation and scripting.
 
 The CLI executable is `deplix`. During local development, run the compiled CLI:
@@ -52,7 +52,7 @@ The CLI automatically detects the appropriate interaction mode:
 
 | Mode                | Trigger                                        | Behavior                                                   |
 | ------------------- | ---------------------------------------------- | ---------------------------------------------------------- |
-| **Interactive**     | TTY available, no `--non-interactive`/`--json` | Full menu system, prompts, spinners, banners               |
+| **Interactive**     | TTY available, no `--non-interactive`/`--json` | Agent workspace, prompts, scanner progress, reports        |
 | **Non-interactive** | No TTY, or `--non-interactive`                 | No prompts, shows help for missing command, minimal output |
 | **JSON**            | `--json`                                       | Machine-readable JSON only, no ANSI, no prompts            |
 
@@ -62,7 +62,7 @@ The CLI automatically detects the appropriate interaction mode:
 deplix
 ```
 
-Launches the main menu with navigation for all features. Requires a TTY (interactive terminal).
+Launches the interactive workspace with navigation for local commands. Requires a TTY (interactive terminal).
 
 ### Non-interactive Mode
 
@@ -84,35 +84,30 @@ Produces a single JSON response to stdout. No banners, prompts, spinners, or ANS
 
 ## Commands
 
-### `deplix` (Interactive Menu)
+### `deplix` (Interactive Workspace)
 
-Launches the interactive main menu when run without arguments in a TTY.
+Launches the terminal agent workspace when run without arguments in a TTY.
 
 ```
-DEPLIX.AI
+              ████  █████ ████  █     █████ █   █     ███  █████
+              █   █ █     █   █ █       █    █ █     █   █   █
+              █   █ ████  ████  █       █     █      █████   █
+              █   █ █     █     █       █    █ █     █   █   █
+              ████  █████ █     █████ █████ █   █ ██ █   █ █████
 
-Detect. Diagnose. Fix. Deploy.
+                        Detect. Diagnose. Fix. Deploy.
 
-Version: 0.1.0
-Local-first | Open Source
+   Select a workspace
+   Current  /path/to/project
 
-Current workspace:
-/path/to/project
-
-What would you like to do?
-
-> Detection & Basic Fix       [FREE]
-  Advanced AI Fix            [BYOK]
-  Project Information
-  Configuration
-  Change Workspace
-  Help & Documentation
-  Exit
-
-Use arrow keys to navigate.
-Press Enter to select.
-Press Ctrl+C to exit.
+   ›  Use current workspace
+      Enter another workspace path
+      Exit Deplix
 ```
+
+Choose a workspace, then a working mode. The agent workspace keeps the composer
+at the bottom and renders reports inline. See
+[Interactive Navigation](#interactive-navigation) for keys and commands.
 
 ### `deplix info`
 
@@ -298,45 +293,60 @@ All commands support `--json` for machine-readable output.
 
 ## Interactive Navigation
 
-### Main Menu
+### Startup
 
-Navigate with arrow keys (↑/↓), select with Enter, cancel with Escape or Ctrl+C.
-
-```
-> Detection & Basic Fix       [FREE]
-  Advanced AI Fix            [BYOK]
-  Project Information
-  Configuration
-  Change Workspace
-  Help & Documentation
-  Exit
-```
-
-### Submenus
-
-Each submenu follows the same pattern:
-
-- Clear section heading
-- Numbered or bulleted options
-- "Return to main menu" or "Back" option
-- Press Escape/Ctrl+C to go back
-
-### Workspace Change
+Deplix opens a centered workspace with the DEPLIX.AI wordmark, tagline and
+workspace picker. The footer shows the workspace, optional Git branch, and
+version. The welcome screen does not start a scan.
 
 ```
-Current workspace: /path/to/project
-
-Enter new project directory path:
-> /new/project/path
+Select a workspace
+Current  /path/to/project
+>  Use current workspace
+   Enter another workspace path
+   Exit Deplix
 ```
 
-Validates the path exists, is a directory, and is accessible. Reinitializes SDK and configuration on success. Returns to previous workspace on failure.
+Use **Up/Down** and **Enter** to select. Choosing another workspace opens a
+path entry overlay; the path is validated and the SDK is reinitialized on
+success. **Esc** returns without changing the workspace.
+
+### Working Mode
+
+After workspace selection, choose a mode:
+
+- **Detection & Basic Fix** uses the local rule engine and requires no API key.
+- **Advanced AI Agent** keeps local commands available and shows provider
+  execution as planned.
+
+The selected mode is shown in the composer metadata. **Ctrl+T** reopens the
+mode selector during a session; it is blocked while an operation is running.
+
+### Conversation
+
+The empty session centers the wordmark and composer. After the first request,
+the composer moves to the bottom and responses scroll above it. **Enter**
+submits, **Ctrl+J** or **Alt+Enter** inserts a new
+line, and bracketed paste remains a single editable draft. **Up/Down** recalls
+submitted commands, **PgUp/PgDn** moves through conversation history, and
+**Ctrl+L** redraws. **Ctrl+C** cancels an active scan or exits when idle.
+
+Try requests such as **Scan my project**, **Show my backend dependencies**,
+**Inspect Docker configuration**, or **Show my environment references**.
+Reports show real progress and cached scan timestamps.
+
+### Command Palette
+
+Press **Ctrl+P** or type **/** to search commands by name, description or alias.
+**Up/Down** moves the selection, **Tab** completes a command into the composer,
+and **Enter** runs it. Commands planned for later phases appear with their
+phase and cannot execute. **Esc** closes the palette.
 
 ### Cancellation
 
-- **Escape** – Return to previous menu / cancel current prompt
-- **Ctrl+C** – Cancel current operation, return to menu (or exit from main menu)
-- **Ctrl+C twice** – Force exit (if operation doesn't respond)
+- **Escape** closes an overlay, returns to the previous screen, or clears the composer
+- **Ctrl+C** cancels the active scan, or exits when the session is idle
+- Shutdown cancels active work, restores raw input, bracketed paste and the cursor
 
 ## Terminal Compatibility
 
@@ -370,7 +380,7 @@ Validates the path exists, is a directory, and is accessible. Reinitializes SDK 
 
 | Feature                         | Status             | Planned Phase |
 | ------------------------------- | ------------------ | ------------- |
-| Interactive CLI                 | ✅ Implemented     | Phase 2       |
+| Interactive terminal workspace  | ✅ Implemented     | Phase 3.4     |
 | Workspace management            | ✅ Implemented     | Phase 2       |
 | Project information             | ✅ Implemented     | Phase 2       |
 | Configuration view/validate     | ✅ Implemented     | Phase 2       |
@@ -379,7 +389,7 @@ Validates the path exists, is a directory, and is accessible. Reinitializes SDK 
 | Non-interactive mode            | ✅ Implemented     | Phase 2       |
 | Cancellation handling           | ✅ Implemented     | Phase 2       |
 | Terminal capability detection   | ✅ Implemented     | Phase 2       |
-| Deployment scanning             | ❌ Not implemented | Phase 3       |
+| Project intelligence scanning   | ✅ Implemented     | Phase 3       |
 | Basic fixes                     | ❌ Not implemented | Phase 5       |
 | AI-assisted fixes               | ❌ Not implemented | Phase 9–10    |
 | Verification                    | ❌ Not implemented | Phase 6       |

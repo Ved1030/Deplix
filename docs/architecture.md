@@ -1,6 +1,6 @@
 # Deplix.ai Architecture
 
-This document describes the Phase 1 foundation and Phase 2 CLI implementation. It covers the modules that exist today, the public SDK boundary and the integration points reserved for later phases.
+This document describes the Deplix foundation, CLI, and Phase 3.4 terminal session. It covers the public SDK boundary and the integration points reserved for later phases.
 
 ## Design goals
 
@@ -10,7 +10,7 @@ This document describes the Phase 1 foundation and Phase 2 CLI implementation. I
 - Small, testable modules with injected dependencies where isolation matters.
 - No fake results for features that are not implemented.
 
-## Current module responsibilities (Phase 1 + Phase 2)
+## Current module responsibilities
 
 ### `src/constants`
 
@@ -70,9 +70,22 @@ A `Logger` supports `debug`, `info`, `warn`, `error` and `silent` levels, option
 
 `readProjectInfo()` does not scan the repository or infer frameworks. It reads only safe package name and version fields.
 
-### `src/cli` (Phase 2)
+### `src/agent`
+
+The command registry defines supported requests, aliases, argument validation and planned capabilities. The agent session dispatches local commands, owns the cancellable scan lifecycle, and converts scanner intelligence into bounded conversation reports. Workspace changes invalidate the scanner cache. Reports from cached scans retain their workspace and timestamp. The agent can run independently of an interactive terminal.
+
+### `src/cli`
 
 The CLI architecture is organized into independent, testable modules:
+
+**Interactive workspace (`src/cli/tui/`)**
+
+- Presents a centered wordmark, workspace and mode selection, the persistent composer, a scrollable conversation and a searchable command palette.
+- `view.ts` composes responsive frames from theme, cell, logo and conversation helpers; `theme.ts` resolves truecolor, 256-color, basic and no-color surfaces for light and dark terminals; `cells.ts` measures ANSI-aware and wide glyphs, wraps words and truncates safely.
+- `input.ts` handles grapheme editing, bracketed paste, history and keyboard decoding. `app.ts` owns the terminal lifecycle, redraws, workspace changes, branch refresh and session interaction.
+- Reads terminal input and dimensions, renders session state, and prioritizes terminal restoration during shutdown.
+- Runs only on supported interactive terminals. Direct commands remain on the Commander route.
+- The footer shows the workspace and optional Git branch from a bounded read of the workspace `.git/HEAD`, plus the installed version.
 
 **Application Context (`src/cli/context.ts`)**
 
@@ -90,11 +103,11 @@ The CLI architecture is organized into independent, testable modules:
 - `JsonOutput`: machine-readable responses with schema version, consistent envelope, secret redaction.
 - Minimal output for non-interactive/JSON modes (no banners, no spinners).
 
-**Interactive Prompts (`src/cli/prompts/`)**
+**Legacy Prompt Helpers (`src/cli/prompts/`)**
 
 - Built on `@clack/prompts` for keyboard-driven menus.
 - Base prompt functions with cancellation support (`promptSelect`, `promptText`, `promptConfirm`).
-- Main menu with two primary modes (Detection & Basic Fix, Advanced AI Fix).
+- The earlier menu flow remains available to internal callers. Zero-argument CLI startup opens the Phase 3.4 workspace.
 - Workspace selection and change flow.
 - Configuration submenu (view, validate, inspect sections).
 - AI provider selection (planned, not implemented).
@@ -187,7 +200,7 @@ The CLI can configure terminal output independently and does not depend on the S
 1. CLI entry point parses global options and determines interaction mode (interactive/non-interactive/json).
 2. Creates `CliContext` with workspace, terminal capabilities, output renderer, cancellation token.
 3. Builds command hierarchy with handlers and renderers.
-4. If no subcommand and interactive mode: runs main menu loop.
+4. If no subcommand and interactive mode: runs the Phase 3.4 terminal agent workspace.
 5. If subcommand: executes handler, renders result via renderer (human) or JSON output.
 6. Cancellation token propagates Ctrl+C to all async operations.
 7. Context disposal cleans up signal handlers.

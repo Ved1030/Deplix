@@ -5,7 +5,7 @@ import { isDeplixError, toErrorInfo } from "../errors/index.js";
 import type { GlobalCliOptions, InteractionMode } from "./context.js";
 import { createCliContext } from "./context.js";
 import { buildCommands } from "./router.js";
-import { runMainMenuLoop } from "./prompts/main-menu.js";
+import { runAgentTui, supportsTui } from "./tui/app.js";
 import { detectTerminalCapabilities } from "./utils/terminal.js";
 import { createTheme } from "./ui/theme.js";
 import { cleanupGlobalProcessToken } from "./utils/cancellation.js";
@@ -124,7 +124,7 @@ export async function runCli(
   let interactionMode: InteractionMode;
   if (globalOptions.json) {
     interactionMode = "json";
-  } else if (globalOptions.nonInteractive || !terminal.isTTY || terminal.isCI) {
+  } else if (globalOptions.nonInteractive || !supportsTui(terminal)) {
     interactionMode = "non-interactive";
   } else {
     interactionMode = "interactive";
@@ -153,12 +153,13 @@ export async function runCli(
     }
 
     // If no command was executed (no subcommand), run the main menu or show help
-    const hasCommand = argsWithoutNodeScript.some((arg) => !arg.startsWith("-"));
+    const hasCommand = program.args.length > 0;
 
     if (!hasCommand) {
       if (interactionMode === "interactive") {
         await context.initialize();
-        await runMainMenuLoop(context);
+        if (globalOptions.noColor) context.terminal.noColor = true;
+        await runAgentTui(context);
       } else {
         // Non-interactive mode: show help
         program.help();
@@ -213,7 +214,23 @@ function isExecutedDirectly(): boolean {
 }
 
 if (isExecutedDirectly()) {
-  process.exitCode = await runCli();
+  const program = createProgram();
+  const code = await runCli(process.argv, program);
+  process.exitCode = code;
+  const options = parseGlobalOptions(process.argv);
+  if (
+    process.platform === "win32" &&
+    code === EXIT_CODES.success &&
+    program.args.length === 0 &&
+    !options.help &&
+    !options.version &&
+    !options.json &&
+    !options.nonInteractive &&
+    supportsTui(detectTerminalCapabilities())
+  ) {
+    // ConPTY can retain a pending console read after the restored TTY is paused.
+    process.exit(code);
+  }
 }
 
 export type { GlobalCliOptions, InteractionMode } from "./context.js";

@@ -19,7 +19,7 @@ import {
   DEFAULT_MAX_TOTAL_BYTES_READ,
 } from "../constants/index.js";
 
-const DEFAULT_SCANNER_CONFIG: ScannerConfig = {
+export const DEFAULT_SCANNER_CONFIG: Readonly<ScannerConfig> = Object.freeze({
   maxFileSize: 5 * 1024 * 1024,
   maxFiles: 10000,
   maxDirectoryDepth: 50,
@@ -30,7 +30,7 @@ const DEFAULT_SCANNER_CONFIG: ScannerConfig = {
   ignoredFiles: DEFAULT_IGNORED_FILES,
   enableEnvironmentDiscovery: true,
   environmentDiscoveryPolicy: "safe",
-};
+});
 
 export interface ScannerOrchestratorOptions {
   projectRoot: string;

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createProgram, runCli, parseGlobalOptions } from "../../src/cli/index.js";
 import { EXIT_CODES, PRODUCT_NAME, VERSION } from "../../src/constants/index.js";
+import { resetTerminalCapabilities } from "../../src/cli/utils/terminal.js";
 import { createTempDir, removeTempDir, writeTextFile } from "../helpers/temp.js";
 
 interface CapturedOutput {
@@ -460,23 +461,19 @@ describe("CLI Integration", () => {
   });
 
   describe("Zero-argument interactive launch regression", () => {
-    it("launches interactive menu when run with no arguments in interactive terminal", async () => {
-      // This test simulates the zero-argument case that was broken in Phase 2
-      // The CLI should not show help, it should initialize the interactive menu
+    it("uses help for zero-argument CI launches without entering the TUI", async () => {
+      vi.stubEnv("CI", "true");
+      resetTerminalCapabilities();
       const capture = captureOutput();
       try {
-        // We can't easily mock the terminal detection in this integration test
-        // but we can verify the logic in runCli handles zero args correctly
-        const program = createProgram();
-
-        // The key test: zero arguments should NOT call program.parseAsync
-        // and should NOT call program.help() in interactive mode
-        // This is tested by ensuring the code path doesn't execute help
-
-        // For this test, we verify the CLI structure is correct
-        expect(program.name()).toBe(PRODUCT_NAME);
+        expect(await runCli(["node", "deplix"])).toBe(EXIT_CODES.success);
+        expect(capture.stdout.join("")).toContain("Usage:");
+        expect(capture.stdout.join("")).not.toContain("CHOOSE A WORKSPACE");
+        expect(capture.stdout.join("")).not.toContain("\x1b[?1049h");
       } finally {
         capture.restore();
+        vi.unstubAllEnvs();
+        resetTerminalCapabilities();
       }
     });
   });
