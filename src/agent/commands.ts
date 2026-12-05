@@ -2,7 +2,7 @@ interface CommandDefinition {
   name: string;
   description: string;
   aliases: readonly string[];
-  argument?: "application" | "path" | "mode" | "validate";
+  argument?: "application" | "path" | "mode" | "validate" | "filters" | "finding" | "category";
   phase?: number;
 }
 
@@ -80,7 +80,44 @@ export const commands = [
   { name: "clear", description: "Clear the visible conversation", aliases: [] },
   { name: "help", description: "Show commands and keyboard shortcuts", aliases: ["help"] },
   { name: "exit", description: "Exit Deplix", aliases: ["exit"] },
-  { name: "diagnose", description: "Run deployment diagnostics", aliases: [], phase: 4 },
+  {
+    name: "diagnose",
+    description: "Run deployment diagnostics",
+    aliases: [
+      "diagnose my project",
+      "find deployment issues",
+      "find deployment issues in my project",
+      "check my project for errors",
+      "refresh diagnosis",
+    ],
+    argument: "filters",
+  },
+  {
+    name: "issues",
+    description: "Review diagnostic findings",
+    aliases: ["show deployment issues"],
+    argument: "filters",
+  },
+  { name: "critical", description: "Review critical findings", aliases: ["show critical issues"] },
+  { name: "warnings", description: "Review warning findings", aliases: ["show warnings"] },
+  {
+    name: "explain",
+    description: "Explain a diagnostic finding",
+    aliases: ["explain this finding", "what is the root cause", "which application is affected"],
+    argument: "finding",
+  },
+  {
+    name: "recommend",
+    description: "Recommend remediation for a finding",
+    aliases: ["show recommendations"],
+    argument: "finding",
+  },
+  {
+    name: "diagnostic-status",
+    description: "Explain diagnostic check outcomes",
+    aliases: ["why is this report partial", "which checks could not run"],
+  },
+  { name: "rules", description: "List diagnostic rules", aliases: [], argument: "category" },
   { name: "fix", description: "Apply repairs", aliases: [], phase: 5 },
   { name: "verify", description: "Verify repairs", aliases: [], phase: 6 },
   { name: "rollback", description: "Roll back repairs", aliases: [], phase: 6 },
@@ -124,7 +161,32 @@ export function routeIntent(input: string): AgentAction | string {
     }
     const scoped = /^show (?:my )?(.{1,120}) dependencies$/.exec(normalized);
     if (scoped?.[1]) return { name: "dependencies", argument: scoped[1] };
-    return "Request unavailable. Try /scan, /project, /dependencies, /env, /docker or /help.";
+    const diagnosticCategories: Record<string, string> = {
+      "check docker configuration": "docker",
+      "find missing environment variables": "environment",
+      "check dependency problems": "dependencies",
+      "check runtime compatibility": "runtime",
+      "show runtime compatibility problems": "runtime",
+      "show dependency issues": "dependencies",
+      "check workspace dependencies": "dependencies",
+      "check python runtime compatibility": "runtime",
+      "check build configuration": "build",
+      "check reverse-proxy configuration": "proxy",
+      "check environment configuration": "environment",
+      "check my environment configuration": "environment",
+      "check database configuration": "database",
+      "check nginx configuration": "proxy",
+      "check deployment configuration": "deployment",
+      "show security issues": "security",
+    };
+    const category = diagnosticCategories[normalized];
+    if (Object.hasOwn(diagnosticCategories, normalized) && category)
+      return { name: "diagnose", argument: category };
+    const app = /^diagnose my ([\w.-]{1,120})$/u.exec(normalized)?.[1];
+    if (app) return { name: "diagnose", argument: "--app " + app };
+    if (normalized === "explain the first issue") return { name: "explain", argument: "first" };
+    if (normalized === "how can i fix this issue") return { name: "recommend", argument: "" };
+    return "Request unavailable. Try /scan, /diagnose or /help.";
   }
 
   const match = /^\/([a-z-]+)(?:\s+([\s\S]*))?$/i.exec(text);

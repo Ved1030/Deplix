@@ -11,6 +11,13 @@ import { createMockCliContext } from "../helpers/fixtures.js";
 describe("agent command registry", () => {
   it.each([
     ["Scan my project", "scan", ""],
+    ["Check Docker configuration", "diagnose", "docker"],
+    ["Diagnose my backend.", "diagnose", "--app backend"],
+    ["Explain the first issue", "explain", "first"],
+    ["How can I fix this issue?", "recommend", ""],
+    ["Why is this report partial?", "diagnostic-status", ""],
+    ["Which checks could not run?", "diagnostic-status", ""],
+    ["Refresh diagnosis", "diagnose", ""],
     [" ANALYZE my   project? ", "scan", ""],
     ["/deps backend", "dependencies", "backend"],
     ["Show my backend dependencies", "dependencies", "backend"],
@@ -30,7 +37,7 @@ describe("agent command registry", () => {
     ["/mode bot", "Usage"],
     ["/workspace foo\nbar", "Usage"],
     ["/config delete", "Usage"],
-    ["/diagnose", "Phase 4"],
+    ["/fix", "Phase 5"],
     ["/model", "Phase 9"],
   ])("rejects %s", (input, explanation) => {
     expect(routeIntent(input)).toEqual(expect.stringContaining(explanation));

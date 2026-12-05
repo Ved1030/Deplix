@@ -1,0 +1,100 @@
+import type { DiagnosticCategory, DiagnosticSeverity } from "../types/diagnostics.js";
+import type {
+  DiagnosticEvidence,
+  DiagnosticFinding,
+  DiagnosticRuleMetadata,
+} from "../types/findings.js";
+
+export interface DiagnosticOptions {
+  scope?: "production" | "all";
+  workspace?: string;
+  app?: string;
+  category?: string;
+  rule?: string;
+  excludeRules?: readonly string[];
+  severity?: string;
+  signal?: AbortSignal;
+  progress?: (event: DiagnosticProgress) => void;
+}
+
+export type DiagnosticScope =
+  | "production"
+  | "development"
+  | "test"
+  | "fixture"
+  | "example"
+  | "documentation"
+  | "generated"
+  | "deployment"
+  | "infrastructure"
+  | "workspace"
+  | "unknown";
+
+export interface DiagnosticProgress {
+  phase: "scan" | "rules";
+  completed: number;
+  total: number;
+  ruleId?: string;
+}
+
+export interface DeploymentFinding extends DiagnosticFinding {
+  evidence: Array<DiagnosticEvidence & { kind?: "direct" | "correlated" }>;
+  scope?: DiagnosticScope;
+  expected?: string;
+  verification?: string;
+  certainty: "confirmed" | "potential" | "observation";
+  rootCause: string;
+  impact: string;
+  application?: string;
+  service?: string;
+  relatedFindings: string[];
+  correlation?: { id: string; reason: string; confidence: number; sourceRuleIds: string[] };
+}
+
+export interface DiagnosticRuleInfo extends DiagnosticRuleMetadata {
+  description: string;
+  technologies: readonly string[];
+}
+
+export interface DiagnosticOutcome {
+  ruleId: string;
+  /** In-scope observations before root-cause grouping. */
+  observationCount?: number;
+  partial?: true;
+  status: "evaluated" | "skipped" | "unavailable" | "failed" | "cancelled";
+  reason?: string;
+  reasonCode?:
+    "filter" | "not-applicable" | "scope" | "missing-evidence" | "read-limit" | "execution";
+}
+
+export interface DiagnosticReport {
+  schemaVersion: 1;
+  workspace: string;
+  status: "complete" | "partial" | "failed" | "cancelled";
+  findings: DeploymentFinding[];
+  outcomes: DiagnosticOutcome[];
+  limitations: string[];
+  statistics: {
+    registered: number;
+    selected?: number;
+    excluded?: number;
+    notApplicable?: number;
+    scopeExcluded?: number;
+    supplementalBytesRead?: number;
+    filesDiscovered?: number;
+    applicable: number;
+    evaluated: number;
+    skipped: number;
+    unavailable: number;
+    failed: number;
+    cancelled: number;
+    bySeverity: Record<DiagnosticSeverity, number>;
+    byCategory: Partial<Record<DiagnosticCategory, number>>;
+    applications: number;
+    services: number;
+    scanDurationMs: number;
+    durationMs: number;
+    filesInspected: number;
+    filesModified: 0;
+  };
+}

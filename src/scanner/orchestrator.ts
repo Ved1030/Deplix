@@ -39,6 +39,8 @@ export interface ScannerOrchestratorOptions {
   enabledDetectors: readonly string[];
   disabledDetectors: readonly string[];
   progressCallback?: (progress: ScanProgress) => void;
+  /** Internal consumers can reuse the read-only inventory and parsed metadata. */
+  inspectContext?: (context: DetectorContext) => void;
 }
 
 export class ScannerOrchestrator {
@@ -92,6 +94,7 @@ export class ScannerOrchestrator {
         enabledDetectors: this.options.enabledDetectors,
         disabledDetectors: this.options.disabledDetectors,
       });
+      this.options.inspectContext?.(this.context.createDetectorContext());
 
       this.reportProgress({
         phase: "discovery",

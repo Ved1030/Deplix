@@ -114,7 +114,10 @@ async function walkDirectory(
     }
 
     if (entryStats.isDirectory()) {
-      if (shouldIgnoreDirectory(entryName, config.ignoredDirectories)) {
+      if (
+        shouldIgnoreDirectory(entryName, config.ignoredDirectories) ||
+        config.projectIgnoreMatcher?.(posixRelativePath, true)
+      ) {
         stats.skippedEntries++;
         continue;
       }
@@ -139,7 +142,10 @@ async function walkDirectory(
         onProgress,
       );
     } else if (entryStats.isFile()) {
-      if (shouldIgnoreFile(entryName, config.ignoredFiles)) {
+      if (
+        shouldIgnoreFile(entryName, config.ignoredFiles) ||
+        config.projectIgnoreMatcher?.(posixRelativePath, false)
+      ) {
         stats.skippedEntries++;
         continue;
       }

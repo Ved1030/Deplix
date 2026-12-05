@@ -154,6 +154,7 @@ export interface ScanOptions {
 }
 
 export interface ScannerConfig {
+  readonly projectIgnoreMatcher?: (relativePath: string, isDirectory: boolean) => boolean;
   readonly maxFileSize: number;
   readonly maxFiles: number;
   readonly maxDirectoryDepth: number;

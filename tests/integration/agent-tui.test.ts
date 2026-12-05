@@ -133,10 +133,10 @@ describe("interactive terminal frames", () => {
       await send("\x10");
       expect(printed).toContain("Commands");
       expect(printed).toContain("Refresh project intelligence");
-      await send("diagnose");
-      expect(printed).toContain("Run deployment diagnostics");
+      await send("fix");
+      expect(printed).toContain("Apply repairs");
       await send("\r");
-      expect(printed).toContain("planned for Phase 4");
+      expect(printed).toContain("planned for Phase 5");
       await send("\x14");
       expect(printed).toContain("Working mode");
       await send("\x1b[B");

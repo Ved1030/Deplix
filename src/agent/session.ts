@@ -9,12 +9,20 @@ import { DEFAULT_SCANNER_CONFIG } from "../scanner/orchestrator.js";
 import type { ProjectIntelligence, ScanProgress } from "../scanner/types/index.js";
 import { commandUsage, commands, routeIntent, type AgentMode } from "./commands.js";
 import { intelligenceReport, report, safeText, type Report } from "./intelligence.js";
+import { diagnoseWorkspace, type DiagnosticReport } from "../diagnostics/index.js";
+import {
+  diagnosticFilters,
+  diagnosticRulesReport,
+  diagnosticStatusReport,
+  explainFinding,
+  findingsReport,
+} from "./diagnostics.js";
 
 export const MAX_INPUT = 16_384;
 export const MAX_MESSAGES = 100;
 export const MAX_INPUT_HISTORY = 40;
 
-export type OperationType = "scan" | "workspace" | "config";
+export type OperationType = "scan" | "workspace" | "config" | "diagnose";
 
 export interface ToolDetails {
   type: OperationType;
@@ -56,6 +64,7 @@ export class AgentSession {
   private readonly inputs: string[] = [];
   private cached: { data: ProjectIntelligence; operationId: number; workspace: string } | undefined;
   private pending: Operation | undefined;
+  private diagnostics: DiagnosticReport | undefined;
   private workingMode: AgentMode = "local";
   private closed = false;
 
@@ -110,7 +119,7 @@ export class AgentSession {
 
   cancel(): boolean {
     if (!this.pending) return false;
-    if (this.pending.type === "scan") {
+    if (this.pending.type === "scan" || this.pending.type === "diagnose") {
       this.pending.token.cancel();
       this.changed();
     }
@@ -164,6 +173,69 @@ export class AgentSession {
       case "scan":
         await this.runScan();
         return;
+      case "diagnose":
+      case "issues":
+      case "critical":
+      case "warnings": {
+        const filters = diagnosticFilters(argument);
+        if (!filters) {
+          this.append({
+            kind: "agent",
+            text: "Use --app, --category, --severity, --rule or --scope with a value.",
+          });
+          return;
+        }
+        if (name === "critical") filters.severity = "critical";
+        if (name === "warnings") filters.severity = "warning";
+        if (name !== "diagnose" && this.diagnostics) {
+          this.append({ kind: "report", report: findingsReport(this.diagnostics, filters) });
+          return;
+        }
+        await this.runOperation("diagnose", async (operation) => {
+          const result = await diagnoseWorkspace(this.context.config, {
+            ...(name === "diagnose" ? filters : {}),
+            signal: operation.token.abortSignal,
+            progress: (event) => {
+              operation.progress = {
+                phase: event.phase === "scan" ? "discovery" : "detecting",
+                detectorsCompleted: event.completed,
+                detectorsTotal: event.total,
+                filesProcessed: 0,
+                totalFiles: 0,
+                elapsedMs: Date.now() - operation.started,
+              };
+              this.changed();
+            },
+          });
+          operation.token.throwIfCancelled();
+          if (result.status === "failed") throw new Error("Diagnostic execution failed.");
+          this.diagnostics = result;
+          this.append({
+            kind: "report",
+            report: findingsReport(result, name === "diagnose" ? {} : filters),
+            operationId: operation.id,
+          });
+          return result.status === "complete" ? "complete" : "partial";
+        });
+        return;
+      }
+      case "rules":
+        this.append({ kind: "report", report: diagnosticRulesReport(argument) });
+        return;
+      case "diagnostic-status":
+        if (this.diagnostics)
+          this.append({ kind: "report", report: diagnosticStatusReport(this.diagnostics) });
+        else this.append({ kind: "agent", text: "Run /diagnose first." });
+        return;
+      case "explain":
+      case "recommend": {
+        const result = this.diagnostics
+          ? explainFinding(this.diagnostics, argument || "first", name === "recommend")
+          : "Run /diagnose first.";
+        if (typeof result === "string") this.append({ kind: "agent", text: result });
+        else this.append({ kind: "report", report: result });
+        return;
+      }
       case "config":
         await this.runOperation("config", async () => {
           if (argument) await this.context.changeWorkspace(this.workspace);
@@ -202,7 +274,10 @@ export class AgentSession {
               },
             ]),
           });
-          if (argument) this.cached = undefined;
+          if (argument) {
+            this.cached = undefined;
+            this.diagnostics = undefined;
+          }
         });
         return;
       case "status":
@@ -280,6 +355,7 @@ export class AgentSession {
     return this.runOperation("workspace", async () => {
       await this.context.changeWorkspace(resolve(this.workspace, path.trim()));
       this.cached = undefined;
+      this.diagnostics = undefined;
       this.append({
         kind: "system",
         text: `Workspace changed to ${this.workspace}. Run /scan for fresh intelligence.`,

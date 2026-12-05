@@ -16,7 +16,7 @@ describe("CLI Router", () => {
         plannedPhase: "Phase 5",
       });
       expect(FEATURE_AVAILABILITY["diagnostics"]).toEqual({
-        implemented: false,
+        implemented: true,
         plannedPhase: "Phase 4",
       });
       expect(FEATURE_AVAILABILITY["aiFix"]).toEqual({

@@ -66,6 +66,8 @@
     "commander": "^15.1.0",
     "figlet": "^1.13.0",
     "ora": "^10.0.0",
+    "semver": "7.8.6",
+    "typescript": "^6.0.3",
     "yaml": "^2.5.1",
     "zod": "^4.6.7"
   },
@@ -78,7 +80,6 @@
     "prettier": "^3.10.2",
     "tsup": "^8.5.1",
     "tsx": "^4.23.15",
-    "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2"
   }

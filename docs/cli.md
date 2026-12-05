@@ -1,6 +1,15 @@
 # Deplix.ai CLI Reference
 
-This document describes the command-line interface for Deplix.ai Phase 2.1.
+See the [diagnostic guide](diagnostics.md) for `diagnose`, `rules`, JSON output,
+workspace filters, and terminal-agent requests.
+Use `/explain <finding-id>` to inspect the supporting locations for a finding
+with evidence from multiple files.
+Use `deplix diagnose --scope all` for development and test observations and
+`/diagnostic-status` for the reasons behind a partial report.
+Ask “Show dependency issues”, “Check my environment configuration”, or
+“Show runtime compatibility problems” to run the corresponding local checks.
+“Check workspace dependencies” and “Check Python runtime compatibility”
+select the dependency and runtime categories respectively.
 
 ## Table of Contents
 

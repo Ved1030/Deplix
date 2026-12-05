@@ -11,6 +11,15 @@ import {
 import { CancellationToken } from "./utils/cancellation.js";
 import { DEFAULT_MAX_TOTAL_BYTES_READ } from "../constants/index.js";
 import { renderScanResults } from "./output/scanner.js";
+import {
+  diagnoseWorkspace,
+  listDiagnosticRules,
+  type DiagnosticReport,
+  type DiagnosticRuleInfo,
+} from "../diagnostics/index.js";
+import { diagnosticRulesReport, findingsReport } from "../agent/diagnostics.js";
+import { loadConfig } from "../config/index.js";
+import { InvalidInputError } from "../errors/index.js";
 
 /** Command handler function type. */
 export type CommandHandler = (
@@ -141,7 +150,7 @@ export const FEATURE_AVAILABILITY: Record<string, { implemented: boolean; planne
   {
     scan: { implemented: true, plannedPhase: "Phase 3" },
     basicFix: { implemented: false, plannedPhase: "Phase 5" },
-    diagnostics: { implemented: false, plannedPhase: "Phase 4" },
+    diagnostics: { implemented: true, plannedPhase: "Phase 4" },
     aiFix: { implemented: false, plannedPhase: "Phase 9–10" },
     verify: { implemented: false, plannedPhase: "Phase 6" },
     rollback: { implemented: false, plannedPhase: "Phase 6" },
@@ -156,6 +165,64 @@ export const FEATURE_AVAILABILITY: Record<string, { implemented: boolean; planne
 /** Builds the complete command hierarchy. */
 export function buildCommands(program: Command, context: CliContext): void {
   const commands: CommandDefinition[] = [
+    {
+      name: "diagnose",
+      description: "Run read-only deployment diagnostics",
+      implemented: true,
+      options: ["workspace", "app", "category", "severity", "rule", "scope"].map((name) => ({
+        flags: `--${name} <value>`,
+        description: `Diagnostic ${name} selector`,
+      })),
+      handler: async (context, options) => {
+        const strings = Object.fromEntries(
+          Object.entries(options).filter(
+            (entry): entry is [string, string] => typeof entry[1] === "string",
+          ),
+        );
+        let config;
+        try {
+          config = await loadConfig({ projectPath: strings["workspace"] ?? context.workspace });
+        } catch {
+          throw new InvalidInputError("Unable to load diagnostic workspace configuration.");
+        }
+        return createJsonResponse(
+          "diagnose",
+          await diagnoseWorkspace(config, {
+            ...strings,
+            signal: context.cancellationToken.abortSignal,
+          }),
+        );
+      },
+      renderer: async (context, data) => {
+        const result = findingsReport(data as DiagnosticReport);
+        context.output.heading(result.title);
+        for (const section of result.sections) {
+          context.output.subHeading(section.label);
+          context.output.bulletList([...section.rows]);
+        }
+      },
+    },
+    {
+      name: "rules",
+      description: "List deployment diagnostic rules",
+      implemented: true,
+      options: [{ flags: "--category <value>", description: "Filter by diagnostic category" }],
+      handler: async (_context, options) => {
+        return createJsonResponse(
+          "rules",
+          listDiagnosticRules(
+            typeof options["category"] === "string" ? options["category"] : undefined,
+          ),
+        );
+      },
+      renderer: async (context, data) => {
+        const rows = data as DiagnosticRuleInfo[];
+        context.output.heading(diagnosticRulesReport().title);
+        context.output.bulletList(
+          rows.map((rule) => `${rule.id} · ${rule.category} · ${rule.title}`),
+        );
+      },
+    },
     {
       name: "scan",
       description: "Scan project for deployment intelligence",

@@ -390,11 +390,7 @@ describe("router.ts", () => {
         "Available",
         true,
       );
-      expect(context.output.featureStatus).toHaveBeenCalledWith(
-        "Diagnostics",
-        expect.stringContaining("Planned"),
-        false,
-      );
+      expect(context.output.featureStatus).toHaveBeenCalledWith("Diagnostics", "Available", true);
     });
 
     it("returns project info as JSON response", async () => {

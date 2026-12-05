@@ -213,6 +213,12 @@ interface ToolCopy {
 }
 
 const TOOL_COPY: Readonly<Record<ToolDetails["type"], ToolCopy>> = {
+  diagnose: {
+    running: "Analyzing project configuration",
+    complete: "Diagnostics completed",
+    cancelled: "Diagnostics cancelled",
+    failed: "Diagnostics failed",
+  },
   scan: {
     running: "Scanning workspace",
     complete: "Scan completed",
@@ -258,7 +264,13 @@ function toolRows(
     }
     const progress = active ?? details?.progress;
     if (progress) {
-      rows.push("    " + theme.paint(progressLine(progress, theme), { tone: "muted" }));
+      const label =
+        type === "diagnose"
+          ? progress.phase === "discovery"
+            ? "Loading project intelligence"
+            : `${progress.detectorsCompleted}/${progress.detectorsTotal} rules reviewed`
+          : progressLine(progress, theme);
+      rows.push("    " + theme.paint(label, { tone: "muted" }));
     }
     rows.push("");
     return rows;
@@ -289,7 +301,9 @@ function toolRows(
       : cancelled
         ? (copy?.cancelled ?? "Operation cancelled")
         : partial
-          ? "Scan returned partial results"
+          ? type === "diagnose"
+            ? "Diagnostics returned partial results"
+            : "Scan returned partial results"
           : (copy?.complete ?? "Operation completed");
   const duration = details?.durationMs;
   const suffix = duration === undefined ? "" : ` · ${formatDuration(duration)}`;

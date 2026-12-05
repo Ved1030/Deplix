@@ -7,6 +7,34 @@ versioning once releases begin.
 
 ## [Unreleased]
 
+### Added (Phase 4.3.1)
+
+- Expanded Python runtime, package workspace, and native relative-import checks.
+- Added missing Compose build target and GitHub Actions Python runtime checks.
+- Exposed observation counts and partial evaluation metadata.
+
+### Added (Phase 4.3)
+
+- Added syntax-based import checks and linked workspace, environment, Docker runtime, Python runtime, and TypeScript output checks.
+- Prioritized production source when inspecting private-key markers within the existing read limits.
+
+### Added (Phase 4.2)
+
+- Added production scope classification and explicit all-scope diagnosis.
+- Added bounded project ignore handling, unavailable-check explanations, and outcome counts.
+- Added linked proxy, environment file, workspace dependency, deployment root, Dockerfile, and startup entry checks.
+- Expanded npm runtime range analysis and shared root-cause evidence for Docker, CI, and deployment findings.
+
+### Added (Phase 4.1)
+
+- Added evidence-linked runtime, deployment, Compose, and npm lockfile diagnostics.
+- Grouped commands that reference the same missing script in the same npm manifest.
+
+### Added (Phase 4)
+
+- Added read-only deployment diagnostics, a rule catalog, and typed SDK reports.
+- Added diagnostic conversation commands with follow-ups scoped to the current workspace.
+
 ### Changed (Phase 3.4.2)
 
 - Added a pure-black dark terminal viewport, neutral composer and user message surfaces, and restrained workspace, mode and command selection.

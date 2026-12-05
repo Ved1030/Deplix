@@ -1,6 +1,9 @@
 import path from "node:path";
 import { readFileSync } from "node:fs";
+import { lstat } from "node:fs/promises";
 import { DEFAULT_IGNORED_DIRECTORIES, DEFAULT_IGNORED_FILES } from "../../constants/index.js";
+import { safeReadText } from "../../utils/fs.js";
+import { assertWithinProject } from "../../utils/paths.js";
 
 export interface IgnoreRule {
   readonly pattern: string;
@@ -186,6 +189,41 @@ export function createIgnoreMatcher(
       }
     }
 
+    return ignored;
+  };
+}
+
+/** Load root project ignore rules for diagnostics without reading through symlinks. */
+export async function loadDiagnosticIgnoreMatcher(projectRoot: string) {
+  const rules: IgnoreRule[] = [];
+  for (const name of [".gitignore", ".deplixignore"]) {
+    const target = path.join(projectRoot, name);
+    try {
+      if (!(await lstat(target)).isFile()) continue;
+      const file = await assertWithinProject(projectRoot, target);
+      const content = await safeReadText(file, { maxBytes: 64 * 1024 });
+      rules.push(...parseGitignoreContent(content, name).rules);
+    } catch {
+      // Missing, inaccessible, or oversized ignore files cannot supply rules.
+    }
+  }
+  const matchers = rules.flatMap(({ pattern, isDirectoryOnly, isNegation }) => {
+    if (pattern.length > 512 || (pattern.match(/[?*]/gu)?.length ?? 0) > 8) return [];
+    const anchored = pattern.startsWith("/") || pattern.includes("/");
+    try {
+      const expression = new RegExp(`^${globToRegex(pattern.replace(/^\//u, ""))}$`, "u");
+      return [{ expression, anchored, isDirectoryOnly, isNegation }];
+    } catch {
+      return [];
+    }
+  });
+  return (relativePath: string, isDirectory: boolean): boolean => {
+    let ignored = false;
+    for (const rule of matchers) {
+      if (rule.isDirectoryOnly && !isDirectory) continue;
+      const candidate = rule.anchored ? relativePath : path.posix.basename(relativePath);
+      if (rule.expression.test(candidate)) ignored = !rule.isNegation;
+    }
     return ignored;
   };
 }

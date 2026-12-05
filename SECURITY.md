@@ -22,6 +22,15 @@ vulnerability.
 - **No arbitrary code from configuration:** configuration is JSON only and is
   never executed as JavaScript.
 
+## Diagnostic evidence
+
+Diagnostics inspect local workspace data without executing project code or
+loading project variables into the process environment. Supplemental reads
+validate paths and enforce file and workspace budgets. Evidence excludes
+private key content, inspected environment values, and connection strings.
+Credential-like key material may be flagged in test or example files even in
+production scope.
+
 ## Secret handling guidelines
 
 - Keep API keys and credentials in environment variables or a local secret store.

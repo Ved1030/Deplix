@@ -7,11 +7,13 @@ teams find, understand and repair deployment problems across frontend
 applications, backend services, databases, networking, containers, servers and
 infrastructure.
 
-> Status: Phase 3.4.2 (v0.1.0). See the [terminal polish report](docs/phase-3.4.2-report.md) and the [interactive TUI report](docs/phase-3.4-report.md) for local validation and remote CI status. Deplix is not published to npm.
-> The diagnostic engine, repair engine, AI providers and full AI agent are
-> not implemented in this phase. The interactive CLI, workspace management,
-> configuration interface, command routing, and project intelligence scanner
-> are implemented.
+> v0.1.0 includes read-only deployment diagnostics in the CLI, terminal agent,
+> and SDK. See the [diagnostic guide](docs/diagnostics.md) and
+> [Phase 4 implementation report](docs/phase-4-report.md).
+> See the [Phase 4.1 report](docs/phase-4.1-report.md) for cross-file diagnostics and acceptance status.
+> See the [Phase 4.2 report](docs/phase-4.2-report.md) for production scopes, linked checks, and validation.
+> See the [Phase 4.3 report](docs/phase-4.3-report.md) for application and infrastructure diagnostics.
+> See the [Phase 4.3.1 report](docs/phase-4.3.1-report.md) for diagnostic coverage and open acceptance work.
 
 ## The problem
 
@@ -45,7 +47,7 @@ Deplix is designed so that maintainers do not carry mandatory AI inference,
 cloud hosting or database costs. AI features will always be opt-in and
 bring-your-own-key.
 
-## Current status (Phase 3.4.2)
+## Current status
 
 Phase 1 implemented the core foundation:
 
@@ -107,12 +109,14 @@ Phase 3 implements the Project Intelligence and Automatic Scanner Engine:
 - **Evidence-based application classification**: Next.js with API routes → fullstack; without → frontend; CLI frameworks → CLI; workspace coordinators → workspace-coordinator.
 - **Secret safety**: synthetic secret-canary tests verify no secrets leak in any output.
 
-The following are explicitly not implemented yet:
+Phase 4 adds `deplix diagnose`, `deplix rules`, and typed SDK reports.
+Diagnostics reuse the scanner and provide evidence, explanations, and suggested actions.
+
+Planned capabilities include the following.
 
 - Automatic or AI-assisted repairs (Phase 5).
 - AI providers, prompts and the AI agent (Phase 9–10).
 - Dashboard and MCP server (later phases).
-- Actual deployment diagnostics and repairs.
 
 ## Technology stack
 

@@ -1,4 +1,14 @@
 export { Deplix } from "./core/index.js";
+export {
+  listDiagnosticRules,
+  type DiagnosticOptions,
+  type DiagnosticProgress,
+  type DiagnosticReport,
+  type DiagnosticOutcome,
+  type DiagnosticRuleInfo,
+  type DiagnosticScope,
+  type DeploymentFinding,
+} from "./diagnostics/index.js";
 
 export {
   AI_PROVIDER_IDS,

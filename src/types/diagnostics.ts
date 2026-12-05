@@ -13,4 +13,12 @@ export type DiagnosticCategory =
   | "configuration"
   | "security"
   | "performance"
+  | "environment"
+  | "dependencies"
+  | "runtime"
+  | "build"
+  | "docker"
+  | "proxy"
+  | "deployment"
+  | "cicd"
   | "other";

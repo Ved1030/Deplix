@@ -2,6 +2,21 @@
 
 This document describes the Deplix foundation, CLI, and Phase 3.4 terminal session. It covers the public SDK boundary and the integration points reserved for later phases.
 
+The deployment diagnostic engine shares the scanner inventory and parsed metadata.
+See the [diagnostic guide](diagnostics.md) for the rule lifecycle, public API, and reporting semantics.
+Cross-file diagnostic observations carry supporting locations and the associated
+application manifest where resolved. Shared script findings group when the
+manifest path and missing script both match.
+Diagnostic discovery applies compiled project ignore rules before parsing.
+Scope classification runs before observations enter the root-cause groups.
+Build references can promote explicitly deployed fixture or example evidence.
+The standalone scanner retains its original discovery configuration.
+Phase 4.3 imports the TypeScript parser lazily and caches extracted literal
+imports for each diagnostic run. It reuses the scanner's parsed Docker
+stages and the existing workspace inventory for linked findings.
+Phase 4.3.1 compares supported Python constraints with stable numeric
+release intervals and reuses parsed workspace and workflow metadata.
+
 ## Design goals
 
 - Local-first operation with no mandatory network, cloud or paid service.

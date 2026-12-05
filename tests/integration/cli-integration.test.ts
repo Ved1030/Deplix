@@ -236,6 +236,27 @@ describe("CLI Integration", () => {
       }
     });
 
+    it.each(["diagnose", "rules"])("runs %s with a clean JSON envelope", async (command) => {
+      const capture = captureOutput();
+      try {
+        const code = await runCli(["node", "deplix", command, "--category", "runtime", "--json"]);
+        expect(code).toBe(EXIT_CODES.success);
+        const parsed = JSON.parse(capture.stdout.join(""));
+        expect(parsed).toMatchObject({ schemaVersion: 1, command, success: true });
+        if (command === "diagnose") {
+          expect(parsed.data).toMatchObject({ statistics: { filesModified: 0 } });
+        } else {
+          expect(parsed.data).toEqual(
+            expect.arrayContaining([
+              expect.objectContaining({ id: "RUN-001", category: "runtime" }),
+            ]),
+          );
+        }
+      } finally {
+        capture.restore();
+      }
+    });
+
     it("runs scan command successfully with --json", async () => {
       const capture = captureOutput();
       try {

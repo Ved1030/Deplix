@@ -13,6 +13,11 @@ import type {
 } from "../types/index.js";
 import { validateProjectDirectory } from "../utils/paths.js";
 import { readProjectInfo } from "./project.js";
+import {
+  diagnoseWorkspace,
+  type DiagnosticOptions,
+  type DiagnosticReport,
+} from "../diagnostics/index.js";
 
 /**
  * Foundational public SDK entry point.
@@ -92,6 +97,19 @@ export class Deplix {
     throw new FeatureNotImplementedError(
       "Deployment scanning is not implemented yet. It will be added in a later phase.",
     );
+  }
+
+  /** Runs read-only deployment diagnostics against the selected workspace. */
+  async diagnose(options: DiagnosticOptions = {}): Promise<DiagnosticReport> {
+    const workspace = await validateProjectDirectory(
+      options.workspace ?? this.options.projectPath ?? process.cwd(),
+    );
+    const overrides = this.buildOverrides();
+    const config = await loadConfig({
+      projectPath: workspace,
+      ...(overrides ? { overrides } : {}),
+    });
+    return diagnoseWorkspace(config, { ...options, workspace });
   }
 
   /**
