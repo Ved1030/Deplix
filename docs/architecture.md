@@ -16,6 +16,9 @@ imports for each diagnostic run. It reuses the scanner's parsed Docker
 stages and the existing workspace inventory for linked findings.
 Phase 4.3.1 compares supported Python constraints with stable numeric
 release intervals and reuses parsed workspace and workflow metadata.
+Cross-file diagnostics share a bounded, run-local index for component
+identity, resolution state, and evidence provenance. See the
+[relationship intelligence architecture](relationship-intelligence.md).
 
 ## Design goals
 

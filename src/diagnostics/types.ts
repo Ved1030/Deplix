@@ -58,13 +58,35 @@ export interface DiagnosticRuleInfo extends DiagnosticRuleMetadata {
 
 export interface DiagnosticOutcome {
   ruleId: string;
+  reads?: DiagnosticRuleReads;
   /** In-scope observations before root-cause grouping. */
   observationCount?: number;
   partial?: true;
   status: "evaluated" | "skipped" | "unavailable" | "failed" | "cancelled";
   reason?: string;
   reasonCode?:
-    "filter" | "not-applicable" | "scope" | "missing-evidence" | "read-limit" | "execution";
+    | "filter"
+    | "not-applicable"
+    | "scope"
+    | "missing-evidence"
+    | "read-limit"
+    | "execution"
+    | "unsupported-syntax";
+}
+
+export interface DiagnosticRuleReads {
+  /** Unique candidate files, including those excluded before reading. */
+  eligible: number;
+  inspected: number;
+  excluded: number;
+  oversized: number;
+  inaccessible: number;
+  budget: number;
+  /** Read requests, including cache hits and repeated attempts. */
+  requests: number;
+  cached: number;
+  /** Fresh supplemental filesystem attempts made by this rule. */
+  attempts: number;
 }
 
 export interface DiagnosticReport {
@@ -81,6 +103,14 @@ export interface DiagnosticReport {
     notApplicable?: number;
     scopeExcluded?: number;
     supplementalBytesRead?: number;
+    supplementalReads?: {
+      inspected: number;
+      oversized: number;
+      budget: number;
+      inaccessible: number;
+      excluded: number;
+      reused: number;
+    };
     filesDiscovered?: number;
     applicable: number;
     evaluated: number;

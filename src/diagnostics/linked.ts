@@ -142,6 +142,25 @@ export const linkedRules: readonly DiagnosticRule[] = [
                 ? /^(\d+):(\d+)(?:\/tcp)?$/u.exec(ports[0])
                 : null;
             if (!mapping || mapping[1] !== target?.[2] || mapping[1] === mapping[2]) continue;
+            const graph = ctx.relationships;
+            const owner = ctx.owner(file);
+            const source = graph.component(
+              "source",
+              proxy,
+              JSON.stringify([file, service, index]),
+              owner,
+            );
+            const destination = graph.component("compose-service", file, name, owner);
+            if (!source || !destination) continue;
+            const link = graph.relate(
+              "proxy-upstream",
+              source,
+              destination,
+              "inferred",
+              "incompatible",
+              "upstream",
+            );
+            if (!link?.target) continue;
             findings.push({
               file: proxy,
               line: index + 1,
@@ -154,7 +173,7 @@ export const linkedRules: readonly DiagnosticRule[] = [
                 "A proxy on the shared Compose network uses the upstream container listener port.",
               evidence: [
                 {
-                  file,
+                  file: link.target.file,
                   detail:
                     "The inspected Compose file mounts this proxy configuration, connects both services, and declares a different internal port.",
                 },

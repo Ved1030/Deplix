@@ -187,6 +187,7 @@ export async function diagnoseWorkspace(
   const abort = () => token.cancel();
   options.signal?.addEventListener("abort", abort, { once: true });
   if (options.signal?.aborted) abort();
+  let ctx: DiagnosticContext | undefined;
   try {
     token.throwIfCancelled();
     options.progress?.({ phase: "scan", completed: 0, total: 1 });
@@ -227,7 +228,7 @@ export async function diagnoseWorkspace(
         );
       appId = apps[0]?.id;
     }
-    const ctx = new DiagnosticContext(snapshot, intelligence, options.scope);
+    ctx = new DiagnosticContext(snapshot, intelligence, options.scope, selected.has("SEC-002"));
     const unique = new Map<string, DeploymentFinding>();
     const groups = new Map<string, DeploymentFinding>();
     for (const [index, rule] of rules.entries()) {
@@ -243,7 +244,10 @@ export async function diagnoseWorkspace(
         total: rules.length,
         ruleId: rule.id,
       });
+      ctx.beginRule(rule.id);
+      const rejected = ctx.relationships.rejectedCount;
       try {
+        token.throwIfCancelled();
         if (!applies(rule, ctx)) {
           result.outcomes.push({
             ruleId: rule.id,
@@ -254,6 +258,8 @@ export async function diagnoseWorkspace(
           continue;
         }
         const evaluation = await rule.evaluate(ctx);
+        token.throwIfCancelled();
+        const graphLimited = ctx.relationships.rejectedCount !== rejected;
         const observations = Array.isArray(evaluation)
           ? evaluation
           : (evaluation?.observations ?? []);
@@ -299,14 +305,22 @@ export async function diagnoseWorkspace(
           unique.set(finding.id, finding);
         }
         result.outcomes.push(
-          !Array.isArray(evaluation)
+          !Array.isArray(evaluation) || graphLimited
             ? {
                 ruleId: rule.id,
                 status: "unavailable",
                 observationCount: matched,
                 ...(evaluation ? { partial: true as const } : {}),
-                reasonCode: rule.unavailableCode ?? "missing-evidence",
-                reason: rule.unavailableReason ?? "Required evidence was incomplete.",
+                reasonCode: graphLimited
+                  ? "read-limit"
+                  : (!Array.isArray(evaluation) && evaluation?.reasonCode) ||
+                    rule.unavailableCode ||
+                    "missing-evidence",
+                reason: graphLimited
+                  ? "The shared relationship index reached its resource limit."
+                  : (!Array.isArray(evaluation) && evaluation?.reason) ||
+                    rule.unavailableReason ||
+                    "Required evidence was incomplete.",
               }
             : observations.length > 0 && inScope === 0
               ? {
@@ -318,18 +332,47 @@ export async function diagnoseWorkspace(
               : { ruleId: rule.id, status: "evaluated", observationCount: matched },
         );
       } catch {
-        token.throwIfCancelled();
+        if (token.isCancellationRequested) {
+          result.outcomes.push({
+            ruleId: rule.id,
+            status: "cancelled",
+            reasonCode: "execution",
+            reason: "Execution stopped during rule evaluation.",
+          });
+          token.throwIfCancelled();
+        }
         result.outcomes.push({
           ruleId: rule.id,
           status: "failed",
           reasonCode: "execution",
           reason: "Rule evaluation failed safely.",
         });
+      } finally {
+        const reads = ctx.finishRule();
+        const outcome = result.outcomes.at(-1);
+        if (reads && outcome?.ruleId === rule.id) {
+          outcome.reads = reads;
+          if (outcome.status === "unavailable") {
+            const reasons = [
+              [reads.oversized, "oversized"],
+              [reads.budget, "budget-rejected"],
+              [reads.inaccessible, "inaccessible"],
+              [reads.excluded, "excluded"],
+            ] as const;
+            const details = reasons
+              .filter(([count]) => count > 0)
+              .map(([count, label]) => `${count} ${label}`);
+            if (details.length) outcome.reason += ` File evidence includes ${details.join(", ")}.`;
+          }
+        }
       }
       result.findings = [...unique.values()];
     }
     options.progress?.({ phase: "rules", completed: rules.length, total: rules.length });
-    result.statistics.supplementalBytesRead = ctx.supplementalBytesRead;
+    if (ctx.relationships.incomplete) {
+      result.status = "partial";
+      result.limitations.push("The shared relationship index reached its resource limit.");
+    }
   } catch (error) {
     if (error instanceof InvalidInputError && !token.isCancellationRequested) throw error;
     result.status = token.isCancellationRequested ? "cancelled" : "failed";
@@ -339,6 +382,10 @@ export async function diagnoseWorkspace(
         : "Project intelligence could not be evaluated safely.",
     );
   } finally {
+    if (ctx) {
+      result.statistics.supplementalBytesRead = ctx.supplementalBytesRead;
+      result.statistics.supplementalReads = { ...ctx.readCounts };
+    }
     options.signal?.removeEventListener("abort", abort);
   }
   if (result.status === "cancelled" || result.status === "failed") {

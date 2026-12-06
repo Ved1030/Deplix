@@ -6,6 +6,7 @@ import { linkedRules } from "./linked.js";
 import { deploymentRules } from "./deployment.js";
 import { sourceRule, relativeImportRule } from "./source.js";
 import { pythonCiRule } from "./python.js";
+import { scriptInvocation } from "./resolution.js";
 
 export interface Observation {
   file: string;
@@ -31,7 +32,15 @@ export interface DiagnosticRule extends DiagnosticRuleInfo {
   evaluate(context: DiagnosticContext): Promise<RuleEvaluation> | RuleEvaluation;
 }
 
-type RuleEvaluation = Observation[] | { observations: Observation[]; incomplete: true } | undefined;
+type RuleEvaluation =
+  | Observation[]
+  | {
+      observations: Observation[];
+      incomplete: true;
+      reason?: string;
+      reasonCode?: "unsupported-syntax";
+    }
+  | undefined;
 
 const manifests = (context: DiagnosticContext) =>
   [...context.entries.keys()].filter((file) => posix.basename(file) === "package.json");
@@ -60,7 +69,7 @@ function define(
       ? {
           unavailableCode: "missing-evidence" as const,
           unavailableReason:
-            "No readable supported declaration file supplied variable names for comparison.",
+            "Readable declaration evidence is incomplete for one or more application references.",
         }
       : {}),
     ...(id === "SEC-002"
@@ -77,14 +86,6 @@ const source = /\.(?:[cm]?[jt]sx?|py)$/u;
 const secretName =
   /(?:PASSWORD|PRIVATE_KEY|CLIENT_SECRET|ACCESS_TOKEN|SECRET_KEY|API_KEY)(?:_|$)/iu;
 const composeFiles = (context: DiagnosticContext) => [...context.parsed.compose.entries()];
-const missingScript = (command: unknown, scripts: Record<string, unknown>) => {
-  if (typeof command !== "string") return;
-  const match = /^npm (?:run(?:-script)? ([\w:-]+)|(test))(?:\s+--\s+[\w -]+)?$/u.exec(
-    command.trim(),
-  );
-  const name = match?.[1] ?? match?.[2];
-  if (name && !Object.hasOwn(scripts, name)) return name;
-};
 const services = (context: DiagnosticContext) =>
   composeFiles(context).flatMap(([file, compose]) =>
     Object.entries(record(compose.services)).map(([service, value]) => ({
@@ -311,22 +312,32 @@ export const builtinRules: readonly DiagnosticRule[] = [
         return names;
       };
       for (const { file, name } of environment.declaredVariables) {
-        if (ctx.includes(file)) namesFor(file).add(name);
+        if (ctx.includes(file)) {
+          namesFor(file).add(name);
+          ctx.recordParsed(file);
+        } else ctx.excludeRead(file);
       }
+      let incomplete = false;
       for (const file of ctx.entries.keys()) {
-        if (
-          !/^\.env\.(?:example|template|sample)$/u.test(posix.basename(file)) ||
-          !ctx.includes(file)
-        )
+        if (!/^\.env\.(?:example|template|sample)$/u.test(posix.basename(file))) continue;
+        if (!ctx.includes(file)) {
+          ctx.excludeRead(file);
           continue;
+        }
+        if (ctx.scan.parsedFiles.env.has(file)) {
+          ctx.recordParsed(file);
+          continue;
+        }
         const text = await ctx.text(file);
-        if (!text) continue;
+        if (text === undefined) {
+          incomplete = true;
+          continue;
+        }
         const names = namesFor(file);
         for (const match of text.matchAll(/^[ \t]*(?:export[ \t]+)?([A-Za-z_][\w]*)[ \t]*=/gmu)) {
           if (match[1]) names.add(match[1]);
         }
       }
-      let incomplete = false;
       const observations = environment.referencedVariables.flatMap(({ name, referencedIn }) => {
         const evaluated = new Set<string | undefined>();
         return referencedIn.flatMap((location) => {
@@ -336,6 +347,21 @@ export const builtinRules: readonly DiagnosticRule[] = [
           evaluated.add(owner);
           const names = byOwner.get(owner);
           if (!names?.size) {
+            const component = ctx.relationships.component(
+              "source",
+              location.relativePath,
+              name,
+              owner,
+            );
+            if (component)
+              ctx.relationships.relate(
+                "environment-provisioning",
+                component,
+                undefined,
+                "incomplete",
+                "unreadable-evidence",
+                "environment",
+              );
             incomplete = true;
             return [];
           }
@@ -613,27 +639,36 @@ export const builtinRules: readonly DiagnosticRule[] = [
         return units.flatMap((unit, index) => {
           const build = record(unit["build"]);
           const root = literalPath(posix.dirname(file), unit["rootDir"] ?? build["base"] ?? ".");
-          const manifest = root && ctx.parsed.json.get(posix.join(root, "package.json"));
-          if (!manifest) return [];
+          if (!root) return [];
+          const candidate = posix.join(root, "package.json");
           return [
             unit["buildCommand"] ?? build["buildCommand"] ?? build["command"],
             unit["startCommand"] ?? record(unit["deploy"])["startCommand"],
           ].flatMap((command, slot) => {
-            const script = missingScript(command, record(record(manifest)["scripts"]));
-            if (!script) return [];
+            const invocation = scriptInvocation(
+              ctx,
+              "deployment-command",
+              file,
+              index + ":" + slot,
+              candidate,
+              command,
+            );
+            const link = invocation?.link;
+            if (!invocation || !link?.target || link.reason !== "missing-target") return [];
+            const manifestFile = link.target.file;
             return [
               {
                 file,
                 key: index + ":" + slot,
-                applicationFile: posix.join(root, "package.json"),
+                applicationFile: manifestFile,
                 evidence: [
                   {
-                    file: posix.join(root, "package.json"),
+                    file: manifestFile,
                     detail: "The matching manifest does not declare this script.",
                   },
                 ],
                 correlation: {
-                  key: JSON.stringify([posix.join(root, "package.json"), script]),
+                  key: JSON.stringify([manifestFile, invocation.script]),
                   reason: "Commands name the same missing script in the same package manifest.",
                 },
                 detail:
@@ -671,10 +706,18 @@ export const builtinRules: readonly DiagnosticRule[] = [
                 record(record(workflow["defaults"])["run"])["working-directory"] ??
                 ".",
             );
-            const manifest = root && ctx.parsed.json.get(posix.join(root, "package.json"));
-            const script = missingScript(step["run"], record(record(manifest)["scripts"]));
-            if (!manifest || !root || !script) return [];
-            const manifestFile = posix.join(root, "package.json");
+            if (!root) return [];
+            const invocation = scriptInvocation(
+              ctx,
+              "ci-command",
+              file,
+              jobIndex + ":" + index,
+              posix.join(root, "package.json"),
+              step["run"],
+            );
+            const link = invocation?.link;
+            if (!invocation || !link?.target || link.reason !== "missing-target") return [];
+            const manifestFile = link.target.file;
             return [
               {
                 file,
@@ -689,7 +732,7 @@ export const builtinRules: readonly DiagnosticRule[] = [
                   },
                 ],
                 correlation: {
-                  key: JSON.stringify([manifestFile, script]),
+                  key: JSON.stringify([manifestFile, invocation.script]),
                   reason: "Commands name the same missing script in the same package manifest.",
                 },
               },

@@ -6,6 +6,7 @@ import { Deplix } from "../../src/index.js";
 import { diagnoseWorkspace, RuleRegistry } from "../../src/diagnostics/index.js";
 import { incompatibleNode } from "../../src/diagnostics/expansion.js";
 import { incompatiblePython } from "../../src/diagnostics/python.js";
+import { scriptInvocation, stageSelection } from "../../src/diagnostics/resolution.js";
 import { builtinRules } from "../../src/diagnostics/rules.js";
 
 async function fixture(files: Record<string, string>, verify: (sdk: Deplix) => Promise<void>) {
@@ -26,6 +27,362 @@ async function fixture(files: Record<string, string>, verify: (sdk: Deplix) => P
 }
 
 describe("deployment diagnostics", () => {
+  it("reports an all-excluded custom import resolution as unavailable", async () => {
+    await fixture(
+      {
+        "package.json": '{"name":"frontend","dependencies":{"vite":"1.0.0"}}',
+        "index.js": 'import "virtual-module";',
+      },
+      async (sdk) => {
+        const result = await sdk.diagnose({ rule: "DEP-005" });
+        expect(result.findings).toEqual([]);
+        expect(result.outcomes.find(({ ruleId }) => ruleId === "DEP-005")).toMatchObject({
+          status: "unavailable",
+          reasonCode: "unsupported-syntax",
+          reason: expect.stringContaining("custom resolution"),
+          reads: { eligible: 1, excluded: 1, inspected: 0, requests: 0 },
+        });
+      },
+    );
+  });
+  it("retains an incomplete result when separate local evidence sources are unreadable", async () => {
+    await fixture(
+      {
+        "package.json": '{"name":"root"}',
+        ".env.example": "KNOWN=example\n",
+        ".env.sample": "# " + "x".repeat(66_000),
+        "entry.js": "const observed = process.env.OTHER;\n",
+        "large.mjs": "// " + "x".repeat(66_000),
+        "compose.yaml":
+          "services:\n  proxy:\n    image: nginx\n    volumes: ['./missing.conf:/etc/nginx/conf.d/site.conf:ro']\n",
+      },
+      async (sdk) => {
+        const report = await sdk.diagnose();
+        expect(report.status).toBe("partial");
+        for (const ruleId of ["ENV-001", "DEP-006", "PROXY-002"]) {
+          expect(report.outcomes.find((outcome) => outcome.ruleId === ruleId)).toMatchObject({
+            status: "unavailable",
+          });
+        }
+        expect(report.outcomes.find(({ ruleId }) => ruleId === "ENV-001")?.reads).toMatchObject({
+          eligible: 2,
+          inspected: 1,
+          oversized: 1,
+        });
+        expect(report.findings).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({ ruleId: "ENV-001", certainty: "potential" }),
+          ]),
+        );
+      },
+    );
+  });
+  it("shares native source inspection across dependency rules without flagging supported imports", async () => {
+    await fixture(
+      {
+        "package.json":
+          '{"name":"root","workspaces":["packages/*"],"dependencies":{"root-owned":"1.0.0"}}',
+        "packages/app/package.json": '{"name":"app","optionalDependencies":{"optional":"1.0.0"}}',
+        "packages/app/main.mjs": [
+          'import "root-owned";',
+          'import "optional";',
+          'import "#configured";',
+          'export { example } from "./present.mjs";',
+          'export { broken } from "./missing.js";',
+        ].join("\n"),
+        "packages/app/present.mjs": "export const example = 1;",
+        "packages/app/loader.cjs": 'const value = require("undeclared-cjs");',
+        "packages/app/types.ts":
+          'import { type T } from "types-only"; export { type U } from "types-only";',
+      },
+      async (sdk) => {
+        const report = await sdk.diagnose({ category: "dependencies" });
+        expect(
+          report.findings.map(({ ruleId, location }) => [ruleId, location?.relativePath]),
+        ).toEqual([
+          ["DEP-005", "packages/app/loader.cjs"],
+          ["DEP-006", "packages/app/main.mjs"],
+        ]);
+        expect(report.outcomes.find(({ ruleId }) => ruleId === "DEP-006")?.reads).toMatchObject({
+          eligible: 2,
+          inspected: 2,
+          requests: 2,
+          attempts: 0,
+          cached: 2,
+        });
+      },
+    );
+  });
+  it("marks only the relationship-limited rule unavailable", async () => {
+    await fixture({ "package.json": '{"name":"budget"}' }, async (sdk) => {
+      const base = builtinRules.find(({ id }) => id === "SEC-002")!;
+      const limited = {
+        ...base,
+        applies: () => true,
+        evaluate(ctx: Parameters<typeof base.evaluate>[0]) {
+          for (let i = 0; i <= 20_000; i++)
+            ctx.relationships.component("source", "package.json", String(i));
+          return [];
+        },
+      };
+      const next = { ...base, id: "SEC-999", applies: () => true, evaluate: () => [] };
+      const result = await diagnoseWorkspace(sdk.config, {}, new RuleRegistry([limited, next]));
+      expect(result).toMatchObject({
+        status: "partial",
+        outcomes: [
+          {
+            ruleId: "SEC-002",
+            status: "unavailable",
+            reason: "The shared relationship index reached its resource limit.",
+          },
+          { ruleId: "SEC-999", status: "evaluated" },
+        ],
+      });
+    });
+  });
+
+  it("attributes a file that disappears after inventory separately from exclusions", async () => {
+    await fixture(
+      { "package.json": '{"name":"gone-file"}', "lost.js": "// source" },
+      async (sdk) => {
+        const base = builtinRules.find(({ id }) => id === "SEC-002")!;
+        const registry = new RuleRegistry([
+          {
+            ...base,
+            applies: () => true,
+            async evaluate(ctx) {
+              const path = join(sdk.config.projectPath, "lost.js");
+              await rm(path);
+              try {
+                await ctx.text("lost.js");
+                await ctx.text("lost.js");
+                await ctx.text("not-in-inventory.js");
+                return { observations: [], incomplete: true };
+              } finally {
+                await writeFile(path, "// source");
+              }
+            },
+          },
+        ]);
+        const report = await diagnoseWorkspace(sdk.config, {}, registry);
+        expect(report.outcomes).toMatchObject([
+          {
+            status: "unavailable",
+            reads: {
+              eligible: 2,
+              inaccessible: 1,
+              excluded: 1,
+              inspected: 0,
+              attempts: 2,
+              cached: 1,
+              requests: 3,
+            },
+          },
+        ]);
+        expect(report.outcomes[0]?.reason).toContain("1 inaccessible");
+      },
+    );
+  });
+  it("separates incomplete, unsupported, ambiguous, and resolved configuration evidence", async () => {
+    await fixture(
+      {
+        "package.json": '{"name":"fixture","scripts":{"build":"tsc"}}',
+        Dockerfile: "FROM scratch AS base\nFROM scratch AS BASE\n",
+        "Dockerfile.dynamic": "FROM ${BASE} AS target\n",
+      },
+      async (sdk) => {
+        const base = builtinRules.find(({ id }) => id === "SEC-002")!;
+        let reachedFailure = false;
+        const registry = new RuleRegistry([
+          {
+            ...base,
+            applies: () => true,
+            evaluate(ctx) {
+              expect(
+                stageSelection(ctx, "compose.yaml", "first", "missing/Dockerfile", "base")?.state,
+              ).toBe("incomplete");
+              expect(
+                stageSelection(ctx, "compose.yaml", "second", "Dockerfile", "base"),
+              ).toMatchObject({
+                state: "ambiguous",
+                candidates: [expect.any(String), expect.any(String)],
+              });
+              expect(
+                stageSelection(ctx, "compose.yaml", "third", "Dockerfile.dynamic", "target")?.state,
+              ).toBe("unsupported");
+              expect(
+                scriptInvocation(
+                  ctx,
+                  "ci-command",
+                  "ci.yml",
+                  "first",
+                  "missing/package.json",
+                  "npm run build",
+                )?.link?.state,
+              ).toBe("incomplete");
+              expect(
+                scriptInvocation(
+                  ctx,
+                  "ci-command",
+                  "ci.yml",
+                  "second",
+                  "package.json",
+                  "npm run build",
+                )?.link?.state,
+              ).toBe("resolved");
+              expect(
+                scriptInvocation(ctx, "ci-command", "ci.yml", "third", "package.json", {
+                  secret: "canary",
+                }),
+              ).toBeUndefined();
+              expect(
+                scriptInvocation(
+                  ctx,
+                  "ci-command",
+                  "ci.yml",
+                  "fourth",
+                  "package.json",
+                  "echo canary",
+                ),
+              ).toBeUndefined();
+              reachedFailure = true;
+              throw new Error("synthetic-resolver-error-canary");
+            },
+          },
+        ]);
+        const result = await diagnoseWorkspace(sdk.config, {}, registry);
+        expect(reachedFailure).toBe(true);
+        expect(result.outcomes).toMatchObject([
+          { status: "failed", reason: "Rule evaluation failed safely." },
+        ]);
+        expect(JSON.stringify(result)).not.toContain("synthetic-resolver-error-canary");
+      },
+    );
+  });
+  it("attributes unique source outcomes and protects a shared security reserve", async () => {
+    const files: Record<string, string> = {
+      "package.json": '{"name":"fixture"}',
+      "aaa.py": "-----BEGIN PRIVATE KEY-----\n" + "A".repeat(60_000),
+      "types.d.ts": "declare const value: string;",
+      "oversize.js": "//" + "b".repeat(66_000),
+    };
+    for (let i = 0; i < 36; i++) files[`src/file-${i}.js`] = "//" + "a".repeat(60_000);
+    await fixture(files, async (sdk) => {
+      const rules = new RuleRegistry(
+        builtinRules.filter(({ id }) => ["DEP-005", "SEC-002"].includes(id)),
+      );
+      const result = await diagnoseWorkspace(sdk.config, {}, rules);
+      const dep = result.outcomes.find(({ ruleId }) => ruleId === "DEP-005");
+      const sec = result.outcomes.find(({ ruleId }) => ruleId === "SEC-002");
+      expect(dep?.reads).toMatchObject({
+        eligible: 38,
+        excluded: 1,
+        oversized: 1,
+        budget: expect.any(Number),
+      });
+      expect(dep?.reads?.budget).toBeGreaterThan(0);
+      expect(sec?.reads).toMatchObject({ eligible: 39, oversized: 1, cached: expect.any(Number) });
+      expect(sec?.reads?.cached).toBeGreaterThan(0);
+      expect(sec?.reads?.inspected).toBeGreaterThan(dep?.reads?.inspected ?? Infinity);
+      expect(result.findings).toMatchObject([
+        { ruleId: "SEC-002", location: { relativePath: "aaa.py" } },
+      ]);
+      expect(result.statistics.supplementalBytesRead).toBeLessThanOrEqual(2 * 1024 * 1024);
+      expect(dep?.reason).toContain("budget-rejected");
+      expect(JSON.stringify(result)).not.toContain("A".repeat(128));
+    });
+  });
+
+  it("discards a cancelled relationship evaluation and recovers with a fresh context", async () => {
+    await fixture({ "package.json": '{"name":"fixture"}' }, async (sdk) => {
+      const controller = new AbortController();
+      const base = builtinRules.find(({ id }) => id === "SEC-002")!;
+      const registry = new RuleRegistry([
+        {
+          ...base,
+          applies: () => true,
+          evaluate(ctx) {
+            const source = ctx.relationships.component("source", "package.json", "")!;
+            controller.abort();
+            ctx.relationships.relate(
+              "environment-provisioning",
+              source,
+              undefined,
+              "incomplete",
+              "unreadable-evidence",
+              "environment",
+            );
+            throw new Error("unexpected");
+          },
+        },
+      ]);
+      const result = await diagnoseWorkspace(sdk.config, { signal: controller.signal }, registry);
+      expect(result).toMatchObject({
+        status: "cancelled",
+        findings: [],
+        outcomes: [{ ruleId: "SEC-002", status: "cancelled" }],
+      });
+      expect((await sdk.diagnose({ rule: "SEC-002" })).status).toBe("complete");
+    });
+  });
+  it("constructs shared links with scoped evidence and rebuilds them after a manifest changes", async () => {
+    await fixture(
+      {
+        "package.json": '{"name":"root","workspaces":["packages/*"],"engines":{"node":">=22"}}',
+        Dockerfile: "FROM node:18 AS base\n",
+        "compose.yaml": "services:\n  api:\n    build: {context: ., target: missing}\n",
+        "vercel.json": '{"buildCommand":"npm run ship","env":{"SECRET":"synthetic-value-canary"}}',
+        "packages/app/package.json": '{"name":"app","dependencies":{"shared":"workspace:*"}}',
+        "packages/one/package.json": '{"name":"shared"}',
+        "packages/two/package.json": '{"name":"shared"}',
+      },
+      async (sdk) => {
+        const policies = builtinRules.filter(({ id }) =>
+          ["DEP-007", "DEPLOY-001", "DOCK-005", "RUN-002"].includes(id),
+        );
+        const probe = {
+          ...policies[0]!,
+          id: "ZZ-PROBE",
+          evaluate: (ctx: Parameters<(typeof policies)[number]["evaluate"]>[0]) => {
+            const index = ctx.relationships;
+            expect(index.relationships("workspace-target")).toMatchObject([
+              { state: "ambiguous", candidates: [expect.any(String), expect.any(String)] },
+            ]);
+            expect(index.relationships("build-target")).toMatchObject([
+              { state: "unresolved", target: { file: "Dockerfile" } },
+            ]);
+            expect(index.relationships("selects-runtime")).toMatchObject([
+              { state: "contradictory", target: { file: "package.json" } },
+            ]);
+            expect(JSON.stringify(index.relationships("invokes-script"))).not.toContain(
+              "synthetic-value-canary",
+            );
+            return [];
+          },
+        };
+        const registry = new RuleRegistry([...policies, probe]);
+        const result = await diagnoseWorkspace(sdk.config, {}, registry);
+        expect(result.statistics.failed).toBe(0);
+        expect(result.statistics.supplementalReads?.inspected).toBeGreaterThan(0);
+        expect(result.findings.map(({ ruleId }) => ruleId)).toEqual([
+          "RUN-002",
+          "DEPLOY-001",
+          "DOCK-005",
+        ]);
+        const file = join(sdk.config.projectPath, "package.json");
+        const original = await readFile(file, "utf8");
+        try {
+          await writeFile(
+            file,
+            JSON.stringify({ ...JSON.parse(original), scripts: { ship: "echo ship" } }),
+          );
+          expect((await sdk.diagnose({ rule: "DEPLOY-001" })).findings).toEqual([]);
+        } finally {
+          await writeFile(file, original);
+        }
+      },
+    );
+  });
   it.each([
     [">=3.10,<3.13", "3.13", true],
     [">=3.10,<3.13", "3.12", false],

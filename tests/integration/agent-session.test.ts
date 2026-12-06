@@ -1,4 +1,6 @@
 import { join } from "node:path";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { describe, expect, it, vi } from "vitest";
 import { AgentSession, MAX_INPUT_HISTORY, MAX_MESSAGES } from "../../src/agent/session.js";
 import { commands, routeIntent, searchCommands } from "../../src/agent/commands.js";
@@ -54,6 +56,64 @@ describe("agent command registry", () => {
 });
 
 describe("agent session", () => {
+  it("runs conversational diagnosis and uses its evidence until the workspace changes", async () => {
+    const root = await mkdtemp(join(tmpdir(), "deplix-agent-diagnostics-"));
+    const next = await mkdtemp(join(tmpdir(), "deplix-agent-empty-"));
+    const context = createCliContext(root, {}, "test");
+    try {
+      await writeFile(join(root, "package.json"), '{"name":"fixture","engines":{"node":">=22"}}');
+      await writeFile(join(root, "Dockerfile"), "FROM node:18\n");
+      await writeFile(join(root, "index.js"), "process.env.MISSING_EVIDENCE;\n");
+      await context.initialize();
+      let cancelOnProgress = false;
+      const session = new AgentSession(context, () => {
+        if (cancelOnProgress && session.active?.progress) {
+          cancelOnProgress = false;
+          expect(session.cancel()).toBe(true);
+        }
+      });
+      await session.submit("Diagnose my project");
+      expect(JSON.stringify(session.messages.at(-1))).toMatch(/Diagnostic summary.*RUN-002/u);
+      await session.submit("/issues");
+      expect(JSON.stringify(session.messages.at(-1))).toContain("RUN-002");
+      await session.submit("/explain RUN-002");
+      expect(JSON.stringify(session.messages.at(-1))).toContain("package.json");
+      await session.submit("/recommend RUN-002");
+      expect(JSON.stringify(session.messages.at(-1))).toContain("Recommended action");
+      await session.submit("/diagnostic-status");
+      expect(JSON.stringify(session.messages.at(-1))).toContain("Diagnostic check status");
+      expect(JSON.stringify(session.messages.at(-1))).toContain("ENV-001");
+      await session.submit("/issues --severity critical");
+      expect(JSON.stringify(session.messages.at(-1))).toContain("0 matching findings");
+      await session.submit("/issues --app root --rule RUN-002");
+      expect(JSON.stringify(session.messages.at(-1))).toContain("RUN-002");
+      await session.submit("/diagnose --rule UNKNOWN");
+      expect(
+        session.messages.some((message) => message.kind === "tool" && message.status === "failed"),
+      ).toBe(true);
+      cancelOnProgress = true;
+      await session.submit("/diagnose --scope all");
+      expect(
+        session.messages.some(
+          (message) => message.kind === "tool" && message.status === "cancelled",
+        ),
+      ).toBe(true);
+      await session.submit("/issues");
+      expect(JSON.stringify(session.messages.at(-1))).toContain("RUN-002");
+      await session.submit("/rules runtime");
+      expect(JSON.stringify(session.messages.at(-1))).toContain("RUN-002");
+      expect(await session.changeWorkspace(next)).toBe(true);
+      await session.submit("/explain RUN-002");
+      expect(JSON.stringify(session.messages.at(-1))).toContain("Run /diagnose first");
+      await session.submit("/diagnose --category runtime");
+      expect(JSON.stringify(session.messages.at(-1))).toContain("No applicable checks ran");
+    } finally {
+      context.dispose();
+      cleanupGlobalProcessToken();
+      await rm(root, { recursive: true, force: true });
+      await rm(next, { recursive: true, force: true });
+    }
+  });
   it("keeps a bounded, ordered session, safe input history and an explicit mode", async () => {
     const context = createMockCliContext();
     const session = new AgentSession(context, vi.fn());

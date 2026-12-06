@@ -12,9 +12,9 @@ async function inspectImports(ctx: DiagnosticContext, file: string) {
   const cache = importCache.get(ctx) ?? new Map<string, ReturnType<typeof sourceImports>>();
   importCache.set(ctx, cache);
   const previous = cache.get(file);
-  if (previous) return previous;
   const text = await ctx.text(file);
   if (text === undefined) return;
+  if (previous) return previous;
   const imports = /\b(?:import|export|require)\b/u.test(text)
     ? sourceImports((await import("typescript")).default, file, text)
     : [];
@@ -119,16 +119,19 @@ export const sourceRule: DiagnosticRule = {
   evaluate: async (ctx) => {
     const findings: Observation[] = [];
     let incomplete = false;
+    let unsupported = false;
+    let inspected = false;
     for (const { relativePath: file, isDirectory } of ctx.entries.values()) {
-      if (
-        isDirectory ||
-        !sourcePattern.test(file) ||
-        /\.d\.[cm]?ts$/u.test(file) ||
-        !ctx.includes(file)
-      )
+      if (isDirectory || !sourcePattern.test(file)) continue;
+      if (/\.d\.[cm]?ts$/u.test(file) || !ctx.includes(file)) {
+        ctx.excludeRead(file);
         continue;
+      }
       const manifestFile = manifestFor(ctx, file);
-      if (!manifestFile || !ctx.parsed.json.has(manifestFile)) continue;
+      if (!manifestFile || !ctx.parsed.json.has(manifestFile)) {
+        ctx.excludeRead(file);
+        continue;
+      }
       const directory = posix.dirname(manifestFile);
       const manifest = record(ctx.parsed.json.get(manifestFile));
       const config = record(ctx.parsed.json.get(posix.join(directory, "tsconfig.json")));
@@ -141,13 +144,17 @@ export const sourceRule: DiagnosticRule = {
         ["next", "vite", "webpack", "rollup", "nuxt"].some((tool) =>
           sections.some((section) => Object.hasOwn(record(manifest[section]), tool)),
         )
-      )
+      ) {
+        ctx.excludeRead(file);
+        unsupported = true;
         continue;
+      }
       const imports = await inspectImports(ctx, file);
       if (imports === undefined) {
         incomplete = true;
         continue;
       }
+      inspected = true;
       for (const { specifier, line } of imports) {
         if (isBuiltin(specifier) || specifier.startsWith("#")) continue;
         const name = /^(@[a-z0-9_.-]+\/[a-z0-9_.-]+|[a-z0-9_][a-z0-9_.-]*)(?:\/[\w./-]+)?$/u.exec(
@@ -185,6 +192,13 @@ export const sourceRule: DiagnosticRule = {
         });
       }
     }
+    if (!inspected && unsupported && !incomplete)
+      return {
+        observations: findings,
+        incomplete: true,
+        reasonCode: "unsupported-syntax",
+        reason: "Import candidates require custom resolution that this check does not support.",
+      };
     return incomplete ? { observations: findings, incomplete } : findings;
   },
 };

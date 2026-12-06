@@ -2,6 +2,8 @@ import { matchesGlob, posix } from "node:path";
 import { literalPath, record, type DiagnosticContext } from "./context.js";
 import { incompatibleNode } from "./expansion.js";
 import { incompatiblePython } from "./python.js";
+import { stageSelection } from "./resolution.js";
+import type { Component } from "./relationships.js";
 import type { DiagnosticRule, Observation } from "./rules.js";
 
 const manifests = (ctx: DiagnosticContext) =>
@@ -75,19 +77,8 @@ export const deploymentRules: readonly DiagnosticRule[] = [
           const root = literalPath(posix.dirname(file), build["context"] ?? ".");
           const dockerfile = root && literalPath(root, build["dockerfile"] ?? "Dockerfile");
           if (!dockerfile) return [];
-          const parsed = ctx.parsed.dockerfile.get(dockerfile);
-          if (!parsed || parsed.parseErrors.length) return [];
-          const declarations = parsed.instructions.filter(
-            ({ instruction }) => instruction === "FROM",
-          );
-          const observed = declarations.map(({ value }) =>
-            /^[\w./:@-]+(?:\s+as\s+([\w.-]+))?$/iu.exec(value),
-          );
-          if (
-            !observed.length ||
-            observed.some((stage) => !stage || stage[1]?.toLowerCase() === target.toLowerCase())
-          )
-            return [];
+          const link = stageSelection(ctx, file, service, dockerfile, target);
+          if (link?.reason !== "missing-target" || !link.target) return [];
           return [
             {
               file,
@@ -97,7 +88,7 @@ export const deploymentRules: readonly DiagnosticRule[] = [
                 "The literal Compose target does not match any declared stage alias in the selected Dockerfile.",
               evidence: [
                 {
-                  file: dockerfile,
+                  file: link.target.file,
                   detail: "The parsed FROM instructions define the available named stages.",
                 },
               ],
@@ -217,29 +208,68 @@ export const deploymentRules: readonly DiagnosticRule[] = [
     applies: (ctx) => workspacePackages(ctx).packages.length > 0,
     evaluate: (ctx) => {
       const { file: configFile, packages } = workspacePackages(ctx);
-      const names = new Set(packages.map(([, raw]) => record(raw)["name"]));
+      const graph = ctx.relationships;
+      const configuration = graph.component(
+        "workspace-config",
+        configFile,
+        "",
+        ctx.owner(configFile),
+      );
+      if (!configuration) return;
+      const names = new Map<string, Component[]>();
+      for (const [file, raw] of packages) {
+        const name = record(raw)["name"];
+        if (typeof name !== "string" || name.length > 214) continue;
+        const component = graph.component("package", file, "", ctx.owner(file));
+        if (!component) return;
+        const matches = names.get(name) ?? [];
+        matches.push(component);
+        names.set(name, matches);
+      }
       return packages.flatMap(([file, raw]) =>
         ["dependencies", "devDependencies"].flatMap((section) =>
-          Object.entries(record(record(raw)[section])).flatMap(([name, version]) =>
-            typeof version === "string" && /^workspace:[*^~]$/u.test(version) && !names.has(name)
+          Object.entries(record(record(raw)[section])).flatMap(([name, version]) => {
+            if (typeof version !== "string" || !/^workspace:[*^~]$/u.test(version)) return [];
+            const key = section + ":" + name;
+            const source = graph.component("dependency", file, key, ctx.owner(file));
+            if (!source) return [];
+            const matches = names.get(name) ?? [];
+            const state =
+              matches.length === 1 ? "resolved" : matches.length ? "ambiguous" : "unresolved";
+            const reason =
+              matches.length === 1
+                ? "observed"
+                : matches.length
+                  ? "multiple-candidates"
+                  : "missing-target";
+            const link = graph.relate(
+              "workspace-target",
+              source,
+              matches.length === 1 ? matches[0] : configuration,
+              state,
+              reason,
+              section,
+              matches.length > 1 ? matches : [],
+            );
+            return link?.reason === "missing-target" && link.target
               ? [
                   {
                     file,
-                    key: section + ":" + name,
+                    key,
                     potential: true,
                     detail:
                       "A name-based workspace dependency is absent from the inspected workspace package set.",
                     evidence: [
                       {
-                        file: configFile,
+                        file: link.target.file,
                         detail:
                           "The workspace configuration declares the inspected package patterns.",
                       },
                     ],
                   },
                 ]
-              : [],
-          ),
+              : [];
+          }),
         ),
       );
     },

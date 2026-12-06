@@ -44,12 +44,28 @@ function runtimeObservation(
   key?: string,
 ): Observation[] {
   const manifest = record(ctx.parsed.json.get(manifestFile));
-  if (!incompatibleNode(record(manifest["engines"])["node"], version)) return [];
+  const requirement = record(manifest["engines"])["node"];
+  if (typeof requirement !== "string" || version === undefined) return [];
+  const owner = ctx.owner(manifestFile);
+  const graph = ctx.relationships;
+  const source = graph.component("runtime-selection", file, key ?? "", owner);
+  const target = graph.component("runtime-requirement", manifestFile, "node", owner);
+  if (!source || !target) return [];
+  const incompatible = incompatibleNode(requirement, version);
+  const relation = graph.relate(
+    "selects-runtime",
+    source,
+    target,
+    incompatible ? "contradictory" : "resolved",
+    incompatible ? "incompatible" : "observed",
+    "node",
+  );
+  if (relation?.state !== "contradictory" || !relation.target) return [];
   return [
     {
       file,
       ...(key ? { key } : {}),
-      applicationFile: manifestFile,
+      applicationFile: relation.target.file,
       correlation: {
         key: JSON.stringify(["node-engine", manifestFile]),
         reason: "The affected runtime declarations conflict with the same npm engine requirement.",
@@ -57,7 +73,7 @@ function runtimeObservation(
       detail: "The literal Node.js version falls outside the supported manifest engine range.",
       evidence: [
         {
-          file: manifestFile,
+          file: relation.target.file,
           detail: "The associated npm manifest declares the Node.js engine requirement.",
         },
       ],
