@@ -36,13 +36,30 @@ export function diagnosticRulesReport(category?: string) {
   ]);
 }
 
+function ownershipLabel(finding: DiagnosticReport["findings"][number]): string | undefined {
+  const ownership = finding.ownership;
+  if (ownership && "id" in ownership) {
+    const label = { application: "Application", package: "Package", workspace: "Workspace" }[
+      ownership.kind
+    ];
+    return label + " " + ownership.id;
+  }
+  if (finding.application) return "Application " + finding.application;
+  if (ownership?.kind === "ambiguous") return "Ambiguous owner";
+  return undefined;
+}
+
 export function findingsReport(data: DiagnosticReport, filters: DiagnosticOptions = {}) {
   const findings = data.findings.filter(
     (item) =>
       (!filters.severity || filters.severity === item.severity) &&
       (!filters.rule || filters.rule.toUpperCase() === item.ruleId) &&
       (!filters.category || filters.category === item.category) &&
-      (!filters.app || filters.app === item.application),
+      (!filters.app ||
+        filters.app === item.application ||
+        (item.ownership &&
+          "relativePath" in item.ownership &&
+          filters.app.replaceAll("\\", "/") === item.ownership.relativePath)),
   );
   return report("Diagnostic summary", [
     {
@@ -65,9 +82,18 @@ export function findingsReport(data: DiagnosticReport, filters: DiagnosticOption
     },
     {
       label: "Findings",
-      rows: findings.map(
-        (item) =>
-          `${item.severity.toUpperCase()} · ${item.certainty} · ${item.id} · ${item.title} · ${item.location?.relativePath ?? ""}`,
+      rows: findings.map((item) =>
+        [
+          item.severity.toUpperCase(),
+          item.certainty,
+          item.id,
+          item.title,
+          item.location?.relativePath ?? "",
+          ownershipLabel(item),
+          item.service ? "Service " + item.service : undefined,
+        ]
+          .filter(Boolean)
+          .join(" · "),
       ),
     },
     { label: "Limitations", rows: data.limitations },
@@ -124,6 +150,7 @@ export function explainFinding(
       : "Finding unavailable. Use /issues to see finding IDs.";
   const [finding] = matches;
   if (!finding) return "Finding unavailable.";
+  const owner = ownershipLabel(finding);
   return report(finding.title, [
     ...(recommendationOnly
       ? []
@@ -134,7 +161,8 @@ export function explainFinding(
               finding.rootCause,
               finding.impact,
               ...(finding.expected ? [finding.expected] : []),
-              ...(finding.application ? [`Application · ${finding.application}`] : []),
+              ...(owner ? [owner] : []),
+              ...(finding.service ? ["Service " + finding.service] : []),
               ...(finding.scope ? [`Scope · ${finding.scope}`] : []),
               ...(finding.correlation ? [finding.correlation.reason] : []),
               ...finding.evidence.map(

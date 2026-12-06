@@ -13,6 +13,7 @@ import { applies, builtinRules, type DiagnosticRule, type Observation } from "./
 import type {
   DeploymentFinding,
   DiagnosticOptions,
+  DiagnosticOwnership,
   DiagnosticReport,
   DiagnosticRuleInfo,
   DiagnosticScope,
@@ -21,6 +22,7 @@ import type {
 export type {
   DeploymentFinding,
   DiagnosticOptions,
+  DiagnosticOwnership,
   DiagnosticOutcome,
   DiagnosticProgress,
   DiagnosticReport,
@@ -67,11 +69,18 @@ function clean(value: string): string {
   ).slice(0, 600);
 }
 
+function cleanOwnership(ownership: DiagnosticOwnership): DiagnosticOwnership {
+  return "id" in ownership
+    ? { ...ownership, id: clean(ownership.id), relativePath: clean(ownership.relativePath) }
+    : ownership;
+}
+
 function toFinding(
   rule: DiagnosticRule,
   candidate: Observation,
   scope: DiagnosticScope,
-  application?: string,
+  ownership: DiagnosticOwnership,
+  serviceOwnership: DiagnosticOwnership | undefined,
 ): DeploymentFinding {
   const location = {
     relativePath: clean(candidate.file),
@@ -104,7 +113,9 @@ function toFinding(
         location: { relativePath: clean(file) },
       })),
     ],
-    ...(application ? { application: clean(application) } : {}),
+    ...("id" in ownership ? { application: clean(ownership.id) } : {}),
+    ownership: cleanOwnership(ownership),
+    ...(serviceOwnership ? { serviceOwnership: cleanOwnership(serviceOwnership) } : {}),
     ...(candidate.service ? { service: clean(candidate.service) } : {}),
     recommendedAction: rule.recommendation,
     ...(candidate.expected ? { expected: clean(candidate.expected) } : {}),
@@ -217,18 +228,15 @@ export async function diagnoseWorkspace(
       result.status = "partial";
       result.limitations.push("Project discovery returned incomplete results.");
     }
+    ctx = new DiagnosticContext(snapshot, intelligence, options.scope, selected.has("SEC-002"));
     let appId: string | undefined;
     if (options.app) {
-      const apps = intelligence.applications.filter((app) =>
-        [app.id, app.name, app.relativePath].includes(options.app ?? ""),
-      );
-      if (apps.length !== 1)
+      appId = ctx.selectOwner(options.app);
+      if (!appId)
         throw new InvalidInputError(
           "Application selector must match exactly one discovered application.",
         );
-      appId = apps[0]?.id;
     }
-    ctx = new DiagnosticContext(snapshot, intelligence, options.scope, selected.has("SEC-002"));
     const unique = new Map<string, DeploymentFinding>();
     const groups = new Map<string, DeploymentFinding>();
     for (const [index, rule] of rules.entries()) {
@@ -268,10 +276,17 @@ export async function diagnoseWorkspace(
         for (const observation of observations) {
           if (!ctx.includes(observation.file, observation.containsKeyMaterial)) continue;
           inScope++;
-          const owner = ctx.owner(observation.applicationFile ?? observation.file);
-          if (appId && owner !== appId) continue;
+          const serviceOwnership = ctx.serviceOwnership(observation);
+          const ownership = ctx.ownership(observation, serviceOwnership);
+          if (appId && (!("id" in ownership) || ownership.id !== appId)) continue;
           matched++;
-          const finding = toFinding(rule, observation, ctx.scope(observation.file, owner), owner);
+          const finding = toFinding(
+            rule,
+            observation,
+            ctx.scope(observation.file),
+            ownership,
+            serviceOwnership,
+          );
           const relationship = observation.correlation;
           if (relationship) {
             const previous = groups.get(relationship.key);

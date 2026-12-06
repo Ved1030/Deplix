@@ -37,6 +37,10 @@ export interface DiagnosticProgress {
   ruleId?: string;
 }
 
+export type DiagnosticOwnership =
+  | { kind: "application" | "package" | "workspace"; id: string; relativePath: string }
+  | { kind: "ambiguous" | "unresolved" };
+
 export interface DeploymentFinding extends DiagnosticFinding {
   evidence: Array<DiagnosticEvidence & { kind?: "direct" | "correlated" }>;
   scope?: DiagnosticScope;
@@ -45,7 +49,11 @@ export interface DeploymentFinding extends DiagnosticFinding {
   certainty: "confirmed" | "potential" | "observation";
   rootCause: string;
   impact: string;
+  /** Legacy selector for the owning boundary, including a workspace coordinator. */
   application?: string;
+  ownership?: DiagnosticOwnership;
+  /** Resolution of the service target, separately from ownership of its configuration. */
+  serviceOwnership?: DiagnosticOwnership;
   service?: string;
   relatedFindings: string[];
   correlation?: { id: string; reason: string; confidence: number; sourceRuleIds: string[] };

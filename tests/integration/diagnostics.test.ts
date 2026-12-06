@@ -26,6 +26,117 @@ async function fixture(files: Record<string, string>, verify: (sdk: Deplix) => P
   }
 }
 
+// Independent ownership regression scenarios v1.0.0.
+describe("diagnostic ownership boundaries", () => {
+  const executable = '{"name":"observatory","scripts":{"start":"node index.js"}}';
+  const probe = builtinRules.find(({ id }) => id === "DEP-002")!;
+  const registry = new RuleRegistry([
+    {
+      ...probe,
+      applies: () => true,
+      evaluate: () => [
+        { file: "package.json", detail: "Root manifest" },
+        { file: "infra/nginx.conf", detail: "Shared infrastructure" },
+        { file: "package-lock.json", detail: "Shared lockfile" },
+        { file: "units/lens/optics/index.js", detail: "Nested package" },
+        { file: "compose.lens.yaml", service: "lens", detail: "Lens" },
+        { file: "compose.lens.yaml", service: "spare", detail: "Spare" },
+        { file: "compose.lens.yaml", service: "remote", detail: "Remote" },
+        {
+          file: "nginx.conf",
+          service: "lens",
+          detail: "Ambiguous definitions",
+          evidence: [
+            { file: "compose.lens.yaml", detail: "First" },
+            { file: "compose.control.yaml", detail: "Second" },
+          ],
+        },
+      ],
+    },
+  ]);
+
+  it("distinguishes shared infrastructure from root and nested executable applications", async () => {
+    await fixture(
+      {
+        "package.json": executable.replace("{", '{"workspaces":["units/*"],'),
+        "index.js": "console.log(1);",
+        "units/lens/package.json": executable,
+        "units/lens/index.js": "console.log(2);",
+        "units/lens/optics/package.json": '{"name":"optics","exports":"./index.js"}',
+        "nginx.conf": "events {}",
+        "infra/nginx.conf": "events {}",
+        "package-lock.json": '{"lockfileVersion":3}',
+        "compose.lens.yaml":
+          "services:\n  lens:\n    build: ./units/lens\n  spare:\n    build: ./units/lens\n  remote:\n    build: https://example.invalid/image\n",
+        "compose.control.yaml": "services:\n  lens:\n    build: .\n",
+      },
+      async (sdk) => {
+        const result = await diagnoseWorkspace(sdk.config, {}, registry);
+        const finding = (description: string) =>
+          result.findings.find((item) => item.description === description);
+        expect(finding("Root manifest")?.ownership).toMatchObject({
+          kind: "application",
+          relativePath: ".",
+        });
+        expect(finding("Shared infrastructure")?.ownership).toEqual({
+          kind: "workspace",
+          id: "root",
+          relativePath: ".",
+        });
+        expect(finding("Shared lockfile")?.ownership).toMatchObject({ kind: "workspace" });
+        expect(finding("Nested package")?.ownership).toMatchObject({
+          kind: "package",
+          relativePath: "units/lens/optics",
+        });
+        for (const service of ["Lens", "Spare"])
+          expect(finding(service)?.serviceOwnership).toMatchObject({
+            kind: "application",
+            relativePath: "units/lens",
+          });
+        expect(finding("Remote")?.serviceOwnership).toEqual({ kind: "unresolved" });
+        expect(finding("Ambiguous definitions")?.serviceOwnership).toEqual({ kind: "ambiguous" });
+        const filtered = await diagnoseWorkspace(sdk.config, { app: "units\\lens" }, registry);
+        expect(filtered.findings.map(({ service }) => service).sort()).toEqual(["lens", "spare"]);
+        await expect(
+          diagnoseWorkspace(sdk.config, { app: "observatory" }, registry),
+        ).rejects.toThrow("must match exactly one");
+      },
+    );
+  });
+
+  it("isolates coordinator, standalone and unresolved ownership across diagnoses", async () => {
+    await fixture(
+      {
+        "package.json": '{"private":true,"workspaces":["modules/*"]}',
+        "modules/ephemeris/package.json": '{"name":"ephemeris"}',
+      },
+      async (coordinator) => {
+        await fixture(
+          { "package.json": executable, "index.js": "console.log(1)" },
+          async (standalone) => {
+            const [workspace, app] = await Promise.all([
+              diagnoseWorkspace(coordinator.config, { app: "." }, registry),
+              diagnoseWorkspace(standalone.config, {}, registry),
+            ]);
+            const root = (result: typeof workspace) =>
+              result.findings.find(({ description }) => description === "Root manifest")?.ownership;
+            expect(root(workspace)).toEqual({ kind: "workspace", id: "root", relativePath: "." });
+            expect(root(app)).toEqual({ kind: "application", id: "root", relativePath: "." });
+            const fresh = await diagnoseWorkspace(coordinator.config, {}, registry);
+            expect(root(fresh)).toEqual(root(workspace));
+          },
+        );
+      },
+    );
+    await fixture({ "notes.txt": "no manifest" }, async (sdk) => {
+      const result = await diagnoseWorkspace(sdk.config, {}, registry);
+      const finding = result.findings.find(({ description }) => description === "Root manifest");
+      expect(finding?.ownership).toEqual({ kind: "unresolved" });
+      expect(finding?.application).toBeUndefined();
+    });
+  });
+});
+
 describe("deployment diagnostics", () => {
   it("reports an all-excluded custom import resolution as unavailable", async () => {
     await fixture(

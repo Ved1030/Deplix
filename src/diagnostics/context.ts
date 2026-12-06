@@ -4,7 +4,13 @@ import { safeReadText } from "../utils/fs.js";
 import { assertWithinProject } from "../utils/paths.js";
 import type { ProjectIntelligence, DetectorContext } from "../scanner/types/index.js";
 import { diagnosticScope, isProductionScope } from "./scope.js";
-import type { DiagnosticOptions, DiagnosticRuleReads, DiagnosticScope } from "./types.js";
+import type {
+  DiagnosticOptions,
+  DiagnosticOwnership,
+  DiagnosticRuleReads,
+  DiagnosticScope,
+} from "./types.js";
+import type { Observation } from "./rules.js";
 import { RelationshipIndex } from "./relationships.js";
 
 export function record(value: unknown): Record<string, unknown> {
@@ -42,7 +48,15 @@ export class DiagnosticContext {
   private readonly ruleFiles = new Map<string, ReadStatus>();
   private requests = 0;
   private cached = 0;
-  private readonly applications;
+  private readonly applications: ProjectIntelligence["applications"];
+  private readonly boundaries = new Map<string, DiagnosticOwnership>();
+  private readonly fileOwners = new Map<string, DiagnosticOwnership>();
+  private readonly workspaceOwner: DiagnosticOwnership = {
+    kind: "workspace",
+    id: "root",
+    relativePath: ".",
+  };
+  private readonly workspace: boolean;
   private readonly explicitlyDeployed = new Set<string>();
   supplementalBytesRead = 0;
 
@@ -62,9 +76,60 @@ export class DiagnosticContext {
       [...this.entries.values()].some(
         (entry) => !entry.isDirectory && /\.(?:[cm]?[jt]sx?|py)$/u.test(entry.relativePath),
       );
-    this.applications = [...intelligence.applications].sort(
-      (left, right) => right.relativePath.length - left.relativePath.length,
-    );
+    this.applications = intelligence.applications;
+    const workspaces = record(this.parsed.json.get("package.json"))["workspaces"];
+    this.workspace =
+      Array.isArray(workspaces) ||
+      Array.isArray(record(workspaces)["packages"]) ||
+      this.entries.has("pnpm-workspace.yaml") ||
+      this.applications.some(({ type }) => type === "workspace-coordinator");
+    for (const entry of this.entries.values()) {
+      const file = entry.relativePath;
+      if (entry.isDirectory || !/(?:^|\/)(?:package\.json|pyproject\.toml)$/u.test(file)) continue;
+      const root = posix.dirname(file);
+      this.boundaries.set(root, {
+        kind: "package",
+        id: root === "." ? "root" : root,
+        relativePath: root,
+      });
+    }
+    const usedIds = new Set<string>();
+    const duplicateIds = new Set<string>();
+    if (this.workspace && !this.applications.some(({ relativePath }) => relativePath === "."))
+      usedIds.add("root");
+    for (const { id } of this.applications) {
+      if (usedIds.has(id)) duplicateIds.add(id);
+      usedIds.add(id);
+    }
+    for (const { id, type, relativePath: scannerPath } of this.applications) {
+      const relativePath = posix.normalize(scannerPath.replaceAll("\\", "/"));
+      const kind =
+        type === "workspace-coordinator"
+          ? "workspace"
+          : type === "shared-package" || type === "library" || type === "sdk"
+            ? "package"
+            : "application";
+      this.boundaries.set(relativePath, {
+        kind,
+        id: duplicateIds.has(id) && relativePath !== "." ? "./" + relativePath : id,
+        relativePath,
+      });
+    }
+    if (this.workspace) {
+      const manifest = record(this.parsed.json.get("package.json"));
+      const start = record(manifest["scripts"])["start"];
+      const entry =
+        typeof start === "string"
+          ? /^(?:node|python[23]?)\s+([\w./-]+)(?:\s|$)/u.exec(start)?.[1]
+          : undefined;
+      const startupFile = literalPath(".", entry);
+      const root = this.boundaries.get(".");
+      if (startupFile && this.entries.get(startupFile)?.isDirectory === false) {
+        this.boundaries.set(".", { kind: "application", id: "root", relativePath: "." });
+      } else if (!root || !this.applications.some(({ relativePath }) => relativePath === ".")) {
+        this.boundaries.set(".", this.workspaceOwner);
+      }
+    }
     for (const [file, compose] of this.parsed.compose) {
       if (!isProductionScope(diagnosticScope(file))) continue;
       for (const raw of Object.values(compose.services)) {
@@ -115,9 +180,99 @@ export class DiagnosticContext {
   }
 
   owner(file: string): string | undefined {
-    return this.applications.find(
-      ({ relativePath }) => relativePath === "." || file.startsWith(relativePath + "/"),
-    )?.id;
+    const owner = this.fileOwner(file);
+    return "id" in owner ? owner.id : undefined;
+  }
+
+  private fileOwner(file: string): DiagnosticOwnership {
+    const path = posix.normalize(file.replaceAll("\\", "/"));
+    if (posix.isAbsolute(path) || /^(?:[a-z]:|\.\.(?:\/|$))/iu.test(path))
+      return { kind: "unresolved" };
+    const cached = this.fileOwners.get(path);
+    if (cached) return cached;
+    let root = posix.dirname(path);
+    let owner = this.boundaries.get(root);
+    while (!owner && root !== ".") {
+      root = posix.dirname(root);
+      owner = this.boundaries.get(root);
+    }
+    const scope = diagnosticScope(path);
+    const sharedConfiguration =
+      scope === "infrastructure" ||
+      scope === "deployment" ||
+      /^(?:package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|yarn\.lock|bun\.lockb?)$/u.test(
+        path,
+      ) ||
+      Array.isArray(record(this.parsed.json.get(path))["references"]);
+    const resolved =
+      this.workspace && root === "." && sharedConfiguration
+        ? this.workspaceOwner
+        : (owner ?? { kind: "unresolved" });
+    this.fileOwners.set(path, resolved);
+    return resolved;
+  }
+
+  selectOwner(selector: string): string | undefined {
+    const path = posix.normalize(selector.replaceAll("\\", "/"));
+    const matches = [...this.boundaries.values()].filter(
+      (boundary) =>
+        "id" in boundary &&
+        (boundary.id === selector ||
+          boundary.relativePath === path ||
+          this.applications.some(
+            (app) =>
+              app.relativePath.replaceAll("\\", "/") === boundary.relativePath &&
+              app.name === selector,
+          ) ||
+          record(this.parsed.json.get(posix.join(boundary.relativePath, "package.json")))[
+            "name"
+          ] === selector),
+    );
+    const owner = matches.length === 1 ? matches[0] : undefined;
+    return owner && "id" in owner ? owner.id : undefined;
+  }
+
+  ownership(
+    observation: Observation,
+    target = this.serviceOwnership(observation),
+  ): DiagnosticOwnership {
+    return target && "id" in target
+      ? target
+      : this.fileOwner(observation.applicationFile ?? observation.file);
+  }
+
+  serviceOwnership({
+    applicationFile,
+    file,
+    service,
+    evidence,
+  }: Observation): DiagnosticOwnership | undefined {
+    if (service) {
+      const sources = this.parsed.compose.has(file)
+        ? [file]
+        : [...new Set(evidence?.map((item) => item.file))];
+      const definitions = sources.flatMap((path) => {
+        const services = this.parsed.compose.get(path)?.services;
+        return services && Object.hasOwn(services, service)
+          ? [{ path, value: services[service] }]
+          : [];
+      });
+      if (definitions.length > 1) return { kind: "ambiguous" };
+      const definition = definitions[0];
+      if (applicationFile) return this.fileOwner(applicationFile);
+      if (definition) {
+        const build = record(definition.value)["build"];
+        if (build !== undefined) {
+          const root = literalPath(
+            posix.dirname(definition.path),
+            typeof build === "string" ? build : (record(build)["context"] ?? "."),
+          );
+          return (root && this.boundaries.get(root)) || { kind: "unresolved" };
+        }
+      }
+      return { kind: "unresolved" };
+    }
+    return undefined;
   }
 
   scope(file: string, owner = this.owner(file)): DiagnosticScope {

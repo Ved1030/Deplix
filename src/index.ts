@@ -7,6 +7,7 @@ export {
   type DiagnosticOutcome,
   type DiagnosticRuleInfo,
   type DiagnosticScope,
+  type DiagnosticOwnership,
   type DeploymentFinding,
 } from "./diagnostics/index.js";
 
