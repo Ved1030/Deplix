@@ -1,0 +1,668 @@
+{
+  "version": "1.0.0",
+  "scenarios": [
+    {
+      "id": "builtin-reexport",
+      "technology": "Node.js",
+      "kind": "healthy",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\"}",
+        "app.mjs": "export { readFile } from 'node:fs/promises';"
+      },
+      "split": "reserved",
+      "behavior": "builtin reexport",
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DEP-004", "DEP-005", "DEP-006", "DEP-007"],
+      "unsupported": []
+    },
+    {
+      "id": "scoped-declared-subpath",
+      "technology": "Node.js",
+      "kind": "healthy",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\",\"dependencies\":{\"@orbit/geometry\":\"^2\"}}",
+        "app.mjs": "import '@orbit/geometry/parser';"
+      },
+      "split": "reserved",
+      "behavior": "scoped declared subpath",
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DEP-004", "DEP-005", "DEP-006", "DEP-007"],
+      "unsupported": []
+    },
+    {
+      "id": "literal-dynamic-dependency",
+      "technology": "Node.js",
+      "kind": "broken",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\"}",
+        "app.mjs": "const mod = import('orbit-geometry');"
+      },
+      "split": "reserved",
+      "behavior": "literal dynamic dependency",
+      "faults": [
+        {
+          "rule": "DEP-005",
+          "file": "app.mjs",
+          "why": "literal dynamic dependency",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["app.mjs", "package.json"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "computed-dynamic",
+      "technology": "Node.js",
+      "kind": "ambiguous",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\"}",
+        "app.mjs": "const mod = import(process.env.MODULE);"
+      },
+      "split": "reserved",
+      "behavior": "computed dynamic",
+      "faults": [],
+      "statuses": {
+        "DEP-005": "unavailable"
+      },
+      "forbidden": ["DEP-004", "DEP-005", "DEP-006", "DEP-007"],
+      "unsupported": []
+    },
+    {
+      "id": "static-external-reexport",
+      "technology": "Node.js",
+      "kind": "broken",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\"}",
+        "app.mjs": "export * from 'orbit-bridge';"
+      },
+      "split": "reserved",
+      "behavior": "static external reexport",
+      "faults": [
+        {
+          "rule": "DEP-005",
+          "file": "app.mjs",
+          "why": "static external reexport",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["app.mjs", "package.json"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "optional-installed-unknown",
+      "technology": "Node.js",
+      "kind": "healthy",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\",\"optionalDependencies\":{\"orbit-probe\":\"^1\"}}",
+        "app.mjs": "import 'orbit-probe';"
+      },
+      "split": "reserved",
+      "behavior": "optional installed unknown",
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DEP-004", "DEP-005", "DEP-006", "DEP-007"],
+      "unsupported": []
+    },
+    {
+      "id": "peer-installed-unknown",
+      "technology": "React",
+      "kind": "healthy",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\",\"peerDependencies\":{\"react\":\">=18\"}}",
+        "app.mjs": "import 'react';"
+      },
+      "split": "reserved",
+      "behavior": "peer installed unknown",
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DEP-004", "DEP-005", "DEP-006", "DEP-007"],
+      "unsupported": []
+    },
+    {
+      "id": "npm-alias",
+      "technology": "Node.js",
+      "kind": "healthy",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\",\"dependencies\":{\"orbit-ui\":\"npm:@orbit/ui@^2\"}}",
+        "app.mjs": "import 'orbit-ui/theme';"
+      },
+      "split": "reserved",
+      "behavior": "npm alias",
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DEP-004", "DEP-005", "DEP-006", "DEP-007"],
+      "unsupported": []
+    },
+    {
+      "id": "commonjs-static",
+      "technology": "Node.js",
+      "kind": "broken",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\"}",
+        "main.cjs": "const scanner = require('orbit-scanner');"
+      },
+      "split": "reserved",
+      "behavior": "commonjs static",
+      "faults": [
+        {
+          "rule": "DEP-005",
+          "file": "main.cjs",
+          "why": "commonjs static",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["main.cjs", "package.json"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "commonjs-relative-extension",
+      "technology": "Node.js",
+      "kind": "healthy",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"commonjs\"}",
+        "main.cjs": "const model = require('./ledger');",
+        "ledger.js": "module.exports = 1;"
+      },
+      "split": "reserved",
+      "behavior": "commonjs relative extension",
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DEP-004", "DEP-005", "DEP-006", "DEP-007"],
+      "unsupported": []
+    },
+    {
+      "id": "esm-relative-file-missing",
+      "technology": "Node.js",
+      "kind": "broken",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\"}",
+        "app.mjs": "import './missing.mjs';"
+      },
+      "split": "reserved",
+      "behavior": "esm relative file missing",
+      "faults": [
+        {
+          "rule": "DEP-006",
+          "file": "app.mjs",
+          "why": "esm relative file missing",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["app.mjs"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "esm-relative-present",
+      "technology": "Node.js",
+      "kind": "healthy",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\"}",
+        "app.mjs": "import './ledger.js';",
+        "ledger.js": "export const id = 1;"
+      },
+      "split": "reserved",
+      "behavior": "esm relative present",
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DEP-004", "DEP-005", "DEP-006", "DEP-007"],
+      "unsupported": []
+    },
+    {
+      "id": "typescript-type-only",
+      "technology": "TypeScript",
+      "kind": "healthy",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\"}",
+        "main.ts": "import type { Entry } from 'not-runtime';"
+      },
+      "split": "reserved",
+      "behavior": "typescript type only",
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DEP-004", "DEP-005", "DEP-006", "DEP-007"],
+      "unsupported": []
+    },
+    {
+      "id": "typescript-mixed-binding",
+      "technology": "TypeScript",
+      "kind": "broken",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\"}",
+        "main.ts": "import { type Entry, scan } from 'runtime-library';"
+      },
+      "split": "reserved",
+      "behavior": "typescript mixed binding",
+      "faults": [
+        {
+          "rule": "DEP-005",
+          "file": "main.ts",
+          "why": "typescript mixed binding",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["main.ts", "package.json"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "typescript-path-healthy",
+      "technology": "TypeScript",
+      "kind": "healthy",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\"}",
+        "main.ts": "import { value } from 'model/ledger';",
+        "tsconfig.json": "{\"compilerOptions\":{\"paths\":{\"model/*\":[\"./src/*\"]}}}",
+        "src/ledger.ts": "export const value = 1;"
+      },
+      "split": "reserved",
+      "behavior": "typescript path healthy",
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DEP-004", "DEP-005", "DEP-006", "DEP-007"],
+      "unsupported": []
+    },
+    {
+      "id": "typescript-path-missing",
+      "technology": "TypeScript",
+      "kind": "broken",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\"}",
+        "main.ts": "import { value } from 'model/ledger';",
+        "tsconfig.json": "{\"compilerOptions\":{\"paths\":{\"model/*\":[\"./src/*\"]}}}"
+      },
+      "split": "reserved",
+      "behavior": "typescript path missing",
+      "faults": [
+        {
+          "rule": "DEP-006",
+          "file": "main.ts",
+          "why": "typescript path missing",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["main.ts", "tsconfig.json"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "typescript-base-url",
+      "technology": "TypeScript",
+      "kind": "healthy",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\"}",
+        "main.ts": "import 'models/ledger';",
+        "tsconfig.json": "{\"compilerOptions\":{\"baseUrl\":\"./src\"}}",
+        "src/models/ledger.ts": "export const id = 1;"
+      },
+      "split": "reserved",
+      "behavior": "typescript base url",
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DEP-004", "DEP-005", "DEP-006", "DEP-007"],
+      "unsupported": []
+    },
+    {
+      "id": "typescript-local-inheritance",
+      "technology": "TypeScript",
+      "kind": "healthy",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\"}",
+        "main.ts": "import 'model/ledger';",
+        "tsconfig.json": "{\"extends\":\"./config/tsconfig.shared.json\"}",
+        "config/tsconfig.shared.json": "{\"compilerOptions\":{\"paths\":{\"model/*\":[\"../src/*\"]}}}",
+        "src/ledger.ts": "export const id = 1;"
+      },
+      "split": "reserved",
+      "behavior": "typescript local inheritance",
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DEP-004", "DEP-005", "DEP-006", "DEP-007"],
+      "unsupported": []
+    },
+    {
+      "id": "typescript-cycle",
+      "technology": "TypeScript",
+      "kind": "ambiguous",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\"}",
+        "main.ts": "import 'model/ledger';",
+        "tsconfig.json": "{\"extends\":\"./tsconfig.json\"}"
+      },
+      "split": "reserved",
+      "behavior": "typescript cycle",
+      "faults": [],
+      "statuses": {
+        "DEP-005": "unavailable"
+      },
+      "forbidden": ["DEP-004", "DEP-005", "DEP-006", "DEP-007"],
+      "unsupported": []
+    },
+    {
+      "id": "next-alias-healthy",
+      "technology": "Next.js",
+      "kind": "healthy",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\",\"dependencies\":{\"next\":\"^15\"}}",
+        "main.tsx": "import { value } from '@/ledger';",
+        "tsconfig.json": "{\"compilerOptions\":{\"paths\":{\"@/*\":[\"./src/*\"]}}}",
+        "src/ledger.ts": "export const value = 1;"
+      },
+      "split": "reserved",
+      "behavior": "next alias healthy",
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DEP-004", "DEP-005", "DEP-006", "DEP-007"],
+      "unsupported": []
+    },
+    {
+      "id": "next-normal-missing",
+      "technology": "Next.js",
+      "kind": "broken",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\",\"dependencies\":{\"next\":\"^15\"}}",
+        "main.tsx": "import 'orbit-missing';"
+      },
+      "split": "reserved",
+      "behavior": "next normal missing",
+      "faults": [
+        {
+          "rule": "DEP-005",
+          "file": "main.tsx",
+          "why": "next normal missing",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["main.tsx", "package.json"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "next-framework-generated",
+      "technology": "Next.js",
+      "kind": "healthy",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\",\"dependencies\":{\"next\":\"^15\"}}",
+        "main.tsx": "import type { Route } from 'next';"
+      },
+      "split": "reserved",
+      "behavior": "next framework generated",
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DEP-004", "DEP-005", "DEP-006", "DEP-007"],
+      "unsupported": []
+    },
+    {
+      "id": "vite-static-alias-healthy",
+      "technology": "Vite",
+      "kind": "healthy",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\",\"devDependencies\":{\"vite\":\"^6\"}}",
+        "main.tsx": "import 'model/ledger';",
+        "vite.config.ts": "export default { resolve: { alias: { model: './src' } } };",
+        "src/ledger.ts": "export const id = 1;"
+      },
+      "split": "reserved",
+      "behavior": "vite static alias healthy",
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DEP-004", "DEP-005", "DEP-006", "DEP-007"],
+      "unsupported": []
+    },
+    {
+      "id": "vite-standard-virtual",
+      "technology": "Vite",
+      "kind": "healthy",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\",\"devDependencies\":{\"vite\":\"^6\"}}",
+        "app.mjs": "import '/@vite/client';"
+      },
+      "split": "reserved",
+      "behavior": "vite standard virtual",
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DEP-004", "DEP-005", "DEP-006", "DEP-007"],
+      "unsupported": []
+    },
+    {
+      "id": "vite-plugin-virtual-unknown",
+      "technology": "Vite",
+      "kind": "ambiguous",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\",\"devDependencies\":{\"vite\":\"^6\"}}",
+        "app.mjs": "import 'virtual:orbits';"
+      },
+      "split": "reserved",
+      "behavior": "vite plugin virtual unknown",
+      "faults": [],
+      "statuses": {
+        "DEP-005": "unavailable"
+      },
+      "forbidden": ["DEP-004", "DEP-005", "DEP-006", "DEP-007"],
+      "unsupported": []
+    },
+    {
+      "id": "vite-alias-and-unrelated-fault",
+      "technology": "Vite",
+      "kind": "broken",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\",\"devDependencies\":{\"vite\":\"^6\"}}",
+        "main.tsx": "import 'model/ledger';\nimport 'orbit-missing';",
+        "vite.config.ts": "export default { resolve: { alias: { model: './src' } } };",
+        "src/ledger.ts": "export const id = 1;"
+      },
+      "split": "reserved",
+      "behavior": "vite alias and unrelated fault",
+      "faults": [
+        {
+          "rule": "DEP-005",
+          "file": "main.tsx",
+          "why": "vite alias and unrelated fault",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["main.tsx", "package.json"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "private-imports-exact",
+      "technology": "Node.js",
+      "kind": "healthy",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\",\"imports\":{\"#ledger\":\"./ledger.js\"}}",
+        "app.mjs": "import '#ledger';",
+        "ledger.js": "export const id = 1;"
+      },
+      "split": "reserved",
+      "behavior": "private imports exact",
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DEP-004", "DEP-005", "DEP-006", "DEP-007"],
+      "unsupported": []
+    },
+    {
+      "id": "private-imports-blocked",
+      "technology": "Node.js",
+      "kind": "broken",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\",\"imports\":{\"#ledger\":null}}",
+        "app.mjs": "import '#ledger';"
+      },
+      "split": "reserved",
+      "behavior": "private imports blocked",
+      "faults": [
+        {
+          "rule": "DEP-006",
+          "file": "app.mjs",
+          "why": "private imports blocked",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["app.mjs", "package.json"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "workspace-exports-private",
+      "technology": "workspace",
+      "kind": "broken",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\",\"workspaces\":[\"packages/*\"]}",
+        "packages/client/package.json": "{\"name\":\"client\",\"type\":\"module\",\"dependencies\":{\"ledger\":\"workspace:*\"}}",
+        "packages/client/start.mjs": "import 'ledger/private';",
+        "packages/ledger/package.json": "{\"name\":\"ledger\",\"type\":\"module\",\"version\":\"1.2.0\",\"exports\":\"./public.js\"}",
+        "packages/ledger/public.js": "export const id = 1;",
+        "packages/ledger/parts/a.js": "export const id = 1;"
+      },
+      "split": "reserved",
+      "behavior": "workspace exports private",
+      "faults": [
+        {
+          "rule": "DEP-006",
+          "file": "packages/client/start.mjs",
+          "why": "workspace exports private",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "packages-client",
+          "service": null,
+          "evidence": ["packages/client/start.mjs", "packages/ledger/package.json"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "workspace-exports-wildcard",
+      "technology": "workspace",
+      "kind": "healthy",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\",\"workspaces\":[\"packages/*\"]}",
+        "packages/client/package.json": "{\"name\":\"client\",\"type\":\"module\",\"dependencies\":{\"ledger\":\"workspace:*\"}}",
+        "packages/client/start.mjs": "import 'ledger/parts/a';",
+        "packages/ledger/package.json": "{\"name\":\"ledger\",\"type\":\"module\",\"version\":\"1.2.0\",\"exports\":{\"./parts/*\":\"./parts/*.js\"}}",
+        "packages/ledger/public.js": "export const id = 1;",
+        "packages/ledger/parts/a.js": "export const id = 1;"
+      },
+      "split": "reserved",
+      "behavior": "workspace exports wildcard",
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DEP-004", "DEP-005", "DEP-006", "DEP-007"],
+      "unsupported": []
+    },
+    {
+      "id": "workspace-exports-conditions",
+      "technology": "workspace",
+      "kind": "healthy",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\",\"workspaces\":[\"packages/*\"]}",
+        "packages/client/package.json": "{\"name\":\"client\",\"type\":\"module\",\"dependencies\":{\"ledger\":\"workspace:*\"}}",
+        "packages/client/start.mjs": "import 'ledger';",
+        "packages/ledger/package.json": "{\"name\":\"ledger\",\"type\":\"module\",\"version\":\"1.2.0\",\"exports\":{\".\":{\"import\":\"./public.js\",\"require\":\"./missing.cjs\"}}}",
+        "packages/ledger/public.js": "export const id = 1;",
+        "packages/ledger/parts/a.js": "export const id = 1;"
+      },
+      "split": "reserved",
+      "behavior": "workspace exports conditions",
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DEP-004", "DEP-005", "DEP-006", "DEP-007"],
+      "unsupported": []
+    },
+    {
+      "id": "workspace-exports-target-missing",
+      "technology": "workspace",
+      "kind": "broken",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\",\"workspaces\":[\"packages/*\"]}",
+        "packages/client/package.json": "{\"name\":\"client\",\"type\":\"module\",\"dependencies\":{\"ledger\":\"workspace:*\"}}",
+        "packages/client/start.mjs": "import 'ledger';",
+        "packages/ledger/package.json": "{\"name\":\"ledger\",\"type\":\"module\",\"version\":\"1.2.0\",\"exports\":\"./missing.js\"}",
+        "packages/ledger/public.js": "export const id = 1;",
+        "packages/ledger/parts/a.js": "export const id = 1;"
+      },
+      "split": "reserved",
+      "behavior": "workspace exports target missing",
+      "faults": [
+        {
+          "rule": "DEP-006",
+          "file": "packages/client/start.mjs",
+          "why": "workspace exports target missing",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "packages-client",
+          "service": null,
+          "evidence": ["packages/client/start.mjs", "packages/ledger/package.json"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "workspace-duplicate-name",
+      "technology": "workspace",
+      "kind": "ambiguous",
+      "files": {
+        "package.json": "{\"name\":\"constellation\",\"type\":\"module\",\"workspaces\":[\"packages/*\"]}",
+        "packages/client/package.json": "{\"name\":\"client\",\"type\":\"module\",\"dependencies\":{\"ledger\":\"workspace:*\"}}",
+        "packages/client/start.mjs": "import 'ledger';",
+        "packages/ledger/package.json": "{\"name\":\"ledger\",\"type\":\"module\",\"version\":\"1.2.0\",\"exports\":\"./public.js\"}",
+        "packages/ledger/public.js": "export const id = 1;",
+        "packages/ledger/parts/a.js": "export const id = 1;",
+        "packages/shadow/package.json": "{\"name\":\"ledger\",\"type\":\"module\",\"exports\":\"./public.js\"}"
+      },
+      "split": "reserved",
+      "behavior": "workspace duplicate name",
+      "faults": [],
+      "statuses": {
+        "DEP-005": "unavailable"
+      },
+      "forbidden": ["DEP-004", "DEP-005", "DEP-006", "DEP-007"],
+      "unsupported": []
+    }
+  ]
+}

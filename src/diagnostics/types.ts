@@ -67,6 +67,7 @@ export interface DiagnosticRuleInfo extends DiagnosticRuleMetadata {
 export interface DiagnosticOutcome {
   ruleId: string;
   reads?: DiagnosticRuleReads;
+  sourceResolution?: DiagnosticSourceResolution;
   /** In-scope observations before root-cause grouping. */
   observationCount?: number;
   partial?: true;
@@ -80,6 +81,17 @@ export interface DiagnosticOutcome {
     | "read-limit"
     | "execution"
     | "unsupported-syntax";
+}
+
+export interface DiagnosticSourceResolution {
+  candidates: number;
+  inspected: number;
+  excluded: number;
+  resolved: number;
+  missing: number;
+  ambiguous: number;
+  unsupported: number;
+  incomplete: number;
 }
 
 export interface DiagnosticRuleReads {

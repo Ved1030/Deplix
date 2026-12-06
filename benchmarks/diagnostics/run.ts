@@ -10,16 +10,40 @@ import {
   type Scenario,
 } from "./corpus.js";
 import { correctedCorpus, correctedVersion } from "./correction.js";
-import { evaluate, metrics } from "./evaluator.js";
+import { assessScenario, summarizeSupported } from "./evaluator.js";
+import { sourceTransitions } from "./source-v1/transitions.js";
 
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
 const args = process.argv.slice(2);
 const initial = args.includes("--initial");
-const corpus = initial ? initialCorpus : correctedCorpus;
-const corpusVersion = initial ? initialVersion : correctedVersion;
+const source = args.includes("--source-v1");
+const transitions = args.includes("--source-transitions");
+const annotated = source
+  ? (JSON.parse(
+      await readFile(new URL("./source-v1/ground-truth.json", import.meta.url), "utf8"),
+    ) as { version: string; scenarios: Scenario[] })
+  : undefined;
+// Cross-check transitions on the exact same fixture without changing the frozen score.
+const transitionById = new Map(sourceTransitions.map((scenario) => [scenario.id, scenario]));
+const corpus = transitions
+  ? sourceTransitions
+  : (annotated?.scenarios ?? (initial ? initialCorpus : correctedCorpus));
+const corpusVersion = transitions
+  ? "source-transitions-1.0.0"
+  : annotated
+    ? "source-" + annotated.version
+    : initial
+      ? initialVersion
+      : correctedVersion;
 const groundTruthSha256 = digest(JSON.stringify(corpus));
 const lock = new URL(
-  initial ? "./ground-truth.sha256" : "./ground-truth-1.0.1.sha256",
+  transitions
+    ? "./source-v1/transitions.sha256"
+    : source
+      ? "./source-v1/ground-truth.sha256"
+      : initial
+        ? "./ground-truth.sha256"
+        : "./ground-truth-1.0.1.sha256",
   import.meta.url,
 );
 if (args[0] === "--hash") {
@@ -28,6 +52,14 @@ if (args[0] === "--hash") {
 }
 if ((await readFile(lock, "utf8")).trim() !== groundTruthSha256)
   throw new Error("Ground truth hash mismatch.");
+const transitionGroundTruthSha256 = digest(JSON.stringify(sourceTransitions));
+if (
+  !source &&
+  !transitions &&
+  (await readFile(new URL("./source-v1/transitions.sha256", import.meta.url), "utf8")).trim() !==
+    transitionGroundTruthSha256
+)
+  throw new Error("Capability transition ground truth hash mismatch.");
 const flag = (name: string) => args[args.indexOf(name) + 1];
 const scenarioId = args.includes("--scenario") ? flag("--scenario") : undefined;
 const output = args.includes("--output") ? flag("--output") : undefined;
@@ -37,15 +69,17 @@ const rules = listDiagnosticRules();
 if (!selected.length || new Set(corpus.map(({ id }) => id)).size !== corpus.length)
   throw new Error("Invalid scenario selection or duplicate scenario ID.");
 if (
-  corpus.length < 60 ||
-  corpus.filter(({ kind }) => kind === "healthy").length < 20 ||
-  corpus.filter(({ kind }) => kind === "ambiguous").length < 10 ||
-  corpus.reduce((n, row) => n + row.faults.length, 0) < 100 ||
-  rules.some(
-    ({ id }) =>
-      !corpus.some(({ faults }) => faults.some(({ rule }) => rule === id)) ||
-      !corpus.some(({ kind, forbidden }) => kind === "healthy" && forbidden.includes(id)),
-  )
+  !source &&
+  !transitions &&
+  (corpus.length < 60 ||
+    corpus.filter(({ kind }) => kind === "healthy").length < 20 ||
+    corpus.filter(({ kind }) => kind === "ambiguous").length < 10 ||
+    corpus.reduce((n, row) => n + row.faults.length, 0) < 100 ||
+    rules.some(
+      ({ id }) =>
+        !corpus.some(({ faults }) => faults.some(({ rule }) => rule === id)) ||
+        !corpus.some(({ kind, forbidden }) => kind === "healthy" && forbidden.includes(id)),
+    ))
 )
   throw new Error("Corpus coverage requirements were not met.");
 
@@ -92,7 +126,15 @@ async function run(scenario: Scenario) {
     const after = digest(JSON.stringify(await fileSet(root)));
     if (before !== after || report.statistics.filesModified !== 0)
       throw new Error("Diagnosis modified a fixture.");
-    const evaluation = evaluate(scenario, report);
+    const candidate = source || transitions ? undefined : transitionById.get(scenario.id);
+    const { frozen: evaluation, transition } = assessScenario(
+      scenario,
+      report,
+      candidate &&
+        digest(JSON.stringify(candidate.files)) === digest(JSON.stringify(scenario.files))
+        ? candidate
+        : undefined,
+    );
     const projection = ({
       id,
       ruleId,
@@ -118,6 +160,11 @@ async function run(scenario: Scenario) {
       certainty,
       groups: correlation?.sourceRuleIds,
     });
+    const projectEvaluation = (evaluated: typeof evaluation) => ({
+      ...evaluated,
+      falsePositives: evaluated.falsePositives.map(projection),
+      forbidden: evaluated.forbidden.map(projection),
+    });
     return {
       id: scenario.id,
       technology: scenario.technology,
@@ -127,15 +174,15 @@ async function run(scenario: Scenario) {
       durationMs,
       fixtureSha256: before,
       filesModified: report.statistics.filesModified,
-      outcomes: report.outcomes.map(({ ruleId, status, reasonCode }) => ({
+      outcomes: report.outcomes.map(({ ruleId, status, reasonCode, sourceResolution }) => ({
         ruleId,
         status,
         reasonCode,
+        ...(sourceResolution ? { sourceResolution } : {}),
       })),
       findings: report.findings.map(projection),
-      ...evaluation,
-      falsePositives: evaluation.falsePositives.map(projection),
-      forbidden: evaluation.forbidden.map(projection),
+      evaluation: projectEvaluation(evaluation),
+      ...(transition ? { transition: projectEvaluation(transition) } : {}),
       unsupported: scenario.unsupported,
     };
   } finally {
@@ -145,44 +192,18 @@ async function run(scenario: Scenario) {
 
 const runs: Awaited<ReturnType<typeof run>>[] = [];
 for (const scenario of selected) runs.push(await run(scenario));
-const summary = (group: typeof runs) =>
-  metrics(
-    group.reduce((n, r) => n + r.truePositives.length, 0),
-    group.reduce((n, r) => n + r.falsePositives.length, 0),
-    group.reduce((n, r) => n + r.falseNegatives.length, 0),
-  );
-const breakdown = (field: "technology" | "split" | "kind") =>
-  Object.fromEntries(
-    [...new Set(runs.map((r) => r[field]))]
-      .sort()
-      .map((key) => [key, summary(runs.filter((r) => r[field] === key))]),
-  );
-const byRules = Object.fromEntries(
-  rules.map(({ id }) => [
-    id,
-    metrics(
-      runs.reduce((n, r) => n + r.truePositives.filter(({ rule }) => rule === id).length, 0),
-      runs.reduce((n, r) => n + r.falsePositives.filter(({ ruleId }) => ruleId === id).length, 0),
-      runs.reduce((n, r) => n + r.falseNegatives.filter(({ rule }) => rule === id).length, 0),
-    ),
-  ]),
-);
-const byCategory = Object.fromEntries(
-  [...new Set(rules.map(({ category }) => category))].sort().map((key) => {
-    const totals = rules.filter(({ category }) => category === key).map(({ id }) => byRules[id]!);
-    return [
-      key,
-      metrics(
-        totals.reduce((n, r) => n + r.tp, 0),
-        totals.reduce((n, r) => n + r.fp, 0),
-        totals.reduce((n, r) => n + r.fn, 0),
-      ),
-    ];
-  }),
+const scores = summarizeSupported(
+  runs.map(({ evaluation, ...run }) => ({ ...run, ...evaluation })),
+  rules,
 );
 const supported = runs.filter(({ kind }) => kind === "healthy" || kind === "broken");
-const healthy = runs.filter(({ kind }) => kind === "healthy");
-const aligned = runs.flatMap(({ alignment }) => alignment);
+const healthy = supported.filter(({ kind }) => kind === "healthy");
+const aligned = supported.flatMap(({ evaluation }) => evaluation.alignment);
+const gaps = runs.filter(({ kind }) => kind === "gap");
+const statuses = runs.flatMap(({ id, evaluation }) =>
+  evaluation.statuses.map((status) => ({ scenario: id, ...status })),
+);
+const unmatchedOutcomes = statuses.filter(({ expected, actual }) => expected !== actual);
 const fraction = (numerator: number, denominator: number) =>
   denominator ? numerator / denominator : null;
 const agreement = Object.fromEntries(
@@ -199,18 +220,20 @@ const agreement = Object.fromEntries(
   ).map((key) => [key, fraction(aligned.filter((item) => item[key]).length, aligned.length)]),
 );
 const aggregate = {
-  supported: summary(supported),
-  byRule: byRules,
-  byCategory,
-  byTechnology: breakdown("technology"),
-  bySplit: breakdown("split"),
-  byKind: breakdown("kind"),
+  ...scores,
   healthyFalseAlarmRate: fraction(
     healthy.filter(({ findings }) => findings.length).length,
     healthy.length,
   ),
   healthyIncomplete: healthy.filter(({ status }) => status !== "complete").length,
-  exactPassRate: fraction(runs.filter(({ exact }) => exact).length, runs.length),
+  exactPassRate: fraction(
+    supported.filter(({ evaluation }) => evaluation.exact).length,
+    supported.length,
+  ),
+  frozenExactPassRate: fraction(
+    runs.filter(({ evaluation }) => evaluation.exact).length,
+    runs.length,
+  ),
   agreement,
   alignedObservations: aligned.length,
   distribution: Object.fromEntries(
@@ -220,10 +243,20 @@ const aggregate = {
     ]),
   ),
   capabilityGap: {
-    knownProblems: runs.filter(({ kind }) => kind === "gap").length,
-    reportedFindings: runs
-      .filter(({ kind }) => kind === "gap")
+    knownProblems: gaps.length,
+    reportedFindings: gaps.reduce((n, { findings }) => n + findings.length, 0),
+    verifiedTransitions: gaps.filter(({ transition }) => transition?.exact).map(({ id }) => id),
+    unassessedFindings: gaps
+      .filter(({ transition }) => !transition)
       .reduce((n, { findings }) => n + findings.length, 0),
+    unexpectedTransitionFindings: gaps.reduce(
+      (n, { transition }) => n + (transition?.falsePositives.length ?? 0),
+      0,
+    ),
+    missedTransitionFindings: gaps.reduce(
+      (n, { transition }) => n + (transition?.falseNegatives.length ?? 0),
+      0,
+    ),
   },
   ambiguity: {
     scenarios: runs.filter(({ kind }) => kind === "ambiguous").length,
@@ -234,23 +267,27 @@ const aggregate = {
   },
   completeness: {
     partial: runs.filter(({ status }) => status === "partial").length,
-    expectedOutcomes: runs.flatMap(({ statuses }) => statuses).length,
-    matchedOutcomes: runs
-      .flatMap(({ statuses }) => statuses)
-      .filter(({ actual, expected }) => actual === expected).length,
+    expectedOutcomes: statuses.length,
+    matchedOutcomes: statuses.length - unmatchedOutcomes.length,
+    unmatchedOutcomes,
   },
 };
 const commit = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 const result = {
+  reportingVersion: 2,
+  ...(!source && !transitions ? { transitionGroundTruthSha256 } : {}),
   corpusVersion,
   groundTruthSha256,
   commit,
   node: process.version,
   configuration: { scope: "production" },
   accuracy: aggregate,
-  scenarios: runs.map(({ durationMs, ...scenario }) =>
-    normalized ? scenario : { ...scenario, durationMs },
-  ),
+  scenarios: runs.map(({ durationMs, evaluation, transition, ...scenario }) => ({
+    ...scenario,
+    ...(scenario.kind === "gap" ? { frozenEvaluation: evaluation } : evaluation),
+    ...(transition ? { capabilityTransition: transition } : {}),
+    ...(normalized ? {} : { durationMs }),
+  })),
 };
 const rendered = JSON.stringify(result, null, 2) + "\n";
 if (output) await writeFile(output, rendered, { flag: "wx" });

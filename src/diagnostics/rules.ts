@@ -1,6 +1,6 @@
 import { posix } from "node:path";
 import { configDirectory, literalPath, record, type DiagnosticContext } from "./context.js";
-import type { DiagnosticRuleInfo, DeploymentFinding } from "./types.js";
+import type { DiagnosticRuleInfo, DeploymentFinding, DiagnosticSourceResolution } from "./types.js";
 import { expandedRules } from "./expansion.js";
 import { linkedRules } from "./linked.js";
 import { deploymentRules } from "./deployment.js";
@@ -35,10 +35,11 @@ export interface DiagnosticRule extends DiagnosticRuleInfo {
 type RuleEvaluation =
   | Observation[]
   | {
+      sourceResolution?: DiagnosticSourceResolution;
       observations: Observation[];
-      incomplete: true;
+      incomplete?: true;
       reason?: string;
-      reasonCode?: "unsupported-syntax";
+      reasonCode?: "unsupported-syntax" | "missing-evidence" | "read-limit";
     }
   | undefined;
 

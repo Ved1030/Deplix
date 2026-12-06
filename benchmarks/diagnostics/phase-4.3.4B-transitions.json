@@ -1,0 +1,966 @@
+{
+  "corpusVersion": "source-transitions-1.0.0",
+  "groundTruthSha256": "d2006fbef08553e08453cc86191e965aeffff9d69324bdd8828dad3ebeea79e6",
+  "commit": "eddec3e3c72711c9c0ba0a154b49c839af6c7f92",
+  "node": "v22.17.1",
+  "configuration": {
+    "scope": "production"
+  },
+  "accuracy": {
+    "supported": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "byRule": {
+      "APP-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "APP-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "BUILD-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "BUILD-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "CI-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DB-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DB-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DEP-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DEP-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DEP-003": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DEP-004": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DEP-005": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DEP-006": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "DEP-007": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DEPLOY-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DEPLOY-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DOCK-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DOCK-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DOCK-003": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DOCK-004": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DOCK-005": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "ENV-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "ENV-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "ENV-003": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "NET-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "PROXY-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "PROXY-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "RUN-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "RUN-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "RUN-003": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "RUN-004": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "RUN-005": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "RUN-006": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "SEC-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "SEC-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "SEC-003": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      }
+    },
+    "byCategory": {
+      "build": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "cicd": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "configuration": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "database": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "dependencies": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "deployment": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "docker": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "environment": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "network": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "proxy": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "runtime": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "security": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      }
+    },
+    "byTechnology": {
+      "Node.js": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "React": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      }
+    },
+    "bySplit": {
+      "reserved": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    },
+    "byKind": {
+      "broken": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "healthy": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      }
+    },
+    "healthyFalseAlarmRate": 0,
+    "healthyIncomplete": 0,
+    "exactPassRate": 1,
+    "agreement": {
+      "ownership": 1,
+      "application": 1,
+      "service": 1,
+      "evidence": 1,
+      "severity": 1,
+      "certainty": 1,
+      "grouping": 1
+    },
+    "alignedObservations": 1,
+    "distribution": {
+      "healthy": 1,
+      "broken": 1,
+      "ambiguous": 0,
+      "gap": 0
+    },
+    "capabilityGap": {
+      "knownProblems": 0,
+      "reportedFindings": 0
+    },
+    "ambiguity": {
+      "scenarios": 0,
+      "partial": 0,
+      "findings": 0
+    },
+    "completeness": {
+      "partial": 0,
+      "expectedOutcomes": 2,
+      "matchedOutcomes": 2
+    }
+  },
+  "scenarios": [
+    {
+      "id": "exports-gap",
+      "technology": "Node.js",
+      "split": "reserved",
+      "kind": "broken",
+      "status": "complete",
+      "fixtureSha256": "4d497f4500e6835b9d3daa6a4acd0dfc3503b9b3ce54b035b7b65db11bcbc84a",
+      "filesModified": 0,
+      "outcomes": [
+        {
+          "ruleId": "APP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "CI-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-004",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-005",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 0,
+            "missing": 1,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-006",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 0,
+            "missing": 1,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-007",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEPLOY-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "RUN-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        }
+      ],
+      "findings": [
+        {
+          "id": "DEP-006/85352bc123d9",
+          "ruleId": "DEP-006",
+          "location": {
+            "relativePath": "packages/app/main.mjs",
+            "line": 1
+          },
+          "evidence": [
+            {
+              "relativePath": "packages/app/main.mjs",
+              "line": 1
+            },
+            {
+              "relativePath": "packages/tool/package.json"
+            }
+          ],
+          "application": "packages-app",
+          "ownership": {
+            "kind": "application",
+            "id": "packages-app",
+            "relativePath": "packages/app"
+          },
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ],
+      "truePositives": [
+        {
+          "rule": "DEP-006",
+          "file": "packages/app/main.mjs",
+          "why": "The declared workspace package export map does not expose the imported subpath.",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "packages-app",
+          "service": null,
+          "evidence": ["packages/app/main.mjs", "packages/tool/package.json"]
+        }
+      ],
+      "falsePositives": [],
+      "falseNegatives": [],
+      "statuses": [
+        {
+          "rule": "DEP-006",
+          "expected": "evaluated",
+          "actual": "evaluated"
+        }
+      ],
+      "forbidden": [],
+      "alignment": [
+        {
+          "ownership": true,
+          "application": true,
+          "service": true,
+          "evidence": true,
+          "grouping": true,
+          "severity": true,
+          "certainty": true
+        }
+      ],
+      "exact": true,
+      "unsupported": [],
+      "durationMs": 876
+    },
+    {
+      "id": "react-alias",
+      "technology": "React",
+      "split": "reserved",
+      "kind": "healthy",
+      "status": "complete",
+      "fixtureSha256": "846a9e9e1a80041fe48b3b1d12511daf3a56e63ea4e8511ae069d16eb8097823",
+      "filesModified": 0,
+      "outcomes": [
+        {
+          "ruleId": "APP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "CI-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-004",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-005",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 1,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-006",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 1,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-007",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEPLOY-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEPLOY-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "RUN-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        }
+      ],
+      "findings": [],
+      "truePositives": [],
+      "falsePositives": [],
+      "falseNegatives": [],
+      "statuses": [
+        {
+          "rule": "DEP-005",
+          "expected": "evaluated",
+          "actual": "evaluated"
+        }
+      ],
+      "forbidden": [],
+      "alignment": [],
+      "exact": true,
+      "unsupported": [],
+      "durationMs": 30
+    }
+  ]
+}

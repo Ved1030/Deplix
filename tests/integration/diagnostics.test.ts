@@ -8,6 +8,8 @@ import { incompatibleNode } from "../../src/diagnostics/expansion.js";
 import { incompatiblePython } from "../../src/diagnostics/python.js";
 import { scriptInvocation, stageSelection } from "../../src/diagnostics/resolution.js";
 import { builtinRules } from "../../src/diagnostics/rules.js";
+import { evaluate } from "../../benchmarks/diagnostics/evaluator.js";
+import type { Scenario } from "../../benchmarks/diagnostics/corpus.js";
 
 async function fixture(files: Record<string, string>, verify: (sdk: Deplix) => Promise<void>) {
   const root = await mkdtemp(join(tmpdir(), "deplix-diagnostics-"));
@@ -25,6 +27,25 @@ async function fixture(files: Record<string, string>, verify: (sdk: Deplix) => P
     await rm(root, { recursive: true, force: true });
   }
 }
+
+const sourceAnnotations = JSON.parse(
+  await readFile(
+    new URL("../../benchmarks/diagnostics/source-v1/ground-truth.json", import.meta.url),
+    "utf8",
+  ),
+) as { scenarios: Scenario[] };
+
+describe("annotated source and dependency cases", () => {
+  it.each(sourceAnnotations.scenarios)("$id", async (scenario) => {
+    await fixture(scenario.files, async (sdk) => {
+      const report = await sdk.diagnose();
+      const result = evaluate(scenario, report);
+      expect(result.falsePositives).toEqual([]);
+      expect(result.falseNegatives).toEqual([]);
+      expect(result.exact).toBe(true);
+    });
+  });
+});
 
 // Independent ownership regression scenarios v1.0.0.
 describe("diagnostic ownership boundaries", () => {
@@ -138,11 +159,11 @@ describe("diagnostic ownership boundaries", () => {
 });
 
 describe("deployment diagnostics", () => {
-  it("reports an all-excluded custom import resolution as unavailable", async () => {
+  it("inspects a virtual import and preserves unsupported resolution", async () => {
     await fixture(
       {
         "package.json": '{"name":"frontend","dependencies":{"vite":"1.0.0"}}',
-        "index.js": 'import "virtual-module";',
+        "index.js": 'import "virtual:routes";',
       },
       async (sdk) => {
         const result = await sdk.diagnose({ rule: "DEP-005" });
@@ -150,8 +171,9 @@ describe("deployment diagnostics", () => {
         expect(result.outcomes.find(({ ruleId }) => ruleId === "DEP-005")).toMatchObject({
           status: "unavailable",
           reasonCode: "unsupported-syntax",
-          reason: expect.stringContaining("custom resolution"),
-          reads: { eligible: 1, excluded: 1, inspected: 0, requests: 0 },
+          reason: expect.stringContaining("could not be resolved"),
+          reads: { eligible: 1, excluded: 0, inspected: 1, requests: 1 },
+          sourceResolution: { candidates: 1, inspected: 1, excluded: 0, unsupported: 1 },
         });
       },
     );
@@ -193,7 +215,8 @@ describe("deployment diagnostics", () => {
       {
         "package.json":
           '{"name":"root","workspaces":["packages/*"],"dependencies":{"root-owned":"1.0.0"}}',
-        "packages/app/package.json": '{"name":"app","optionalDependencies":{"optional":"1.0.0"}}',
+        "packages/app/package.json":
+          '{"name":"app","imports":{"#configured":"./present.mjs"},"optionalDependencies":{"optional":"1.0.0"}}',
         "packages/app/main.mjs": [
           'import "root-owned";',
           'import "optional";',
@@ -215,11 +238,11 @@ describe("deployment diagnostics", () => {
           ["DEP-006", "packages/app/main.mjs"],
         ]);
         expect(report.outcomes.find(({ ruleId }) => ruleId === "DEP-006")?.reads).toMatchObject({
-          eligible: 2,
-          inspected: 2,
-          requests: 2,
+          eligible: 4,
+          inspected: 4,
+          requests: 4,
           attempts: 0,
-          cached: 2,
+          cached: 4,
         });
       },
     );
@@ -380,7 +403,7 @@ describe("deployment diagnostics", () => {
     for (let i = 0; i < 36; i++) files[`src/file-${i}.js`] = "//" + "a".repeat(60_000);
     await fixture(files, async (sdk) => {
       const rules = new RuleRegistry(
-        builtinRules.filter(({ id }) => ["DEP-005", "SEC-002"].includes(id)),
+        builtinRules.filter(({ id }) => ["DEP-005", "DEP-006", "SEC-002"].includes(id)),
       );
       const result = await diagnoseWorkspace(sdk.config, {}, rules);
       const dep = result.outcomes.find(({ ruleId }) => ruleId === "DEP-005");
@@ -392,6 +415,10 @@ describe("deployment diagnostics", () => {
         budget: expect.any(Number),
       });
       expect(dep?.reads?.budget).toBeGreaterThan(0);
+      expect(result.outcomes.find(({ ruleId }) => ruleId === "DEP-006")?.reads).toMatchObject({
+        budget: dep?.reads?.budget,
+        attempts: 0,
+      });
       expect(sec?.reads).toMatchObject({ eligible: 39, oversized: 1, cached: expect.any(Number) });
       expect(sec?.reads?.cached).toBeGreaterThan(0);
       expect(sec?.reads?.inspected).toBeGreaterThan(dep?.reads?.inspected ?? Infinity);
@@ -596,8 +623,256 @@ describe("deployment diagnostics", () => {
         ).toEqual([
           ["DEP-005", "main.mjs", 3],
           ["DEP-005", "main.mjs", 5],
+          ["DEP-006", "aliased/src/index.ts", 1],
           ["DEP-006", "main.mjs", 4],
         ]);
+      },
+    );
+  });
+
+  it("resolves CommonJS directory entry points and keeps unreadable manifests incomplete", async () => {
+    await fixture(
+      {
+        "package.json": '{"name":"observatory"}',
+        "entry.cjs": 'require("./measurements"); require("./unknown");',
+        "measurements/package.json": '{"main":"./library/lookup"}',
+        "measurements/library/lookup.js": "module.exports = 1;",
+        "unknown/package.json": "{ invalid",
+      },
+      async (sdk) => {
+        const report = await sdk.diagnose({ rule: "DEP-006" });
+        expect(report.findings).toEqual([]);
+        expect(report.outcomes.find(({ ruleId }) => ruleId === "DEP-006")).toMatchObject({
+          status: "unavailable",
+          sourceResolution: { resolved: 1, incomplete: 1, missing: 0 },
+        });
+      },
+    );
+  });
+
+  it("retains ambiguous package conditions and refuses paths outside the workspace", async () => {
+    await fixture(
+      {
+        "package.json": JSON.stringify({
+          name: "telescope",
+          type: "module",
+          imports: {
+            "#device": { browser: "./browser.js", default: "./native.js" },
+            "#escape": "./../outside.mjs",
+            "#modules/*": "./lib/*.js",
+            "#modules/internal/*": "./special/*.js",
+          },
+        }),
+        "main.mjs": [
+          'import "#device";',
+          'import "#escape";',
+          'import "#modules/internal/controller";',
+        ].join("\n"),
+        "native.js": "export const result = 1;",
+        "special/controller.js": "export const result = 2;",
+      },
+      async (sdk) => {
+        const report = await sdk.diagnose({ rule: "DEP-006" });
+        expect(report.findings).toEqual([]);
+        expect(report.outcomes.find(({ ruleId }) => ruleId === "DEP-006")).toMatchObject({
+          status: "unavailable",
+          sourceResolution: { resolved: 1, unsupported: 2, missing: 0 },
+        });
+      },
+    );
+  });
+
+  it("resolves JSONC aliases individually alongside generated and computed imports", async () => {
+    await fixture(
+      {
+        "package.json": '{"name":"control-room","dependencies":{"next":"^15"}}',
+        "tsconfig.json": '{ // local paths\n "extends":"./settings/base", }',
+        "settings/base.json":
+          '{"compilerOptions":{"baseUrl":"..","paths":{"signals":["src/unused","src/signals"]}}}',
+        "entry.ts": [
+          'import "signals";',
+          'import "./.next/types/routes";',
+          "async function load(name: string) { return import /* guarded */ (name); }",
+        ].join("\n"),
+        "src/signals.ts": "export const wavelength = 1;",
+      },
+      async (sdk) => {
+        const report = await sdk.diagnose({ rule: "DEP-005" });
+        expect(report.findings).toEqual([]);
+        expect(report.outcomes.find(({ ruleId }) => ruleId === "DEP-005")).toMatchObject({
+          status: "unavailable",
+          sourceResolution: { resolved: 1, unsupported: 1, incomplete: 1, missing: 0 },
+        });
+      },
+    );
+  });
+
+  it("follows local dependency aliases and validates package entry selection", async () => {
+    await fixture(
+      {
+        "package.json": '{"workspaces":["modules/*"]}',
+        "modules/catalog/package.json": JSON.stringify({
+          name: "catalog",
+          version: "1.6.0",
+          main: "./entries/main.js",
+        }),
+        "modules/catalog/entries/main.js": "module.exports = 1;",
+        "modules/client/package.json": JSON.stringify({
+          name: "client",
+          type: "module",
+          dependencies: {
+            alias: "file:../catalog",
+            catalog: "^1.5.0",
+            secondary: "workspace:../catalog",
+          },
+          exports: {
+            ".": { "node-addons": "./main.mjs" },
+            "./server": { require: "./server.cjs" },
+          },
+        }),
+        "modules/client/main.mjs": [
+          'import "alias";',
+          'import "catalog";',
+          'import "secondary";',
+          'import "client";',
+          'import "client/server";',
+        ].join("\n"),
+        "modules/client/server.cjs": 'require("client/server");',
+      },
+      async (sdk) => {
+        const report = await sdk.diagnose({ rule: "DEP-006" });
+        expect(report.findings).toHaveLength(1);
+        expect(report.findings[0]).toMatchObject({
+          application: "modules-client",
+          location: { relativePath: "modules/client/main.mjs", line: 5 },
+        });
+        expect(
+          report.outcomes.find(({ ruleId }) => ruleId === "DEP-006")?.sourceResolution,
+        ).toMatchObject({ resolved: 5, missing: 1, unsupported: 0 });
+      },
+    );
+  });
+
+  it("preserves uncertainty for external TypeScript config and nonliteral Vite configuration", async () => {
+    await fixture(
+      {
+        "package.json": '{"name":"dashboard","dependencies":{"vite":"^6","@orbit/config":"^1"}}',
+        "tsconfig.json":
+          '{"extends":"@orbit/config/tsconfig.json","compilerOptions":{"paths":{"broken":[false]}}}',
+        "vite.config.ts": "export default createConfiguration(process.env.TARGET);",
+        "app.ts": 'import "unknown-alias"; import "@orbit/config";',
+      },
+      async (sdk) => {
+        const report = await sdk.diagnose({ rule: "DEP-005" });
+        expect(report.findings).toEqual([]);
+        expect(report.outcomes.find(({ ruleId }) => ruleId === "DEP-005")).toMatchObject({
+          status: "unavailable",
+          sourceResolution: { resolved: 1, unsupported: 1 },
+        });
+      },
+    );
+  });
+
+  it("keeps package-map fallback arrays and deeply nested conditions unsupported", async () => {
+    const nested: unknown = Array.from({ length: 14 }).reduce<unknown>(
+      (target) => ({ node: target }),
+      "./native.js",
+    );
+    await fixture(
+      {
+        "package.json": JSON.stringify({
+          imports: {
+            "#fallback": ["./native.js"],
+            "#nest": nested,
+            "#external": "external-target",
+          },
+        }),
+        "main.mjs": 'import "#fallback"; import "#nest"; import "#external";',
+        "native.js": "export const found = 1;",
+      },
+      async (sdk) => {
+        const report = await sdk.diagnose({ rule: "DEP-006" });
+        expect(report.findings).toEqual([]);
+        expect(report.outcomes.find(({ ruleId }) => ruleId === "DEP-006")).toMatchObject({
+          status: "unavailable",
+          sourceResolution: { unsupported: 3, missing: 0 },
+        });
+      },
+    );
+  });
+
+  it("uses static Vite URL aliases and retains unknown plugin targets", async () => {
+    await fixture(
+      {
+        "package.json": '{"devDependencies":{"vite":"^6"}}',
+        "entry.ts": 'import "@/model"; import "virtual:plugin-runtime";',
+        "src/model.ts": "export const model = 1;",
+        "vite.config.ts": [
+          'import { fileURLToPath } from "node:url";',
+          'export default { resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } } };',
+        ].join("\n"),
+      },
+      async (sdk) => {
+        const report = await sdk.diagnose({ rule: "DEP-005" });
+        expect(report.findings).toEqual([]);
+        expect(report.outcomes.find(({ ruleId }) => ruleId === "DEP-005")).toMatchObject({
+          status: "unavailable",
+          sourceResolution: { resolved: 2, unsupported: 1, missing: 0 },
+        });
+      },
+    );
+  });
+
+  it("checks workspace protocol ranges and local link declarations", async () => {
+    await fixture(
+      {
+        "package.json": '{"workspaces":["modules/*"]}',
+        "modules/client/package.json":
+          '{"name":"orbit-ui","dependencies":{"ledger":"workspace:@sky/ledger@^2.0.0","native":"workspace:../ledger","only-local":"link:./absent"}}',
+        "modules/ledger/package.json":
+          '{"name":"@sky/ledger","version":"1.2.0","exports":"./index.js"}',
+        "modules/ledger/index.js": "export const value = 1;",
+      },
+      async (sdk) => {
+        const report = await sdk.diagnose({ category: "dependencies" });
+        const findings = report.findings.filter(({ ruleId }) =>
+          ["DEP-004", "DEP-007"].includes(ruleId),
+        );
+        expect(findings).toHaveLength(2);
+        expect(findings).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({ ruleId: "DEP-004", application: "modules-client" }),
+            expect.objectContaining({
+              ruleId: "DEP-007",
+              application: "modules-client",
+              description: expect.stringContaining("does not satisfy"),
+              evidence: expect.arrayContaining([
+                expect.objectContaining({
+                  location: { relativePath: "modules/ledger/package.json" },
+                }),
+              ]),
+            }),
+          ]),
+        );
+      },
+    );
+  });
+
+  it("distinguishes launch-only dev dependencies and keeps build imports declared", async () => {
+    await fixture(
+      {
+        "package.json":
+          '{"type":"module","scripts":{"start":"node server.js"},"devDependencies":{"build-helper":"^1"}}',
+        "server.js": 'import "build-helper";',
+        "plugin.js": 'import "build-helper";',
+      },
+      async (sdk) => {
+        const report = await sdk.diagnose({ rule: "DEP-005" });
+        expect(report.findings).toHaveLength(1);
+        expect(report.findings[0]).toMatchObject({
+          description: expect.stringContaining("development dependency"),
+          location: { relativePath: "server.js" },
+        });
       },
     );
   });

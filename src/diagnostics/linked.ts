@@ -1,5 +1,6 @@
 import { posix } from "node:path";
 import { literalPath, record, type DiagnosticContext } from "./context.js";
+import { localDependency } from "./source-packages.js";
 import type { DiagnosticRule, Observation } from "./rules.js";
 
 function services(context: DiagnosticContext) {
@@ -328,14 +329,14 @@ export const linkedRules: readonly DiagnosticRule[] = [
         const manifest = record(raw);
         for (const section of ["dependencies", "devDependencies"]) {
           for (const [name, specification] of Object.entries(record(manifest[section]))) {
-            if (typeof specification !== "string" || !specification.startsWith("file:")) continue;
-            const target = literalPath(posix.dirname(file), specification.slice(5));
+            if (typeof specification !== "string") continue;
+            const target = localDependency(file, specification);
             if (target && (await ctx.missing(target)))
               observations.push({
                 file,
                 key: section + ":" + name,
                 detail:
-                  "A literal in-workspace npm file: dependency points to a missing local path.",
+                  "A literal file:, link: or portal: dependency points to a missing in-workspace path.",
                 expected:
                   "The local dependency path resolves to its intended package directory or archive.",
               });

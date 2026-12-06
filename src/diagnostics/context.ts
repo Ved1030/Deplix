@@ -42,6 +42,7 @@ export class DiagnosticContext {
   readonly entries;
   readonly parsed;
   private readonly reads = new Map<string, Promise<ReadResult>>();
+  private readonly reservedDenials = new Set<string>();
   private bytes = 2 * 1024 * 1024;
   private securityPending = false;
   private activeRule: string | undefined;
@@ -317,22 +318,25 @@ export class DiagnosticContext {
   async text(file: string): Promise<string | undefined> {
     this.scan.cancellationToken.throwIfCancelled();
     this.requests++;
+    const reserve = this.securityPending && this.activeRule !== "SEC-002" ? 512 * 1024 : 0;
+    if (!reserve && this.reservedDenials.delete(file)) this.reads.delete(file);
     const existing = this.reads.get(file);
     if (existing) {
       this.readCounts.reused++;
       this.cached++;
     }
-    const read = existing ?? this.read(file);
+    const read = existing ?? this.read(file, reserve);
     if (!existing) this.reads.set(file, read);
     const result = await read;
-    // Budget refusals can become readable for the security rule or after its reserve is released.
-    if (result.status === "budget" && this.reads.get(file) === read) this.reads.delete(file);
+    // The total budget only decreases. A refusal under the reserve can be
+    // retried when the security rule can use the full remaining budget.
+    if (result.status === "budget" && reserve) this.reservedDenials.add(file);
     this.ruleFiles.set(file, result.status);
     this.scan.cancellationToken.throwIfCancelled();
     return result.content;
   }
 
-  private async read(file: string): Promise<ReadResult> {
+  private async read(file: string, reserve: number): Promise<ReadResult> {
     this.scan.cancellationToken.throwIfCancelled();
     const entry = this.entries.get(file);
     if (!entry || entry.isDirectory) {
@@ -349,7 +353,6 @@ export class DiagnosticContext {
         this.readCounts.oversized++;
         return { status: "oversized" };
       }
-      const reserve = this.securityPending && this.activeRule !== "SEC-002" ? 512 * 1024 : 0;
       if (stat.size > Math.max(0, this.bytes - reserve)) {
         this.readCounts.budget++;
         return { status: "budget" };

@@ -148,6 +148,33 @@ describe("diagnostic relationship indexes", () => {
     ]);
   });
 
+  it("retains existing workspace provenance when observation limits are full", () => {
+    const graph = new RelationshipIndex(3, () => {}, 2);
+    expect(graph.incomplete).toBe(false);
+    const source = graph.component("dependency", "workspace/app/package.json", "tool")!;
+    const target = graph.component("package", "workspace/tool/package.json", "tool")!;
+    expect(graph.forFile("workspace/tool/package.json")).toEqual([target]);
+    expect(graph.ofKind("package")).toEqual([target]);
+    const first = graph.relate(
+      "workspace-target",
+      source,
+      target,
+      "resolved",
+      "observed",
+      "dependencies",
+    );
+    expect(
+      graph.relate("workspace-target", source, undefined, "unresolved", "missing-target", "other"),
+    ).toBeUndefined();
+    expect(
+      graph.relate("workspace-target", source, target, "resolved", "observed", "dependencies"),
+    ).toBe(first);
+    expect(graph.incoming(source.id)).toEqual([]);
+    expect(graph.incoming(target.id)).toEqual([first]);
+    expect(graph.component("source", "..", "")).toBeUndefined();
+    expect(graph.incomplete).toBe(true);
+  });
+
   it("reports budget exhaustion and permits existing lookups", () => {
     const graph = new RelationshipIndex(1);
     const source = graph.component("source", "app.mjs", "", "app")!;

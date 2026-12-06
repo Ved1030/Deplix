@@ -1,5 +1,5 @@
 import { posix } from "node:path";
-import { createRequire } from "node:module";
+import { semver } from "../utils/semver.js";
 import { literalPath, record, type DiagnosticContext } from "./context.js";
 import type { DiagnosticRule, Observation } from "./rules.js";
 
@@ -9,13 +9,6 @@ const dockerfiles = (context: DiagnosticContext) =>
   );
 const workflows = (context: DiagnosticContext) =>
   [...context.parsed.yaml].filter(([file]) => /^\.github\/workflows\/[^/]+\.ya?ml$/u.test(file));
-
-const semver = createRequire(import.meta.url)("semver") as {
-  validRange(range: string): string | null;
-  intersects(left: string, right: string): boolean;
-  satisfies(version: string, range: string): boolean;
-  valid(version: string): string | null;
-};
 
 /** Report a contradiction only when no version represented by the literal pin can satisfy the requirement. */
 export function incompatibleNode(requirement: unknown, version: unknown): boolean {

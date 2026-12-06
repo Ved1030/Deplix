@@ -612,6 +612,23 @@ describe("relationships.ts", () => {
       expect(result).toHaveLength(2);
     });
 
+    it("keeps converging dependencies acyclic when a target was visited by another branch", () => {
+      const relationships: ServiceRelationship[] = [
+        ["gateway", "events"],
+        ["gateway", "reports"],
+        ["events", "storage"],
+        ["reports", "storage"],
+      ].map(([source, target], index) => ({
+        id: String(index),
+        sourceServiceId: source!,
+        targetServiceId: target!,
+        type: "depends-on",
+        evidence: [],
+        confidence: CONFIDENCE_HIGH,
+      }));
+      expect(findCircularDependencies(relationships)).toEqual([]);
+    });
+
     it("handles self-loop", () => {
       const relationships: ServiceRelationship[] = [
         {

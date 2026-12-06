@@ -1,52 +1,18 @@
-import { matchesGlob, posix } from "node:path";
+import { posix } from "node:path";
 import { literalPath, record, type DiagnosticContext } from "./context.js";
 import { incompatibleNode } from "./expansion.js";
 import { incompatiblePython } from "./python.js";
 import { stageSelection } from "./resolution.js";
+import {
+  incompatibleWorkspaceVersion,
+  workspacePackages,
+  workspaceTarget,
+} from "./source-packages.js";
 import type { Component } from "./relationships.js";
 import type { DiagnosticRule, Observation } from "./rules.js";
 
 const manifests = (ctx: DiagnosticContext) =>
   [...ctx.parsed.json].filter(([file]) => posix.basename(file) === "package.json");
-
-function workspacePackages(ctx: DiagnosticContext) {
-  const manifest = record(ctx.parsed.json.get("package.json"))["workspaces"];
-  const pnpm = "pnpm-workspace.yaml";
-  const file = ctx.entries.has(pnpm) ? pnpm : "package.json";
-  const declared =
-    file === pnpm
-      ? record(ctx.parsed.yaml.get(pnpm))["packages"]
-      : Array.isArray(manifest)
-        ? manifest
-        : record(manifest)["packages"];
-  if (
-    !Array.isArray(declared) ||
-    !declared.length ||
-    !declared.every(
-      (pattern: unknown) =>
-        typeof pattern === "string" &&
-        /^!?[\w./*-]{1,128}$/u.test(pattern) &&
-        !/^(?:!?(?:\/|\.\.\/))/u.test(pattern) &&
-        (pattern.match(/\*/gu)?.length ?? 0) <= 6,
-    )
-  )
-    return { file, packages: [] };
-  const patterns = (declared as string[]).map((raw) => ({
-    exclude: raw.startsWith("!"),
-    pattern: raw.replace(/^!/u, "").replace(/^\.\//u, "").replace(/\/$/u, ""),
-  }));
-  return {
-    file,
-    packages: manifests(ctx).filter(([manifestPath]) => {
-      if (manifestPath === "package.json") return false;
-      const directory = posix.dirname(manifestPath);
-      return (
-        patterns.some(({ exclude, pattern }) => !exclude && matchesGlob(directory, pattern)) &&
-        !patterns.some(({ exclude, pattern }) => exclude && matchesGlob(directory, pattern))
-      );
-    }),
-  };
-}
 
 export const deploymentRules: readonly DiagnosticRule[] = [
   {
@@ -217,11 +183,13 @@ export const deploymentRules: readonly DiagnosticRule[] = [
       );
       if (!configuration) return;
       const names = new Map<string, Component[]>();
+      const paths = new Map<string, Component>();
       for (const [file, raw] of packages) {
         const name = record(raw)["name"];
         if (typeof name !== "string" || name.length > 214) continue;
         const component = graph.component("package", file, "", ctx.owner(file));
         if (!component) return;
+        paths.set(file, component);
         const matches = names.get(name) ?? [];
         matches.push(component);
         names.set(name, matches);
@@ -229,15 +197,29 @@ export const deploymentRules: readonly DiagnosticRule[] = [
       return packages.flatMap(([file, raw]) =>
         ["dependencies", "devDependencies"].flatMap((section) =>
           Object.entries(record(record(raw)[section])).flatMap(([name, version]) => {
-            if (typeof version !== "string" || !/^workspace:[*^~]$/u.test(version)) return [];
+            const protocol = workspaceTarget(name, version);
+            if (!protocol) return [];
             const key = section + ":" + name;
             const source = graph.component("dependency", file, key, ctx.owner(file));
             if (!source) return [];
-            const matches = names.get(name) ?? [];
-            const state =
-              matches.length === 1 ? "resolved" : matches.length ? "ambiguous" : "unresolved";
-            const reason =
-              matches.length === 1
+            const path = protocol.path && literalPath(posix.dirname(file), protocol.path);
+            if (protocol.path && !path) return [];
+            const selected = path && paths.get(posix.join(path, "package.json"));
+            const matches = path ? (selected ? [selected] : []) : (names.get(protocol.name) ?? []);
+            const target = matches.length === 1 ? matches[0] : undefined;
+            const targetVersion = target && record(ctx.parsed.json.get(target.file))["version"];
+            const conflict =
+              !!target && incompatibleWorkspaceVersion(targetVersion, protocol.range);
+            const state = conflict
+              ? "contradictory"
+              : target
+                ? "resolved"
+                : matches.length
+                  ? "ambiguous"
+                  : "unresolved";
+            const reason = conflict
+              ? "incompatible"
+              : target
                 ? "observed"
                 : matches.length
                   ? "multiple-candidates"
@@ -245,25 +227,27 @@ export const deploymentRules: readonly DiagnosticRule[] = [
             const link = graph.relate(
               "workspace-target",
               source,
-              matches.length === 1 ? matches[0] : configuration,
+              target ?? configuration,
               state,
               reason,
               section,
               matches.length > 1 ? matches : [],
             );
-            return link?.reason === "missing-target" && link.target
+            return link && (link.reason === "missing-target" || conflict) && link.target
               ? [
                   {
                     file,
                     key,
                     potential: true,
-                    detail:
-                      "A name-based workspace dependency is absent from the inspected workspace package set.",
+                    detail: conflict
+                      ? "The local workspace package version does not satisfy the declared workspace dependency."
+                      : "The workspace dependency is absent from the inspected workspace package set.",
                     evidence: [
                       {
                         file: link.target.file,
-                        detail:
-                          "The workspace configuration declares the inspected package patterns.",
+                        detail: conflict
+                          ? "The target manifest declares a version outside the workspace dependency range."
+                          : "The workspace configuration declares the inspected package patterns.",
                       },
                     ],
                   },

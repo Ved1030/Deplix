@@ -58,10 +58,9 @@ export function metrics(tp: number, fp: number, fn: number) {
   };
 }
 
-export function evaluate(
-  scenario: Scenario,
-  report: Pick<DiagnosticReport, "findings" | "outcomes" | "status">,
-) {
+type BenchmarkReport = Pick<DiagnosticReport, "findings" | "outcomes" | "status">;
+
+export function evaluate(scenario: Scenario, report: BenchmarkReport) {
   const matched = matching(
     scenario.faults,
     report.findings,
@@ -120,5 +119,74 @@ export function evaluate(
       statuses.every(({ expected, actual }) => expected === actual) &&
       alignment.every(({ severity, certainty }) => severity && certainty) &&
       (scenario.kind !== "healthy" || report.status === "complete"),
+  };
+}
+
+export function assessScenario(scenario: Scenario, report: BenchmarkReport, transition?: Scenario) {
+  return {
+    frozen: evaluate(scenario, report),
+    transition: transition ? evaluate(transition, report) : undefined,
+  };
+}
+
+type ScoredRun = Pick<Scenario, "kind" | "technology" | "split"> & {
+  truePositives: readonly Pick<Fault, "rule">[];
+  falsePositives: readonly Pick<DeploymentFinding, "ruleId">[];
+  falseNegatives: readonly Pick<Fault, "rule">[];
+};
+
+export function summarizeSupported(
+  runs: readonly ScoredRun[],
+  rules: readonly { id: string; category: string }[],
+) {
+  const supported = runs.filter(({ kind }) => kind === "healthy" || kind === "broken");
+  const summary = (group: readonly ScoredRun[]) =>
+    metrics(
+      group.reduce((n, r) => n + r.truePositives.length, 0),
+      group.reduce((n, r) => n + r.falsePositives.length, 0),
+      group.reduce((n, r) => n + r.falseNegatives.length, 0),
+    );
+  const breakdown = (field: "technology" | "split" | "kind") =>
+    Object.fromEntries(
+      [...new Set(supported.map((r) => r[field]))]
+        .sort()
+        .map((key) => [key, summary(supported.filter((r) => r[field] === key))]),
+    );
+  const byRule = Object.fromEntries(
+    rules.map(({ id }) => [
+      id,
+      metrics(
+        supported.reduce((n, r) => n + r.truePositives.filter(({ rule }) => rule === id).length, 0),
+        supported.reduce(
+          (n, r) => n + r.falsePositives.filter(({ ruleId }) => ruleId === id).length,
+          0,
+        ),
+        supported.reduce(
+          (n, r) => n + r.falseNegatives.filter(({ rule }) => rule === id).length,
+          0,
+        ),
+      ),
+    ]),
+  );
+  const byCategory = Object.fromEntries(
+    [...new Set(rules.map(({ category }) => category))].sort().map((key) => {
+      const totals = rules.filter(({ category }) => category === key).map(({ id }) => byRule[id]!);
+      return [
+        key,
+        metrics(
+          totals.reduce((n, r) => n + r.tp, 0),
+          totals.reduce((n, r) => n + r.fp, 0),
+          totals.reduce((n, r) => n + r.fn, 0),
+        ),
+      ];
+    }),
+  );
+  return {
+    supported: summary(supported),
+    byRule,
+    byCategory,
+    byTechnology: breakdown("technology"),
+    bySplit: breakdown("split"),
+    byKind: breakdown("kind"),
   };
 }
