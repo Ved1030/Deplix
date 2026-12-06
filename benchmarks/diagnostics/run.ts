@@ -16,11 +16,13 @@ import { sourceTransitions } from "./source-v1/transitions.js";
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
 const args = process.argv.slice(2);
 const initial = args.includes("--initial");
+const environment = args.includes("--environment-v1");
 const source = args.includes("--source-v1");
+const extension = environment ? "environment-v1" : source ? "source-v1" : undefined;
 const transitions = args.includes("--source-transitions");
-const annotated = source
+const annotated = extension
   ? (JSON.parse(
-      await readFile(new URL("./source-v1/ground-truth.json", import.meta.url), "utf8"),
+      await readFile(new URL("./" + extension + "/ground-truth.json", import.meta.url), "utf8"),
     ) as { version: string; scenarios: Scenario[] })
   : undefined;
 // Cross-check transitions on the exact same fixture without changing the frozen score.
@@ -31,7 +33,7 @@ const corpus = transitions
 const corpusVersion = transitions
   ? "source-transitions-1.0.0"
   : annotated
-    ? "source-" + annotated.version
+    ? (environment ? "environment-" : "source-") + annotated.version
     : initial
       ? initialVersion
       : correctedVersion;
@@ -39,8 +41,8 @@ const groundTruthSha256 = digest(JSON.stringify(corpus));
 const lock = new URL(
   transitions
     ? "./source-v1/transitions.sha256"
-    : source
-      ? "./source-v1/ground-truth.sha256"
+    : extension
+      ? "./" + extension + "/ground-truth.sha256"
       : initial
         ? "./ground-truth.sha256"
         : "./ground-truth-1.0.1.sha256",
@@ -54,7 +56,7 @@ if ((await readFile(lock, "utf8")).trim() !== groundTruthSha256)
   throw new Error("Ground truth hash mismatch.");
 const transitionGroundTruthSha256 = digest(JSON.stringify(sourceTransitions));
 if (
-  !source &&
+  !extension &&
   !transitions &&
   (await readFile(new URL("./source-v1/transitions.sha256", import.meta.url), "utf8")).trim() !==
     transitionGroundTruthSha256
@@ -69,7 +71,7 @@ const rules = listDiagnosticRules();
 if (!selected.length || new Set(corpus.map(({ id }) => id)).size !== corpus.length)
   throw new Error("Invalid scenario selection or duplicate scenario ID.");
 if (
-  !source &&
+  !extension &&
   !transitions &&
   (corpus.length < 60 ||
     corpus.filter(({ kind }) => kind === "healthy").length < 20 ||
@@ -121,12 +123,16 @@ async function run(scenario: Scenario) {
     const report = await new Deplix().diagnose({ workspace: root, scope: "production" });
     const durationMs = Math.round(performance.now() - started);
     const serialized = JSON.stringify(report);
-    if (serialized.includes("-----BEGIN PRIVATE KEY-----") || serialized.includes("A".repeat(64)))
+    if (
+      serialized.includes("-----BEGIN PRIVATE KEY-----") ||
+      serialized.includes("A".repeat(64)) ||
+      serialized.includes("synthetic-env-canary")
+    )
       throw new Error("Synthetic secret appeared in diagnostic output.");
     const after = digest(JSON.stringify(await fileSet(root)));
     if (before !== after || report.statistics.filesModified !== 0)
       throw new Error("Diagnosis modified a fixture.");
-    const candidate = source || transitions ? undefined : transitionById.get(scenario.id);
+    const candidate = extension || transitions ? undefined : transitionById.get(scenario.id);
     const { frozen: evaluation, transition } = assessScenario(
       scenario,
       report,
@@ -174,12 +180,15 @@ async function run(scenario: Scenario) {
       durationMs,
       fixtureSha256: before,
       filesModified: report.statistics.filesModified,
-      outcomes: report.outcomes.map(({ ruleId, status, reasonCode, sourceResolution }) => ({
-        ruleId,
-        status,
-        reasonCode,
-        ...(sourceResolution ? { sourceResolution } : {}),
-      })),
+      outcomes: report.outcomes.map(
+        ({ ruleId, status, reasonCode, sourceResolution, environmentResolution }) => ({
+          ruleId,
+          status,
+          reasonCode,
+          ...(sourceResolution ? { sourceResolution } : {}),
+          ...(environmentResolution ? { environmentResolution } : {}),
+        }),
+      ),
       findings: report.findings.map(projection),
       evaluation: projectEvaluation(evaluation),
       ...(transition ? { transition: projectEvaluation(transition) } : {}),
@@ -275,7 +284,7 @@ const aggregate = {
 const commit = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 const result = {
   reportingVersion: 2,
-  ...(!source && !transitions ? { transitionGroundTruthSha256 } : {}),
+  ...(!extension && !transitions ? { transitionGroundTruthSha256 } : {}),
   corpusVersion,
   groundTruthSha256,
   commit,

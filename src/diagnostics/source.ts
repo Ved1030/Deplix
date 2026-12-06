@@ -5,16 +5,26 @@ import { SourceResolver, type Resolution } from "./source-resolution.js";
 import type { DiagnosticRule, Observation } from "./rules.js";
 
 const sourcePattern = /\.(?:[cm]?[jt]s|[jt]sx)$/u;
+const syntaxCache = new WeakMap<DiagnosticContext, Map<string, TS.SourceFile>>();
 const importCache = new WeakMap<DiagnosticContext, Map<string, ReturnType<typeof sourceImports>>>();
 const resolvers = new WeakMap<DiagnosticContext, SourceResolver>();
 const resultCache = new WeakMap<DiagnosticContext, Map<string, Resolution>>();
 
-function sourceResolver(ctx: DiagnosticContext) {
+export function sourceResolver(ctx: DiagnosticContext) {
   const current = resolvers.get(ctx);
   if (current) return current;
   const resolver = new SourceResolver(ctx);
   resolvers.set(ctx, resolver);
   return resolver;
+}
+
+export async function sourceSyntax(ctx: DiagnosticContext, file: string, text: string) {
+  const ts = (await import("typescript")).default;
+  const cache = syntaxCache.get(ctx) ?? new Map<string, TS.SourceFile>();
+  syntaxCache.set(ctx, cache);
+  const source = cache.get(file) ?? ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+  cache.set(file, source);
+  return { ts, source };
 }
 
 async function inspectImports(ctx: DiagnosticContext, file: string) {
@@ -27,7 +37,8 @@ async function inspectImports(ctx: DiagnosticContext, file: string) {
   let imports: ReturnType<typeof sourceImports> = [];
   if (/\b(?:import|export|require)\b/u.test(text)) {
     try {
-      imports = sourceImports((await import("typescript")).default, file, text);
+      const { ts, source } = await sourceSyntax(ctx, file, text);
+      imports = sourceImports(ts, file, text, source);
     } catch (error) {
       if (!(error instanceof RangeError)) throw error;
       return undefined;
@@ -37,8 +48,12 @@ async function inspectImports(ctx: DiagnosticContext, file: string) {
   return imports;
 }
 
-export function sourceImports(ts: typeof TS, file: string, text: string) {
-  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, false);
+export function sourceImports(
+  ts: typeof TS,
+  file: string,
+  text: string,
+  source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, false),
+) {
   const dynamicImports = /\bimport\s*[(/]/u.test(text);
   const imports: Array<{ specifier?: string; line: number; mode: "import" | "require" }> = [];
   const declaresRequire = source.statements.some(

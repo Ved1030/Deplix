@@ -187,45 +187,6 @@ export const linkedRules: readonly DiagnosticRule[] = [
     },
   },
   {
-    id: "ENV-002",
-    category: "environment",
-    title: "Required Compose environment file is missing",
-    description: "Check a literal required env_file path against the selected workspace.",
-    technologies: ["Docker Compose"],
-    severity: "error",
-    impact: "Compose can fail to load the service configuration.",
-    recommendation:
-      "Correct the env_file reference or provision the required file through the intended secret-management process.",
-    verification:
-      "Confirm the effective Compose environment-file path exists and is available to the deployment process.",
-    applies: (ctx) => services(ctx).some(({ config }) => Object.hasOwn(config, "env_file")),
-    evaluate: async (ctx) => {
-      const observations: Observation[] = [];
-      for (const { file, service, config } of services(ctx)) {
-        const value = config["env_file"];
-        const declarations = Array.isArray(value) ? value : [value];
-        for (const [index, declaration] of declarations.entries()) {
-          const entry = record(declaration);
-          if (entry["required"] === false || typeof entry["required"] === "string") continue;
-          const path = literalPath(
-            posix.dirname(file),
-            typeof declaration === "string" ? declaration : entry["path"],
-          );
-          if (path && (await ctx.missing(path)))
-            observations.push({
-              file,
-              service,
-              key: String(index),
-              detail:
-                "An explicitly required local environment file is missing from the workspace.",
-              expected: "The required local Compose environment-file path resolves to a file.",
-            });
-        }
-      }
-      return observations;
-    },
-  },
-  {
     id: "DOCK-004",
     category: "docker",
     title: "Compose points to a missing local Dockerfile",

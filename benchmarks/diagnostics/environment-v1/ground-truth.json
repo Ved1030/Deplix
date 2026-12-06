@@ -1,0 +1,612 @@
+{
+  "version": "1.0.0",
+  "scenarios": [
+    {
+      "id": "js-template-missing",
+      "technology": "Node",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "js template missing",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"type\":\"module\"}",
+        "main.mjs": "console.log(process.env.ORBIT_PORT);",
+        ".env.sample": "SERVICE_NAME=\n"
+      },
+      "faults": [
+        {
+          "rule": "ENV-001",
+          "file": "main.mjs",
+          "why": "js template missing",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["main.mjs"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "js-brackets-declared",
+      "technology": "Node",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "js brackets declared",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"type\":\"module\"}",
+        "main.mjs": "const port = process.env['ORBIT_PORT'];",
+        ".env.example": "ORBIT_PORT=\n"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["ENV-001", "ENV-002", "ENV-003", "SEC-001"],
+      "unsupported": []
+    },
+    {
+      "id": "js-default-ordinary",
+      "technology": "Node",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "js default ordinary",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"type\":\"module\"}",
+        "main.mjs": "const port = process.env.ORBIT_PORT ?? 8080;",
+        ".env.example": "SERVICE_NAME=\n"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["ENV-001", "ENV-002", "ENV-003", "SEC-001"],
+      "unsupported": []
+    },
+    {
+      "id": "js-optional-ordinary",
+      "technology": "Node",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "js optional ordinary",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"type\":\"module\"}",
+        "main.mjs": "if (process.env.ORBIT_PORT) console.log('enabled');",
+        ".env.example": "SERVICE_NAME=\n"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["ENV-001", "ENV-002", "ENV-003", "SEC-001"],
+      "unsupported": []
+    },
+    {
+      "id": "js-comment-and-string",
+      "technology": "Node",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "js comment and string",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"type\":\"module\"}",
+        "main.mjs": "// process.env.NEVER_USED\nconst literal = 'process.env.STILL_UNUSED';",
+        ".env.example": "SERVICE_NAME=\n"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["ENV-001", "ENV-002", "ENV-003", "SEC-001"],
+      "unsupported": []
+    },
+    {
+      "id": "js-computed-reference",
+      "technology": "Node",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "js computed reference",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"type\":\"module\"}",
+        "main.mjs": "console.log(process.env[process.argv[2]]);",
+        ".env": "ORBIT_PORT=2080\n"
+      },
+      "faults": [],
+      "statuses": {
+        "ENV-001": "unavailable"
+      },
+      "forbidden": ["ENV-001", "ENV-002", "ENV-003", "SEC-001"],
+      "unsupported": []
+    },
+    {
+      "id": "js-destructured-default",
+      "technology": "Node",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "js destructured default",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"type\":\"module\"}",
+        "main.mjs": "const { ORBIT_PORT = 8080 } = process.env;",
+        ".env.example": "SERVICE_NAME=\n"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["ENV-001", "ENV-002", "ENV-003", "SEC-001"],
+      "unsupported": []
+    },
+    {
+      "id": "js-destructured-reference",
+      "technology": "Node",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "js destructured reference",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"type\":\"module\"}",
+        "main.mjs": "const { ORBIT_PORT } = process.env;",
+        ".env.example": "SERVICE_NAME=\n"
+      },
+      "faults": [
+        {
+          "rule": "ENV-001",
+          "file": "main.mjs",
+          "why": "js destructured reference",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["main.mjs"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "runtime-external-possible",
+      "technology": "Node",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "runtime external possible",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"type\":\"module\"}",
+        "main.mjs": "const token = process.env.SERVICE_TOKEN;"
+      },
+      "faults": [],
+      "statuses": {
+        "ENV-001": "unavailable"
+      },
+      "forbidden": ["ENV-001", "ENV-002", "ENV-003", "SEC-001"],
+      "unsupported": []
+    },
+    {
+      "id": "dotenv-declared-contract",
+      "technology": "Node",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "dotenv declared contract",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"type\":\"module\"}",
+        "main.mjs": "const token = process.env.SERVICE_TOKEN;",
+        ".env": "SERVICE_TOKEN=synthetic-env-canary\n"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["ENV-001", "ENV-002", "ENV-003", "SEC-001"],
+      "unsupported": []
+    },
+    {
+      "id": "next-production-file",
+      "technology": "Next.js",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "next production file",
+      "files": {
+        "package.json": "{\"name\":\"next-study\",\"dependencies\":{\"next\":\"^15\"}}",
+        "main.mjs": "export const endpoint = process.env.API_ENDPOINT;",
+        ".env.production": "API_ENDPOINT=synthetic-env-canary\n"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["ENV-001", "ENV-002", "ENV-003", "SEC-001"],
+      "unsupported": []
+    },
+    {
+      "id": "next-public-token",
+      "technology": "Next.js",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "next public token",
+      "files": {
+        "package.json": "{\"name\":\"next-study\",\"dependencies\":{\"next\":\"^15\"}}",
+        "main.mjs": "'use client';\nexport const endpoint = process.env.NEXT_PUBLIC_API_TOKEN;",
+        ".env": "NEXT_PUBLIC_API_TOKEN=synthetic-env-canary\n"
+      },
+      "faults": [
+        {
+          "rule": "SEC-001",
+          "file": "main.mjs",
+          "why": "next public token",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["main.mjs"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "next-public-harmless",
+      "technology": "Next.js",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "next public harmless",
+      "files": {
+        "package.json": "{\"name\":\"next-study\",\"dependencies\":{\"next\":\"^15\"}}",
+        "main.mjs": "export const endpoint = process.env.NEXT_PUBLIC_SITE_NAME;",
+        ".env": "NEXT_PUBLIC_SITE_NAME=observatory\n"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["ENV-001", "ENV-002", "ENV-003", "SEC-001"],
+      "unsupported": []
+    },
+    {
+      "id": "vite-default",
+      "technology": "Vite",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "vite default",
+      "files": {
+        "package.json": "{\"name\":\"vite-study\",\"devDependencies\":{\"vite\":\"^6\"}}",
+        "main.mjs": "export const label = import.meta.env.VITE_LABEL ?? 'observatory';"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["ENV-001", "ENV-002", "ENV-003", "SEC-001"],
+      "unsupported": []
+    },
+    {
+      "id": "vite-public-password",
+      "technology": "Vite",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "vite public password",
+      "files": {
+        "package.json": "{\"name\":\"vite-study\",\"devDependencies\":{\"vite\":\"^6\"}}",
+        "main.mjs": "export const label = import.meta.env.VITE_PASSWORD;",
+        ".env.production": "VITE_PASSWORD=synthetic-env-canary\n"
+      },
+      "faults": [
+        {
+          "rule": "SEC-001",
+          "file": "main.mjs",
+          "why": "vite public password",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["main.mjs"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "vite-framework-builtins",
+      "technology": "Vite",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "vite framework builtins",
+      "files": {
+        "package.json": "{\"name\":\"vite-study\",\"devDependencies\":{\"vite\":\"^6\"}}",
+        "main.mjs": "if (import.meta.env.PROD) console.log(import.meta.env.MODE);"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["ENV-001", "ENV-002", "ENV-003", "SEC-001"],
+      "unsupported": []
+    },
+    {
+      "id": "python-getenv-default",
+      "technology": "Python",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "python getenv default",
+      "files": {
+        "pyproject.toml": "[project]\nname=\"orbit\"\n",
+        "main.py": "import os\nport = os.getenv(\"ORBIT_PORT\", \"8080\")\n",
+        ".env.sample": "SERVICE_NAME=\n"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["ENV-001", "ENV-002", "ENV-003", "SEC-001"],
+      "unsupported": []
+    },
+    {
+      "id": "python-getenv-optional",
+      "technology": "Python",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "python getenv optional",
+      "files": {
+        "pyproject.toml": "[project]\nname=\"orbit\"\n",
+        "main.py": "import os\nport = os.getenv(\"ORBIT_PORT\")\n",
+        ".env.sample": "SERVICE_NAME=\n"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["ENV-001", "ENV-002", "ENV-003", "SEC-001"],
+      "unsupported": []
+    },
+    {
+      "id": "python-index-declared",
+      "technology": "Python",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "python index declared",
+      "files": {
+        "pyproject.toml": "[project]\nname=\"orbit\"\n",
+        "main.py": "import os\nport = os.environ[\"ORBIT_PORT\"]\n",
+        ".env.sample": "ORBIT_PORT=\n"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["ENV-001", "ENV-002", "ENV-003", "SEC-001"],
+      "unsupported": []
+    },
+    {
+      "id": "python-comments-and-strings",
+      "technology": "Python",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "python comments and strings",
+      "files": {
+        "pyproject.toml": "[project]\nname=\"orbit\"\n",
+        "main.py": "# os.environ[\"ORBIT_PORT\"]\nliteral = 'os.environ[\"NOT_A_REFERENCE\"]'\n",
+        ".env.sample": "SERVICE_NAME=\n"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["ENV-001", "ENV-002", "ENV-003", "SEC-001"],
+      "unsupported": []
+    },
+    {
+      "id": "zod-required-documented",
+      "technology": "Node",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "zod required documented",
+      "files": {
+        "package.json": "{\"name\":\"orbit-schema\",\"dependencies\":{\"zod\":\"^4\"}}",
+        "main.mjs": "import { z } from 'zod'; const schema=z.object({ ORBIT_TOKEN:z.string() }); schema.parse(process.env);",
+        ".env.example": "ORBIT_TOKEN=\n"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["ENV-001", "ENV-002", "ENV-003", "SEC-001"],
+      "unsupported": []
+    },
+    {
+      "id": "joi-default-env-validation",
+      "technology": "Node",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "joi default env validation",
+      "files": {
+        "package.json": "{\"name\":\"orbit-schema\",\"dependencies\":{\"joi\":\"^17\"}}",
+        "main.mjs": "import Joi from 'joi'; const schema=Joi.object({ ORBIT_TOKEN:Joi.string().default('none') }); schema.validate(process.env);"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["ENV-001", "ENV-002", "ENV-003", "SEC-001"],
+      "unsupported": []
+    },
+    {
+      "id": "compose-optional-env-file",
+      "technology": "Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "compose optional env file",
+      "files": {
+        "compose.yaml": "{\"services\": {\"edge\": {\"image\": \"node:22\", \"env_file\": [{\"path\": \"./local.env\", \"required\": false}]}}}"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["ENV-001", "ENV-002", "ENV-003", "SEC-001"],
+      "unsupported": []
+    },
+    {
+      "id": "compose-required-env-file",
+      "technology": "Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "compose required env file",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"type\":\"module\"}",
+        "compose.yaml": "{\"services\": {\"edge\": {\"image\": \"node:22\", \"env_file\": [{\"path\": \"./local.env\", \"required\": true}]}}}"
+      },
+      "faults": [
+        {
+          "rule": "ENV-002",
+          "file": "compose.yaml",
+          "why": "compose required env file",
+          "severity": "error",
+          "certainty": "confirmed",
+          "application": "root",
+          "service": "edge",
+          "evidence": ["compose.yaml"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "compose-external-required",
+      "technology": "Compose",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "compose external required",
+      "files": {
+        "compose.yaml": "{\"services\": {\"edge\": {\"image\": \"node:22\", \"environment\": {\"SERVICE_TOKEN\": \"${HOST_TOKEN:?externally supplied}\"}}}}"
+      },
+      "faults": [],
+      "statuses": {
+        "ENV-001": "unavailable"
+      },
+      "forbidden": ["ENV-001", "ENV-002", "ENV-003", "SEC-001"],
+      "unsupported": []
+    },
+    {
+      "id": "compose-precedence",
+      "technology": "Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "compose precedence",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"type\":\"module\"}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "main.mjs": "if (!process.env.SERVICE_TOKEN) { throw new Error(\"provisioning required\"); }\n",
+        "compose.yaml": "{\"services\": {\"edge\": {\"build\": \".\", \"command\": [\"node\", \"./main.mjs\"], \"env_file\": [\"runtime.env\"], \"environment\": {\"SERVICE_TOKEN\": \"override\"}}}}",
+        "runtime.env": "SERVICE_TOKEN=synthetic-env-canary\n"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["ENV-001", "ENV-002", "ENV-003", "SEC-001"],
+      "unsupported": []
+    },
+    {
+      "id": "compose-pass-through",
+      "technology": "Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "compose pass through",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"type\":\"module\"}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "main.mjs": "if (!process.env.SERVICE_TOKEN) { throw new Error(\"provisioning required\"); }\n",
+        "compose.yaml": "{\"services\": {\"edge\": {\"build\": \".\", \"command\": [\"node\", \"./main.mjs\"], \"environment\": [\"SERVICE_TOKEN\"]}}}"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["ENV-001", "ENV-002", "ENV-003", "SEC-001"],
+      "unsupported": []
+    },
+    {
+      "id": "compose-interpolation-default",
+      "technology": "Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "compose interpolation default",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"type\":\"module\"}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "main.mjs": "if (!process.env.SERVICE_TOKEN) { throw new Error(\"provisioning required\"); }\n",
+        "compose.yaml": "{\"services\": {\"edge\": {\"build\": \".\", \"command\": [\"node\", \"./main.mjs\"], \"environment\": {\"SERVICE_TOKEN\": \"${CI_TOKEN:-default}\"}}}}"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["ENV-001", "ENV-002", "ENV-003", "SEC-001"],
+      "unsupported": []
+    },
+    {
+      "id": "compose-image-env-versus-build-arg",
+      "technology": "Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "compose image env versus build arg",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"type\":\"module\"}",
+        "Dockerfile": "FROM node:22\nARG BUILD_TOKEN\nENV SERVICE_TOKEN=provisioned\nWORKDIR /service\nCOPY . ./\n",
+        "main.mjs": "if (!process.env.SERVICE_TOKEN) { throw new Error(\"provisioning required\"); }\n",
+        "compose.yaml": "{\"services\": {\"edge\": {\"build\": \".\", \"command\": [\"node\", \"./main.mjs\"]}}}"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["ENV-001", "ENV-002", "ENV-003", "SEC-001"],
+      "unsupported": []
+    },
+    {
+      "id": "github-secrets-external",
+      "technology": "GitHub Actions",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "github secrets external",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"type\":\"module\"}",
+        ".github/workflows/unit.yml": "jobs:\n  test:\n    runs-on: ubuntu-latest\n    env:\n      SERVICE_TOKEN: ${{ secrets.SERVICE_TOKEN }}\n    steps:\n      - run: node main.mjs\n",
+        "main.mjs": "const secret = process.env.SERVICE_TOKEN;"
+      },
+      "faults": [],
+      "statuses": {
+        "ENV-001": "unavailable"
+      },
+      "forbidden": ["ENV-001", "ENV-002", "ENV-003", "SEC-001"],
+      "unsupported": []
+    },
+    {
+      "id": "workspace-environment-isolation",
+      "technology": "workspace",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "workspace environment isolation",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"workspaces\":[\"units/*\"]}",
+        "units/lens/package.json": "{\"name\":\"lens\"}",
+        "units/lens/.env.example": "ORBIT_PORT=\n",
+        "units/lens/main.js": "const port = process.env.ORBIT_PORT;",
+        "units/sensor/package.json": "{\"name\":\"sensor\"}",
+        "units/sensor/.env.example": "SENSOR_NAME=\n",
+        "units/sensor/main.js": "const port = process.env.ORBIT_PORT;"
+      },
+      "faults": [
+        {
+          "rule": "ENV-001",
+          "file": "units/sensor/main.js",
+          "why": "workspace environment isolation",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "units-sensor",
+          "service": null,
+          "evidence": ["units/sensor/main.js"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "workspace-shared-env-is-not-implicit",
+      "technology": "workspace",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "workspace shared env is not implicit",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"workspaces\":[\"units/*\"]}",
+        ".env.example": "ORBIT_PORT=\n",
+        "units/lens/package.json": "{\"name\":\"lens\"}",
+        "units/lens/main.js": "const port = process.env.ORBIT_PORT;"
+      },
+      "faults": [],
+      "statuses": {
+        "ENV-001": "unavailable"
+      },
+      "forbidden": ["ENV-001", "ENV-002", "ENV-003", "SEC-001"],
+      "unsupported": []
+    },
+    {
+      "id": "hosting-environment-declared",
+      "technology": "Vercel",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "hosting environment declared",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"type\":\"module\"}",
+        "vercel.json": "{\"env\":{\"SERVICE_TOKEN\":\"@project_token\"}}",
+        "main.mjs": "const secret = process.env.SERVICE_TOKEN;"
+      },
+      "faults": [],
+      "statuses": {
+        "ENV-001": "unavailable"
+      },
+      "forbidden": ["ENV-001", "ENV-002", "ENV-003", "SEC-001"],
+      "unsupported": []
+    }
+  ]
+}

@@ -8,6 +8,7 @@ export {
   type DiagnosticRuleInfo,
   type DiagnosticScope,
   type DiagnosticSourceResolution,
+  type DiagnosticEnvironmentResolution,
   type DiagnosticOwnership,
   type DeploymentFinding,
 } from "./diagnostics/index.js";

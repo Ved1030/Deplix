@@ -29,6 +29,7 @@ export type {
   DiagnosticRuleInfo,
   DiagnosticScope,
   DiagnosticSourceResolution,
+  DiagnosticEnvironmentResolution,
 } from "./types.js";
 
 const severities = ["critical", "error", "warning", "info"];
@@ -322,7 +323,8 @@ export async function diagnoseWorkspace(
         }
         result.outcomes.push(
           (!Array.isArray(evaluation) &&
-            (evaluation?.incomplete || !evaluation?.sourceResolution)) ||
+            (evaluation?.incomplete ||
+              (!evaluation?.sourceResolution && !evaluation?.environmentResolution))) ||
             graphLimited
             ? {
                 ruleId: rule.id,
@@ -352,6 +354,8 @@ export async function diagnoseWorkspace(
         const outcome = result.outcomes.at(-1);
         if (outcome && !Array.isArray(evaluation) && evaluation?.sourceResolution)
           outcome.sourceResolution = evaluation.sourceResolution;
+        if (outcome && !Array.isArray(evaluation) && evaluation?.environmentResolution)
+          outcome.environmentResolution = evaluation.environmentResolution;
       } catch {
         if (token.isCancellationRequested) {
           result.outcomes.push({

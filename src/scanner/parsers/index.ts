@@ -46,7 +46,6 @@ export async function parseTomlFile(
 }
 
 const ENV_LINE_REGEX = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/;
-const ENV_VALUE_REGEX = /^["']?([\s\S]*)["']?$/;
 const ENV_COMMENT_REGEX = /^\s*#/;
 
 export async function parseEnvFile(
@@ -55,7 +54,10 @@ export async function parseEnvFile(
 ): Promise<EnvFileResult> {
   cancellationToken.throwIfCancelled();
 
-  const text = await safeReadText(filePath);
+  return parseEnvironmentText(await safeReadText(filePath));
+}
+
+export function parseEnvironmentText(text: string): EnvFileResult {
   const lines = text.split(/\r?\n/);
 
   const variables: EnvVariable[] = [];
@@ -78,10 +80,11 @@ export async function parseEnvFile(
 
     const name = match[1];
     const rawValue = match[2];
-    const valueMatch = rawValue.match(ENV_VALUE_REGEX);
-    const value = valueMatch && valueMatch[1] !== undefined ? valueMatch[1] : rawValue;
-
-    const hasValue = value.length > 0;
+    const text = rawValue.trim();
+    const quoted = /^(["'])(.*)\1(?:\s+#.*)?$/u.exec(text);
+    const scalar = quoted?.[2] ?? text.replace(/(?:^|\s+)#.*$/u, "").trimEnd();
+    const hasValue = scalar.length > 0;
+    const interpolated = quoted?.[1] !== "'" && /(?<!\$)\$(?:\{|[A-Za-z_])/u.test(scalar);
     const isExport = line.trimStart().startsWith("export");
 
     variables.push({
@@ -94,6 +97,7 @@ export async function parseEnvFile(
     declarations.push({
       name,
       hasDefault: hasValue,
+      ...(interpolated ? { interpolated: true } : {}),
       line: lineNumber,
     });
   }

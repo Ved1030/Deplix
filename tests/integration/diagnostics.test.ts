@@ -47,6 +47,139 @@ describe("annotated source and dependency cases", () => {
   });
 });
 
+const environmentAnnotations = JSON.parse(
+  await readFile(
+    new URL("../../benchmarks/diagnostics/environment-v1/ground-truth.json", import.meta.url),
+    "utf8",
+  ),
+) as { scenarios: Scenario[] };
+
+describe("annotated environment provenance", () => {
+  it.each(environmentAnnotations.scenarios)("$id", async (scenario) => {
+    await fixture(scenario.files, async (sdk) => {
+      const report = await sdk.diagnose();
+      const result = evaluate(scenario, report);
+      expect(result.falsePositives).toEqual([]);
+      expect(result.falseNegatives).toEqual([]);
+      expect(result.exact).toBe(true);
+      expect(JSON.stringify(report)).not.toContain("synthetic-env-canary");
+    });
+  });
+
+  it("distinguishes framework production values, placeholders and examples", async () => {
+    await fixture(
+      {
+        "package.json": '{"dependencies":{"next":"^15"}}',
+        "app.js": "process.env.MODEL_PORT; process.env.CI_TOKEN; process.env.ILLUSTRATED_REGION;",
+        ".env": "MODEL_PORT=example-canary\n",
+        ".env.production": "MODEL_PORT=1234\nCI_TOKEN=${HOST_TOKEN}\n",
+        ".env.production.local": "MODEL_PORT=2222\n",
+        ".env.example": "ILLUSTRATED_REGION=canary-placeholder\n",
+      },
+      async (sdk) => {
+        const result = await sdk.diagnose({ rule: "ENV-001" });
+        expect(result.findings).toEqual([]);
+        expect(result.outcomes.find(({ ruleId }) => ruleId === "ENV-001")).toMatchObject({
+          status: "unavailable",
+          environmentResolution: { references: 3, supplied: 1, declared: 1, external: 1 },
+        });
+        expect(JSON.stringify(result)).not.toMatch(/example-canary|canary-placeholder|2222/);
+      },
+    );
+  });
+
+  it("keeps build arguments and shell interpolation separate from runtime service variables", async () => {
+    await fixture(
+      {
+        "package.json": '{"type":"module"}',
+        Dockerfile: "FROM node:22\nARG SERVICE_TOKEN\nWORKDIR /code\nCOPY . ./\n",
+        "main.mjs": 'if (!process.env.SERVICE_TOKEN) throw new Error("stop");',
+        ".env": "SERVICE_TOKEN=synthetic-env-canary\n",
+        "compose.yaml": JSON.stringify({
+          services: {
+            active: {
+              build: { context: ".", args: { SERVICE_TOKEN: "${SERVICE_TOKEN}" } },
+              command: ["node", "./main.mjs"],
+              environment: { SERVICE_TOKEN: "" },
+            },
+          },
+        }),
+      },
+      async (sdk) => {
+        const report = await sdk.diagnose({ category: "environment" });
+        expect(report.findings).toMatchObject([
+          {
+            ruleId: "ENV-001",
+            certainty: "potential",
+            evidence: [{}, { location: { relativePath: "compose.yaml" } }],
+          },
+        ]);
+        expect(
+          report.outcomes.find(({ ruleId }) => ruleId === "ENV-001")?.environmentResolution,
+        ).toMatchObject({ requiredMissing: 1, supplied: 0, required: 1, declarations: 4 });
+        expect(JSON.stringify(report)).not.toContain("synthetic-env-canary");
+      },
+    );
+  });
+
+  it("does not let a sibling service satisfy another service's startup contract", async () => {
+    await fixture(
+      {
+        "package.json": '{"type":"module"}',
+        Dockerfile: "FROM node:22\nWORKDIR /code\nCOPY . ./\n",
+        "main.mjs": 'if (!process.env.SERVICE_TOKEN) throw new Error("stop");',
+        "compose.yaml": JSON.stringify({
+          services: {
+            good: {
+              build: ".",
+              command: ["node", "./main.mjs"],
+              environment: { SERVICE_TOKEN: "synthetic-env-canary" },
+            },
+            typo: {
+              build: ".",
+              command: ["node", "./main.mjs"],
+              environment: { SERVICETOKEN: "synthetic-env-canary" },
+            },
+          },
+        }),
+      },
+      async (sdk) => {
+        const report = await sdk.diagnose({ category: "environment" });
+        expect(report.findings).toMatchObject([
+          { ruleId: "ENV-003", service: "typo", application: "root" },
+        ]);
+        expect(report.outcomes.find(({ ruleId }) => ruleId === "ENV-001")).toMatchObject({
+          status: "unavailable",
+          environmentResolution: { ambiguous: 1, supplied: 0 },
+        });
+        expect(JSON.stringify(report)).not.toContain("synthetic-env-canary");
+      },
+    );
+  });
+
+  it("reports explicit client-build mapping without reporting the secret value", async () => {
+    await fixture(
+      {
+        "package.json": '{"dependencies":{"next":"^15"}}',
+        "next.config.js":
+          'module.exports = { env: { CLIENT_SECRET: process.env.CLIENT_SECRET, harmless: "literal-private-canary" } };',
+        ".env.local": "CLIENT_SECRET=synthetic-env-canary\n",
+      },
+      async (sdk) => {
+        const report = await sdk.diagnose({ rule: "SEC-001" });
+        expect(report.findings).toMatchObject([
+          {
+            ruleId: "SEC-001",
+            certainty: "potential",
+            rootCause: expect.stringContaining("build configuration"),
+          },
+        ]);
+        expect(JSON.stringify(report)).not.toMatch(/synthetic-env-canary|literal-private-canary/);
+      },
+    );
+  });
+});
+
 // Independent ownership regression scenarios v1.0.0.
 describe("diagnostic ownership boundaries", () => {
   const executable = '{"name":"observatory","scripts":{"start":"node index.js"}}';
@@ -198,9 +331,9 @@ describe("deployment diagnostics", () => {
           });
         }
         expect(report.outcomes.find(({ ruleId }) => ruleId === "ENV-001")?.reads).toMatchObject({
-          eligible: 2,
-          inspected: 1,
-          oversized: 1,
+          eligible: 4,
+          inspected: 2,
+          oversized: 2,
         });
         expect(report.findings).toEqual(
           expect.arrayContaining([
@@ -1377,11 +1510,12 @@ describe("deployment diagnostics", () => {
     const base = builtinRules.find(({ id }) => id === "SEC-001")!;
     const failing = {
       ...base,
+      applies: () => true,
       evaluate: () => {
         throw new Error("canary");
       },
     };
-    const unavailable = { ...base, id: "SEC-999", evaluate: () => undefined };
+    const unavailable = { ...base, id: "SEC-999", applies: () => true, evaluate: () => undefined };
     expect(() => new RuleRegistry([base, base])).toThrow("Duplicate");
     await fixture({}, async (sdk) => {
       const report = await diagnoseWorkspace(

@@ -122,6 +122,7 @@ export interface EnvVariable {
 export interface EnvDeclaration {
   readonly name: string;
   readonly hasDefault: boolean;
+  readonly interpolated?: true;
   readonly line: number;
 }
 

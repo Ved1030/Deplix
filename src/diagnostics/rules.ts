@@ -1,10 +1,21 @@
 import { posix } from "node:path";
 import { configDirectory, literalPath, record, type DiagnosticContext } from "./context.js";
-import type { DiagnosticRuleInfo, DeploymentFinding, DiagnosticSourceResolution } from "./types.js";
+import type {
+  DiagnosticRuleInfo,
+  DeploymentFinding,
+  DiagnosticEnvironmentResolution,
+  DiagnosticSourceResolution,
+} from "./types.js";
 import { expandedRules } from "./expansion.js";
 import { linkedRules } from "./linked.js";
 import { deploymentRules } from "./deployment.js";
 import { sourceRule, relativeImportRule } from "./source.js";
+import {
+  environmentDeclarationRule,
+  environmentNameRule,
+  publicEnvironmentRule,
+  requiredEnvironmentFileRule,
+} from "./environment.js";
 import { pythonCiRule } from "./python.js";
 import { scriptInvocation } from "./resolution.js";
 
@@ -36,6 +47,7 @@ type RuleEvaluation =
   | Observation[]
   | {
       sourceResolution?: DiagnosticSourceResolution;
+      environmentResolution?: DiagnosticEnvironmentResolution;
       observations: Observation[];
       incomplete?: true;
       reason?: string;
@@ -84,8 +96,6 @@ function define(
 }
 
 const source = /\.(?:[cm]?[jt]sx?|py)$/u;
-const secretName =
-  /(?:PASSWORD|PRIVATE_KEY|CLIENT_SECRET|ACCESS_TOKEN|SECRET_KEY|API_KEY)(?:_|$)/iu;
 const composeFiles = (context: DiagnosticContext) => [...context.parsed.compose.entries()];
 const services = (context: DiagnosticContext) =>
   composeFiles(context).flatMap(([file, compose]) =>
@@ -296,121 +306,10 @@ export const builtinRules: readonly DiagnosticRule[] = [
       return findings;
     },
   ),
-  define(
-    "ENV-001",
-    "environment",
-    "Reference absent from inspected environment declarations",
-    ["JavaScript", "TypeScript", "Python"],
-    "A deployment that depends on inspected declarations alone may lack configuration.",
-    "Verify variable provisioning in the deployment environment or secret manager.",
-    async (ctx) => {
-      const { environment } = ctx.intelligence;
-      const byOwner = new Map<string | undefined, Set<string>>();
-      const namesFor = (file: string) => {
-        const owner = ctx.owner(file);
-        const names = byOwner.get(owner) ?? new Set<string>();
-        byOwner.set(owner, names);
-        return names;
-      };
-      for (const { file, name } of environment.declaredVariables) {
-        if (ctx.includes(file)) {
-          namesFor(file).add(name);
-          ctx.recordParsed(file);
-        } else ctx.excludeRead(file);
-      }
-      let incomplete = false;
-      for (const file of ctx.entries.keys()) {
-        if (!/^\.env\.(?:example|template|sample)$/u.test(posix.basename(file))) continue;
-        if (!ctx.includes(file)) {
-          ctx.excludeRead(file);
-          continue;
-        }
-        if (ctx.scan.parsedFiles.env.has(file)) {
-          ctx.recordParsed(file);
-          continue;
-        }
-        const text = await ctx.text(file);
-        if (text === undefined) {
-          incomplete = true;
-          continue;
-        }
-        const names = namesFor(file);
-        for (const match of text.matchAll(/^[ \t]*(?:export[ \t]+)?([A-Za-z_][\w]*)[ \t]*=/gmu)) {
-          if (match[1]) names.add(match[1]);
-        }
-      }
-      const observations = environment.referencedVariables.flatMap(({ name, referencedIn }) => {
-        const evaluated = new Set<string | undefined>();
-        return referencedIn.flatMap((location) => {
-          if (!ctx.includes(location.relativePath)) return [];
-          const owner = ctx.owner(location.relativePath);
-          if (evaluated.has(owner)) return [];
-          evaluated.add(owner);
-          const names = byOwner.get(owner);
-          if (!names?.size) {
-            const component = ctx.relationships.component(
-              "source",
-              location.relativePath,
-              name,
-              owner,
-            );
-            if (component)
-              ctx.relationships.relate(
-                "environment-provisioning",
-                component,
-                undefined,
-                "incomplete",
-                "unreadable-evidence",
-                "environment",
-              );
-            incomplete = true;
-            return [];
-          }
-          if (names.has(name)) return [];
-          return [
-            {
-              file: location.relativePath,
-              line: location.line,
-              key: name,
-              potential: true,
-              detail:
-                "A referenced variable is absent from the inspected declarations for its application. Runtime availability is unknown.",
-            },
-          ];
-        });
-      });
-      return incomplete ? { observations, incomplete } : observations;
-    },
-    "warning",
-  ),
-  define(
-    "SEC-001",
-    "security",
-    "Sensitive-looking public-prefixed environment name",
-    ["Next.js", "Vite", "React"],
-    "The variable may be embedded in a client bundle by frontend tooling.",
-    "Verify the variable is intentionally public. Keep credentials in server-only configuration.",
-    (ctx) =>
-      ctx.intelligence.environment.referencedVariables.flatMap(
-        ({ name, isPublic, referencedIn }) => {
-          const location =
-            referencedIn.find(({ relativePath }) => ctx.includes(relativePath)) ?? referencedIn[0];
-          return isPublic && secretName.test(name) && location
-            ? [
-                {
-                  file: location.relativePath,
-                  line: location.line,
-                  key: name,
-                  detail:
-                    "A public-prefixed variable name suggests credentials. The value was not inspected.",
-                  potential: true,
-                },
-              ]
-            : [];
-        },
-      ),
-    "warning",
-  ),
+  environmentDeclarationRule,
+  requiredEnvironmentFileRule,
+  environmentNameRule,
+  publicEnvironmentRule,
   define(
     "SEC-002",
     "security",

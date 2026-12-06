@@ -68,6 +68,7 @@ export interface DiagnosticOutcome {
   ruleId: string;
   reads?: DiagnosticRuleReads;
   sourceResolution?: DiagnosticSourceResolution;
+  environmentResolution?: DiagnosticEnvironmentResolution;
   /** In-scope observations before root-cause grouping. */
   observationCount?: number;
   partial?: true;
@@ -81,6 +82,23 @@ export interface DiagnosticOutcome {
     | "read-limit"
     | "execution"
     | "unsupported-syntax";
+}
+
+/** Counts only. Diagnostic environment output never contains provisioning values. */
+export interface DiagnosticEnvironmentResolution {
+  references: number;
+  required: number;
+  declarations: number;
+  relationships: number;
+  declared: number;
+  supplied: number;
+  requiredMissing: number;
+  optional: number;
+  defaulted: number;
+  external: number;
+  ambiguous: number;
+  unsupported: number;
+  incomplete: number;
 }
 
 export interface DiagnosticSourceResolution {
