@@ -1,0 +1,767 @@
+{
+  "version": "1.0.0",
+  "scenarios": [
+    {
+      "id": "postgres-matching",
+      "technology": "Application database",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "postgres-matching",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{\"pg\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"pg\");\nnew db.Pool({connectionString:\"postgres://app:examplepass@db/app\"});",
+        "compose.yaml": "{\"services\":{\"api\":{\"build\":\".\",\"command\":[\"node\",\"app.js\"]},\"db\":{\"image\":\"postgres:16\",\"tmpfs\":[\"/var/lib/postgresql/data\"],\"environment\":{\"POSTGRES_DB\":\"app\",\"POSTGRES_USER\":\"app\",\"POSTGRES_PASSWORD\":\"examplepass\"}}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "postgres-bootstrap-database",
+      "technology": "Application database",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "postgres-bootstrap-database",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{\"pg\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"pg\");\nnew db.Pool({connectionString:\"postgres://app:examplepass@db/other\"});",
+        "compose.yaml": "{\"services\":{\"api\":{\"build\":\".\",\"command\":[\"node\",\"app.js\"]},\"db\":{\"image\":\"postgres:16\",\"tmpfs\":[\"/var/lib/postgresql/data\"],\"environment\":{\"POSTGRES_DB\":\"app\",\"POSTGRES_USER\":\"app\",\"POSTGRES_PASSWORD\":\"examplepass\"}}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "app.js",
+          "why": "postgres-bootstrap-database",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["app.js"]
+        }
+      ]
+    },
+    {
+      "id": "postgres-bootstrap-password",
+      "technology": "Application database",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "postgres-bootstrap-password",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{\"pg\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"pg\");\nnew db.Pool({connectionString:\"postgres://app:synthetic-db%40canary@db/app\"});",
+        "compose.yaml": "{\"services\":{\"api\":{\"build\":\".\",\"command\":[\"node\",\"app.js\"]},\"db\":{\"image\":\"postgres:16\",\"tmpfs\":[\"/var/lib/postgresql/data\"],\"environment\":{\"POSTGRES_DB\":\"app\",\"POSTGRES_USER\":\"app\",\"POSTGRES_PASSWORD\":\"examplepass\"}}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "app.js",
+          "why": "postgres-bootstrap-password",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["app.js"]
+        }
+      ]
+    },
+    {
+      "id": "postgres-fresh-required",
+      "technology": "Application database",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "postgres-fresh-required",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{\"pg\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"pg\");\nnew db.Pool({connectionString:\"postgres://app:examplepass@db/app\"});",
+        "compose.yaml": "{\"services\":{\"api\":{\"build\":\".\",\"command\":[\"node\",\"app.js\"]},\"db\":{\"image\":\"postgres:16\",\"tmpfs\":[\"/var/lib/postgresql/data\"],\"environment\":{\"POSTGRES_DB\":\"app\"}}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "app.js",
+          "why": "postgres-fresh-required",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["app.js"]
+        }
+      ]
+    },
+    {
+      "id": "postgres-persistent-does-not-infer-state",
+      "technology": "Application database",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "postgres-persistent-does-not-infer-state",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{\"pg\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"pg\");\nnew db.Pool({connectionString:\"postgres://app:other@db/other\"});",
+        "compose.yaml": "{\"services\":{\"api\":{\"build\":\".\",\"command\":[\"node\",\"app.js\"]},\"db\":{\"image\":\"postgres:16\",\"environment\":{\"POSTGRES_DB\":\"app\",\"POSTGRES_USER\":\"app\",\"POSTGRES_PASSWORD\":\"examplepass\"},\"volumes\":[\"./data:/var/lib/postgresql/data\"]}}}"
+      },
+      "statuses": {
+        "DB-003": "unavailable"
+      },
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "postgres-external-secret",
+      "technology": "Application database",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "postgres-external-secret",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{\"pg\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"pg\");\nnew db.Pool({connectionString:\"postgres://app:other@db/other\"});",
+        "compose.yaml": "{\"services\":{\"api\":{\"build\":\".\",\"command\":[\"node\",\"app.js\"]},\"db\":{\"image\":\"postgres:16\",\"tmpfs\":[\"/var/lib/postgresql/data\"],\"environment\":{\"POSTGRES_PASSWORD_FILE\":\"/run/secrets/password\"}}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "mysql-bootstrap-database",
+      "technology": "Application database",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "mysql-bootstrap-database",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{\"mysql2\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"mysql2\");\ndb.createConnection(\"mysql://app:examplepass@db/other\");",
+        "compose.yaml": "{\"services\":{\"api\":{\"build\":\".\",\"command\":[\"node\",\"app.js\"]},\"db\":{\"image\":\"mysql:8\",\"tmpfs\":[\"/var/lib/mysql\"],\"environment\":{\"MYSQL_DATABASE\":\"app\",\"MYSQL_ROOT_PASSWORD\":\"examplepass\",\"MYSQL_USER\":\"app\",\"MYSQL_PASSWORD\":\"examplepass\"}}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "app.js",
+          "why": "mysql-bootstrap-database",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["app.js"]
+        }
+      ]
+    },
+    {
+      "id": "mysql-bootstrap-password",
+      "technology": "Application database",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "mysql-bootstrap-password",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{\"mysql2\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"mysql2\");\ndb.createConnection(\"mysql://app:other@db/app\");",
+        "compose.yaml": "{\"services\":{\"api\":{\"build\":\".\",\"command\":[\"node\",\"app.js\"]},\"db\":{\"image\":\"mysql:8\",\"tmpfs\":[\"/var/lib/mysql\"],\"environment\":{\"MYSQL_DATABASE\":\"app\",\"MYSQL_ROOT_PASSWORD\":\"examplepass\",\"MYSQL_USER\":\"app\",\"MYSQL_PASSWORD\":\"examplepass\"}}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "app.js",
+          "why": "mysql-bootstrap-password",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["app.js"]
+        }
+      ]
+    },
+    {
+      "id": "mysql-fresh-required",
+      "technology": "Application database",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "mysql-fresh-required",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{\"mysql2\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"mysql2\");\ndb.createConnection(\"mysql://app:other@db/app\");",
+        "compose.yaml": "{\"services\":{\"api\":{\"build\":\".\",\"command\":[\"node\",\"app.js\"]},\"db\":{\"image\":\"mysql:8\",\"tmpfs\":[\"/var/lib/mysql\"],\"environment\":{\"MYSQL_DATABASE\":\"app\"}}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "app.js",
+          "why": "mysql-fresh-required",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["app.js"]
+        }
+      ]
+    },
+    {
+      "id": "mysql-matching",
+      "technology": "Application database",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "mysql-matching",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{\"mysql2\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"mysql2\");\ndb.createConnection(\"mysql://app:examplepass@db/app\");",
+        "compose.yaml": "{\"services\":{\"api\":{\"build\":\".\",\"command\":[\"node\",\"app.js\"]},\"db\":{\"image\":\"mysql:8\",\"tmpfs\":[\"/var/lib/mysql\"],\"environment\":{\"MYSQL_DATABASE\":\"app\",\"MYSQL_ROOT_PASSWORD\":\"examplepass\",\"MYSQL_USER\":\"app\",\"MYSQL_PASSWORD\":\"examplepass\"}}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "mongo-root-password",
+      "technology": "Application database",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "mongo-root-password",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{\"mongoose\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"mongoose\");\ndb.connect(\"mongodb://root:other@db/admin\");",
+        "compose.yaml": "{\"services\":{\"api\":{\"build\":\".\",\"command\":[\"node\",\"app.js\"]},\"db\":{\"image\":\"mongo:7\",\"tmpfs\":[\"/data/db\"],\"environment\":{\"MONGO_INITDB_ROOT_USERNAME\":\"root\",\"MONGO_INITDB_ROOT_PASSWORD\":\"examplepass\"}}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "app.js",
+          "why": "mongo-root-password",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["app.js"]
+        }
+      ]
+    },
+    {
+      "id": "mongo-single-bootstrap-value",
+      "technology": "Application database",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "mongo-single-bootstrap-value",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{\"mongoose\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"mongoose\");\ndb.connect(\"mongodb://root:other@db/admin\");",
+        "compose.yaml": "{\"services\":{\"api\":{\"build\":\".\",\"command\":[\"node\",\"app.js\"]},\"db\":{\"image\":\"mongo:7\",\"tmpfs\":[\"/data/db\"],\"environment\":{\"MONGO_INITDB_ROOT_USERNAME\":\"root\"}}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "app.js",
+          "why": "mongo-single-bootstrap-value",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["app.js"]
+        }
+      ]
+    },
+    {
+      "id": "mongo-non-admin-database",
+      "technology": "Application database",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "mongo-non-admin-database",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{\"mongoose\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"mongoose\");\ndb.connect(\"mongodb://root:other@db/app\");",
+        "compose.yaml": "{\"services\":{\"api\":{\"build\":\".\",\"command\":[\"node\",\"app.js\"]},\"db\":{\"image\":\"mongo:7\",\"tmpfs\":[\"/data/db\"],\"environment\":{\"MONGO_INITDB_ROOT_USERNAME\":\"root\",\"MONGO_INITDB_ROOT_PASSWORD\":\"examplepass\"}}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "redis-requirepass-mismatch",
+      "technology": "Application database",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "redis-requirepass-mismatch",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{\"redis\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"redis\");\ndb.createClient({url:\"redis://default:other@db:6379\"});",
+        "compose.yaml": "{\"services\":{\"api\":{\"build\":\".\",\"command\":[\"node\",\"app.js\"]},\"db\":{\"image\":\"redis:7\",\"command\":[\"redis-server\",\"--requirepass\",\"examplepass\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "app.js",
+          "why": "redis-requirepass-mismatch",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["app.js"]
+        }
+      ]
+    },
+    {
+      "id": "esm-config",
+      "technology": "Application database",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "esm-config",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{\"pg\":\"1.0.0\"}}",
+        "app.mjs": "import {Pool} from 'pg';\nimport config from './config.mjs';\nnew Pool(config);",
+        "config.mjs": "export default {connectionString:\"mongodb://db.example.test/app\"};"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "app.mjs",
+          "why": "esm-config",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["app.mjs"]
+        }
+      ]
+    },
+    {
+      "id": "esm-config-healthy",
+      "technology": "Application database",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "esm-config-healthy",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{\"pg\":\"1.0.0\"}}",
+        "app.mjs": "import {Pool} from 'pg';\nimport config from './config.mjs';\nnew Pool(config);",
+        "config.mjs": "export default {connectionString:\"postgres://db.example.test/app\"};"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "cjs-config",
+      "technology": "Application database",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "cjs-config",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{\"pg\":\"1.0.0\"}}",
+        "app.js": "const {Pool}=require('pg');\nconst config=require('./config.cjs');\nnew Pool(config);",
+        "config.cjs": "module.exports={connectionString:\"mongodb://db.example.test/app\"};"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "app.js",
+          "why": "cjs-config",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["app.js"]
+        }
+      ]
+    },
+    {
+      "id": "cjs-named-config",
+      "technology": "Application database",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "cjs-named-config",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{\"pg\":\"1.0.0\"}}",
+        "app.js": "const {Pool}=require('pg');\nconst {config}=require('./config.cjs');\nnew Pool(config);",
+        "config.cjs": "exports.config={connectionString:\"mongodb://db.example.test/app\"};"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "app.js",
+          "why": "cjs-named-config",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["app.js"]
+        }
+      ]
+    },
+    {
+      "id": "alias-config",
+      "technology": "Application database",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "alias-config",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{\"pg\":\"1.0.0\"}}",
+        "app.ts": "import {Pool} from 'pg';\nimport {config} from '@config';\nnew Pool(config);",
+        "config.ts": "export const config={connectionString:\"mongodb://db.example.test/app\"};",
+        "tsconfig.json": "{\"compilerOptions\":{\"baseUrl\":\".\",\"paths\":{\"@config\":[\"./config.ts\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "app.ts",
+          "why": "alias-config",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["app.ts"]
+        }
+      ]
+    },
+    {
+      "id": "local-factory",
+      "technology": "Application database",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "local-factory",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{\"pg\":\"1.0.0\"}}",
+        "app.js": "const {Pool}=require('pg');\nfunction config(){return {connectionString:\"mongodb://db.example.test/app\"};}\nnew Pool(config());"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "app.js",
+          "why": "local-factory",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["app.js"]
+        }
+      ]
+    },
+    {
+      "id": "cycle-config",
+      "technology": "Application database",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "cycle-config",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{\"pg\":\"1.0.0\"}}",
+        "app.mjs": "import {Pool} from 'pg';\nimport config from './config.mjs';\nnew Pool(config);",
+        "config.mjs": "const config=config; export default config;"
+      },
+      "statuses": {
+        "DB-003": "unavailable"
+      },
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "dynamic-config",
+      "technology": "Application database",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "dynamic-config",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{\"pg\":\"1.0.0\"}}",
+        "app.js": "const {Pool}=require('pg');\nnew Pool(fetchOptions());"
+      },
+      "statuses": {
+        "DB-003": "unavailable"
+      },
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "python-imported-keyword",
+      "technology": "Application database",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "python-imported-keyword",
+      "files": {
+        "app.py": "import psycopg\nfrom config import DSN\npsycopg.connect(conninfo=DSN)",
+        "config.py": "DSN = \"mongodb://db.example.test/app\""
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "app.py",
+          "why": "python-imported-keyword",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": null,
+          "service": null,
+          "evidence": ["app.py"]
+        }
+      ]
+    },
+    {
+      "id": "prisma-schema-datasource",
+      "technology": "Application database",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "prisma-schema-datasource",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{\"@prisma/client\":\"1.0.0\"}}",
+        "app.js": "const {PrismaClient}=require('@prisma/client');\nnew PrismaClient();",
+        "prisma/schema.prisma": "datasource db {\n provider = \"postgresql\"\n url = \"mongodb://db.example.test/app\"\n}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "app.js",
+          "why": "prisma-schema-datasource",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["app.js"]
+        }
+      ]
+    },
+    {
+      "id": "migration-chain",
+      "technology": "Application database",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "migration-chain",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{},\"scripts\":{\"migrate\":\"npm run migrate:db\",\"migrate:db\":\"prisma migrate deploy\",\"cycle\":\"npm run cycle\"}}",
+        "compose.yaml": "{\"services\":{\"api\":{\"depends_on\":{\"migrate\":{\"condition\":\"service_completed_successfully\"}}},\"migrate\":{\"command\":[\"npx\",\"prisma\",\"migrate\",\"deploy\"],\"build\":\".\",\"depends_on\":{\"db\":{\"condition\":\"service_healthy\"}}},\"db\":{\"image\":\"postgres:16\",\"healthcheck\":{\"test\":[\"CMD\",\"pg_isready\"]}}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "migration-health-race",
+      "technology": "Application database",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "migration-health-race",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{},\"scripts\":{\"migrate\":\"npm run migrate:db\",\"migrate:db\":\"prisma migrate deploy\",\"cycle\":\"npm run cycle\"}}",
+        "compose.yaml": "{\"services\":{\"api\":{\"depends_on\":{\"migrate\":{\"condition\":\"service_completed_successfully\"}}},\"migrate\":{\"command\":[\"alembic\",\"upgrade\",\"head\"],\"build\":\".\",\"depends_on\":{\"db\":{\"condition\":\"service_started\"}}},\"db\":{\"image\":\"postgres:16\",\"healthcheck\":{\"test\":[\"CMD\",\"pg_isready\"]}}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-004",
+          "file": "compose.yaml",
+          "why": "migration-health-race",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "migrate",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "migration-no-health-contract",
+      "technology": "Application database",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "migration-no-health-contract",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{},\"scripts\":{\"migrate\":\"npm run migrate:db\",\"migrate:db\":\"prisma migrate deploy\",\"cycle\":\"npm run cycle\"}}",
+        "compose.yaml": "{\"services\":{\"api\":{\"depends_on\":{\"migrate\":{\"condition\":\"service_completed_successfully\"}}},\"migrate\":{\"command\":[\"alembic\",\"upgrade\",\"head\"],\"build\":\".\",\"depends_on\":{\"db\":{\"condition\":\"service_started\"}}},\"db\":{\"image\":\"postgres:16\"}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "migration-app-start-race",
+      "technology": "Application database",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "migration-app-start-race",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{},\"scripts\":{\"migrate\":\"npm run migrate:db\",\"migrate:db\":\"prisma migrate deploy\",\"cycle\":\"npm run cycle\"}}",
+        "compose.yaml": "{\"services\":{\"api\":{\"depends_on\":{\"migrate\":{\"condition\":\"service_started\"}}},\"migrate\":{\"command\":[\"python\",\"manage.py\",\"migrate\"],\"build\":\".\",\"depends_on\":{\"db\":{\"condition\":\"service_healthy\"}}},\"db\":{\"image\":\"postgres:16\",\"healthcheck\":{\"test\":[\"CMD\",\"pg_isready\"]}}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-004",
+          "file": "compose.yaml",
+          "why": "migration-app-start-race",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "migration-npm-health-race",
+      "technology": "Application database",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "migration-npm-health-race",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{},\"scripts\":{\"migrate\":\"npm run migrate:db\",\"migrate:db\":\"prisma migrate deploy\",\"cycle\":\"npm run cycle\"}}",
+        "compose.yaml": "{\"services\":{\"api\":{\"depends_on\":{\"migrate\":{\"condition\":\"service_completed_successfully\"}}},\"migrate\":{\"command\":[\"npm\",\"run\",\"migrate\"],\"build\":\".\",\"depends_on\":{\"db\":{\"condition\":\"service_started\"}}},\"db\":{\"image\":\"postgres:16\",\"healthcheck\":{\"test\":[\"CMD\",\"pg_isready\"]}}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-004",
+          "file": "compose.yaml",
+          "why": "migration-npm-health-race",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "migrate",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "migration-npm-chain",
+      "technology": "Application database",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "migration-npm-chain",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{},\"scripts\":{\"migrate\":\"npm run migrate:db\",\"migrate:db\":\"prisma migrate deploy\",\"cycle\":\"npm run cycle\"}}",
+        "compose.yaml": "{\"services\":{\"api\":{\"depends_on\":{\"migrate\":{\"condition\":\"service_completed_successfully\"}}},\"migrate\":{\"command\":[\"npm\",\"run\",\"migrate\"],\"build\":\".\",\"depends_on\":{\"db\":{\"condition\":\"service_healthy\"}}},\"db\":{\"image\":\"postgres:16\",\"healthcheck\":{\"test\":[\"CMD\",\"pg_isready\"]}}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "migration-shell-unsupported",
+      "technology": "Application database",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "migration-shell-unsupported",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{},\"scripts\":{\"migrate\":\"npm run migrate:db\",\"migrate:db\":\"prisma migrate deploy\",\"cycle\":\"npm run cycle\"}}",
+        "compose.yaml": "{\"services\":{\"api\":{\"depends_on\":{\"migrate\":{\"condition\":\"service_completed_successfully\"}}},\"migrate\":{\"command\":\"alembic upgrade head && echo done\",\"build\":\".\",\"depends_on\":{\"db\":{\"condition\":\"service_started\"}}},\"db\":{\"image\":\"postgres:16\",\"healthcheck\":{\"test\":[\"CMD\",\"pg_isready\"]}}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "migration-npm-cycle",
+      "technology": "Application database",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "migration-npm-cycle",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{},\"scripts\":{\"migrate\":\"npm run migrate:db\",\"migrate:db\":\"prisma migrate deploy\",\"cycle\":\"npm run cycle\"}}",
+        "compose.yaml": "{\"services\":{\"api\":{\"depends_on\":{\"migrate\":{\"condition\":\"service_completed_successfully\"}}},\"migrate\":{\"command\":[\"npm\",\"run\",\"cycle\"],\"build\":\".\",\"depends_on\":{\"db\":{\"condition\":\"service_started\"}}},\"db\":{\"image\":\"postgres:16\",\"healthcheck\":{\"test\":[\"CMD\",\"pg_isready\"]}}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "image-default-conflict",
+      "technology": "Application database",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "image-default-conflict",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{\"pg\":\"1.0.0\"}}",
+        "app.js": "const {Pool}=require('pg');\nnew Pool({connectionString:process.env.DB_ENDPOINT});",
+        "Dockerfile": "FROM node:22\nWORKDIR /app\nCOPY . ./\nENV DB_ENDPOINT=mongodb://db.example.test/app\n",
+        "compose.yaml": "{\"services\":{\"api\":{\"build\":\".\",\"command\":[\"node\",\"app.js\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "app.js",
+          "why": "image-default-conflict",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["app.js"]
+        }
+      ]
+    },
+    {
+      "id": "image-default-overridden",
+      "technology": "Application database",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "image-default-overridden",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\",\"dependencies\":{\"pg\":\"1.0.0\"}}",
+        "app.js": "const {Pool}=require('pg');\nnew Pool({connectionString:process.env.DB_ENDPOINT});",
+        "Dockerfile": "FROM node:22\nWORKDIR /app\nCOPY . ./\nENV DB_ENDPOINT=mongodb://db.example.test/app\n",
+        "compose.yaml": "{\"services\":{\"api\":{\"build\":\".\",\"command\":[\"node\",\"app.js\"],\"environment\":{\"DB_ENDPOINT\":\"postgres://db.example.test/app\"}}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    }
+  ]
+}

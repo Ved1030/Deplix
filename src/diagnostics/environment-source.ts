@@ -1,4 +1,5 @@
 import type TS from "typescript";
+import { literalCredential } from "../security/credential-evidence.js";
 
 export type ReferenceUse = "ordinary" | "required" | "optional" | "defaulted" | "unsupported";
 export interface EnvironmentReference {
@@ -6,6 +7,7 @@ export interface EnvironmentReference {
   line: number;
   use: ReferenceUse;
   nonempty?: true;
+  credentialLiteral?: true;
   channel: "process" | "vite" | "python" | "schema" | "client-build" | "interpolation";
 }
 
@@ -147,6 +149,14 @@ export function javascriptEnvironment(
           if (!ts.isPropertyAssignment(assignment)) continue;
           const value = assignment.initializer;
           const key = literal(assignment.name);
+          if (key && ts.isStringLiteralLike(value) && literalCredential(key, value.text))
+            references.push({
+              name: key,
+              line: line(assignment),
+              use: "ordinary",
+              channel: "client-build",
+              credentialLiteral: true,
+            });
           if (
             (ts.isPropertyAccessExpression(value) || ts.isElementAccessExpression(value)) &&
             channel(value.expression) === "process"

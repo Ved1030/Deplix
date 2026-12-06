@@ -1,0 +1,905 @@
+{
+  "reportingVersion": 2,
+  "corpusVersion": "python-transition-1.0.0",
+  "groundTruthSha256": "472e717114a225fbc670443781d9312adb725a2f1c31d6183196f7b793fc481a",
+  "commit": "0f6105a574d621928d5a331cb50ec39c0a658aaf",
+  "node": "v22.17.1",
+  "configuration": {
+    "scope": "production"
+  },
+  "accuracy": {
+    "supported": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "byRule": {
+      "APP-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "APP-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "APP-003": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "BUILD-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "BUILD-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "BUILD-003": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "CI-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "CI-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DB-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DB-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DB-003": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DB-004": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DEP-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DEP-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DEP-003": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DEP-004": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DEP-005": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DEP-006": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DEP-007": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DEP-008": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DEP-009": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DEPLOY-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DEPLOY-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DOCK-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DOCK-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DOCK-003": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DOCK-004": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DOCK-005": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DOCK-006": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "ENV-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "ENV-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "ENV-003": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "NET-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "NET-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "PROXY-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "PROXY-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "PROXY-003": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "RUN-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "RUN-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "RUN-003": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "RUN-004": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "RUN-005": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "RUN-006": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "RUN-007": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "SEC-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "SEC-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "SEC-003": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "SEC-004": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "SEC-005": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "SEC-006": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      }
+    },
+    "byCategory": {
+      "build": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "cicd": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "configuration": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "database": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "dependencies": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "deployment": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "docker": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "environment": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "network": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "proxy": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "runtime": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "security": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      }
+    },
+    "byTechnology": {
+      "Python": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    },
+    "bySplit": {
+      "reserved": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    },
+    "byKind": {
+      "broken": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    },
+    "healthyFalseAlarmRate": null,
+    "healthyIncomplete": 0,
+    "exactPassRate": 1,
+    "frozenExactPassRate": 1,
+    "agreement": {
+      "ownership": 1,
+      "application": 1,
+      "service": 1,
+      "evidence": 1,
+      "severity": 1,
+      "certainty": 1,
+      "grouping": 1
+    },
+    "alignedObservations": 1,
+    "distribution": {
+      "healthy": 0,
+      "broken": 1,
+      "ambiguous": 0,
+      "gap": 0
+    },
+    "capabilityGap": {
+      "knownProblems": 0,
+      "reportedFindings": 0,
+      "verifiedTransitions": [],
+      "unassessedFindings": 0,
+      "unexpectedTransitionFindings": 0,
+      "missedTransitionFindings": 0
+    },
+    "ambiguity": {
+      "scenarios": 0,
+      "partial": 0,
+      "findings": 0
+    },
+    "completeness": {
+      "partial": 0,
+      "expectedOutcomes": 1,
+      "matchedOutcomes": 1,
+      "unmatchedOutcomes": []
+    }
+  },
+  "scenarios": [
+    {
+      "id": "python-entry-gap",
+      "technology": "Python",
+      "split": "reserved",
+      "kind": "broken",
+      "status": "complete",
+      "fixtureSha256": "ff73c9d29bc5e86b77cfd62c4e2e8eb3e299bd106fd4bf050e6f2334c68bfb54",
+      "filesModified": 0,
+      "outcomes": [
+        {
+          "ruleId": "APP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "CI-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "CI-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-004",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-007",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-008",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-009",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEPLOY-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DOCK-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-006",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "ENV-001",
+          "status": "evaluated",
+          "environmentResolution": {
+            "references": 0,
+            "required": 0,
+            "declarations": 0,
+            "relationships": 0,
+            "declared": 0,
+            "supplied": 0,
+            "requiredMissing": 0,
+            "optional": 0,
+            "defaulted": 0,
+            "external": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "ENV-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "RUN-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "RUN-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-005",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "RUN-006",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "RUN-007",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-004",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        }
+      ],
+      "findings": [
+        {
+          "id": "APP-003/346e05b71999",
+          "ruleId": "APP-003",
+          "location": {
+            "relativePath": "Dockerfile"
+          },
+          "evidence": [
+            {
+              "relativePath": "Dockerfile"
+            }
+          ],
+          "application": "root",
+          "ownership": {
+            "kind": "application",
+            "id": "root",
+            "relativePath": "."
+          },
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ],
+      "unsupported": [],
+      "truePositives": [
+        {
+          "rule": "APP-003",
+          "file": "Dockerfile",
+          "application": "root",
+          "service": null,
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "A literal Gunicorn entry names a module absent from the adjacent Python project.",
+          "evidence": ["Dockerfile"]
+        }
+      ],
+      "falsePositives": [],
+      "falseNegatives": [],
+      "statuses": [
+        {
+          "rule": "APP-003",
+          "expected": "evaluated",
+          "actual": "evaluated"
+        }
+      ],
+      "forbidden": [],
+      "alignment": [
+        {
+          "ownership": true,
+          "application": true,
+          "service": true,
+          "evidence": true,
+          "grouping": true,
+          "severity": true,
+          "certainty": true
+        }
+      ],
+      "exact": true
+    }
+  ]
+}

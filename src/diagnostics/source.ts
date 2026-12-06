@@ -27,11 +27,11 @@ export async function sourceSyntax(ctx: DiagnosticContext, file: string, text: s
   return { ts, source };
 }
 
-async function inspectImports(ctx: DiagnosticContext, file: string) {
+export async function inspectImports(ctx: DiagnosticContext, file: string, startup = false) {
   const cache = importCache.get(ctx) ?? new Map<string, ReturnType<typeof sourceImports>>();
   importCache.set(ctx, cache);
   const previous = cache.get(file);
-  const text = await ctx.text(file);
+  const text = await ctx.text(file, startup);
   if (text === undefined) return;
   if (previous) return previous;
   let imports: ReturnType<typeof sourceImports> = [];

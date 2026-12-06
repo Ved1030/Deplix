@@ -1,0 +1,800 @@
+{
+  "version": "1.0.0",
+  "scenarios": [
+    {
+      "id": "mongoose-literal",
+      "technology": "Node.js",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "mongoose-literal",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"mongoose\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"mongoose\");\ndb.connect(\"mongodb://db.test:27017/app\");"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "mongoose-wrong-client-protocol",
+      "technology": "Node.js",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "mongoose-wrong-client-protocol",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"mongoose\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"mongoose\");\ndb.connect(\"postgres://user:synthetic-db%40canary@db.test:5432/app\");"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "app.js",
+          "why": "mongoose-wrong-client-protocol",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "evidence": ["app.js"]
+        }
+      ]
+    },
+    {
+      "id": "mongoose-dependency-only",
+      "technology": "Node.js",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "mongoose-dependency-only",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"mongoose\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"mongoose\");\nexport {};"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "pg-literal",
+      "technology": "Node.js",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "pg-literal",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"pg\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"pg\");\nnew db.Pool(\"postgres://user:synthetic-db%40canary@db.test:5432/app\");"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "pg-wrong-client-protocol",
+      "technology": "Node.js",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "pg-wrong-client-protocol",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"pg\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"pg\");\nnew db.Pool(\"mongodb://db.test:27017/app\");"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "app.js",
+          "why": "pg-wrong-client-protocol",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "evidence": ["app.js"]
+        }
+      ]
+    },
+    {
+      "id": "pg-dependency-only",
+      "technology": "Node.js",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "pg-dependency-only",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"pg\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"pg\");\nexport {};"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "mysql-literal",
+      "technology": "Node.js",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "mysql-literal",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"mysql2\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"mysql2\");\ndb.createConnection(\"mysql://db.test:3306/app\");"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "mysql-wrong-client-protocol",
+      "technology": "Node.js",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "mysql-wrong-client-protocol",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"mysql2\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"mysql2\");\ndb.createConnection(\"postgres://user:synthetic-db%40canary@db.test:5432/app\");"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "app.js",
+          "why": "mysql-wrong-client-protocol",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "evidence": ["app.js"]
+        }
+      ]
+    },
+    {
+      "id": "mysql-dependency-only",
+      "technology": "Node.js",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "mysql-dependency-only",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"mysql2\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"mysql2\");\nexport {};"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "redis-literal",
+      "technology": "Node.js",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "redis-literal",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"redis\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"redis\");\ndb.createClient(\"redis://cache.test:6379\");"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "redis-wrong-client-protocol",
+      "technology": "Node.js",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "redis-wrong-client-protocol",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"redis\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"redis\");\ndb.createClient(\"mongodb://db.test:27017/app\");"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "app.js",
+          "why": "redis-wrong-client-protocol",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "evidence": ["app.js"]
+        }
+      ]
+    },
+    {
+      "id": "redis-dependency-only",
+      "technology": "Node.js",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "redis-dependency-only",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"redis\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"redis\");\nexport {};"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "sqlite-literal",
+      "technology": "Node.js",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "sqlite-literal",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"better-sqlite3\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"better-sqlite3\");\nnew db(\"./state.sqlite\");"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "sqlite-wrong-client-protocol",
+      "technology": "Node.js",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "sqlite-wrong-client-protocol",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"better-sqlite3\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"better-sqlite3\");\nnew db(\"postgres://user:synthetic-db%40canary@db.test:5432/app\");"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "app.js",
+          "why": "sqlite-wrong-client-protocol",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "evidence": ["app.js"]
+        }
+      ]
+    },
+    {
+      "id": "sqlite-dependency-only",
+      "technology": "Node.js",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "sqlite-dependency-only",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"better-sqlite3\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"better-sqlite3\");\nexport {};"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "mongo-literal",
+      "technology": "Node.js",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "mongo-literal",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"mongodb\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"mongodb\");\nnew db.MongoClient(\"mongodb://db.test:27017/app\");"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "mongo-wrong-client-protocol",
+      "technology": "Node.js",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "mongo-wrong-client-protocol",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"mongodb\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"mongodb\");\nnew db.MongoClient(\"postgres://user:synthetic-db%40canary@db.test:5432/app\");"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "app.js",
+          "why": "mongo-wrong-client-protocol",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "evidence": ["app.js"]
+        }
+      ]
+    },
+    {
+      "id": "mongo-dependency-only",
+      "technology": "Node.js",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "mongo-dependency-only",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"mongodb\":\"1.0.0\"}}",
+        "app.js": "const db = require(\"mongodb\");\nexport {};"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "psycopg-python-literal",
+      "technology": "Python",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "psycopg-python-literal",
+      "files": {
+        "app.py": "import psycopg as db\ndb.connect(\"postgres://user:synthetic-db%40canary@db.test:5432/app\")\n"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "psycopg-python-conflict",
+      "technology": "Python",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "psycopg-python-conflict",
+      "files": {
+        "app.py": "import psycopg as db\ndb.connect(\"mongodb://db.test:27017/app\")\n"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "app.py",
+          "why": "psycopg-python-conflict",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "evidence": ["app.py"]
+        }
+      ]
+    },
+    {
+      "id": "pymongo-python-literal",
+      "technology": "Python",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "pymongo-python-literal",
+      "files": {
+        "app.py": "import pymongo as db\ndb.MongoClient(\"mongodb://db.test:27017/app\")\n"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "pymongo-python-conflict",
+      "technology": "Python",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "pymongo-python-conflict",
+      "files": {
+        "app.py": "import pymongo as db\ndb.MongoClient(\"postgres://user:synthetic-db%40canary@db.test:5432/app\")\n"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "app.py",
+          "why": "pymongo-python-conflict",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "evidence": ["app.py"]
+        }
+      ]
+    },
+    {
+      "id": "sqlite3-python-literal",
+      "technology": "Python",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "sqlite3-python-literal",
+      "files": {
+        "app.py": "import sqlite3 as db\ndb.connect(\"./state.sqlite\")\n"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "sqlite3-python-conflict",
+      "technology": "Python",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "sqlite3-python-conflict",
+      "files": {
+        "app.py": "import sqlite3 as db\ndb.connect(\"postgres://user:synthetic-db%40canary@db.test:5432/app\")\n"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "app.py",
+          "why": "sqlite3-python-conflict",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "evidence": ["app.py"]
+        }
+      ]
+    },
+    {
+      "id": "redis-py-python-literal",
+      "technology": "Python",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "redis-py-python-literal",
+      "files": {
+        "app.py": "import redis as db\ndb.Redis(\"redis://cache.test:6379\")\n"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "redis-py-python-conflict",
+      "technology": "Python",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "redis-py-python-conflict",
+      "files": {
+        "app.py": "import redis as db\ndb.Redis(\"postgres://user:synthetic-db%40canary@db.test:5432/app\")\n"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "app.py",
+          "why": "redis-py-python-conflict",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "evidence": ["app.py"]
+        }
+      ]
+    },
+    {
+      "id": "multi-pg",
+      "technology": "Node.js",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "multi-pg",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"pg\":\"1.0.0\",\"mongodb\":\"1.0.0\",\"redis\":\"1.0.0\",\"@supabase/supabase-js\":\"1.0.0\"}}",
+        "app.js": "const {Pool} = require('pg');\nconst {MongoClient} = require('mongodb');\nconst {createClient} = require('@supabase/supabase-js');\nnew Pool('postgres://a:5432,b:5432/app')"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "multi-mongo",
+      "technology": "Node.js",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "multi-mongo",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"pg\":\"1.0.0\",\"mongodb\":\"1.0.0\",\"redis\":\"1.0.0\",\"@supabase/supabase-js\":\"1.0.0\"}}",
+        "app.js": "const {Pool} = require('pg');\nconst {MongoClient} = require('mongodb');\nconst {createClient} = require('@supabase/supabase-js');\nnew MongoClient('mongodb://a:27017,b:27017/app')"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "mixed-failover",
+      "technology": "Node.js",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "mixed-failover",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"pg\":\"1.0.0\",\"mongodb\":\"1.0.0\",\"redis\":\"1.0.0\",\"@supabase/supabase-js\":\"1.0.0\"}}",
+        "app.js": "const {Pool} = require('pg');\nconst {MongoClient} = require('mongodb');\nconst {createClient} = require('@supabase/supabase-js');\nnew Pool('postgres://a:65536,b:5432/app')"
+      },
+      "statuses": {
+        "DB-003": "unavailable"
+      },
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "all-failover-invalid",
+      "technology": "Node.js",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "all-failover-invalid",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"pg\":\"1.0.0\",\"mongodb\":\"1.0.0\",\"redis\":\"1.0.0\",\"@supabase/supabase-js\":\"1.0.0\"}}",
+        "app.js": "const {Pool} = require('pg');\nconst {MongoClient} = require('mongodb');\nconst {createClient} = require('@supabase/supabase-js');\nnew Pool('postgres://a:65536,b:0/app')"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "app.js",
+          "why": "all-failover-invalid",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "evidence": ["app.js"]
+        }
+      ]
+    },
+    {
+      "id": "ipv6-endpoint",
+      "technology": "Node.js",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "ipv6-endpoint",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"pg\":\"1.0.0\",\"mongodb\":\"1.0.0\",\"redis\":\"1.0.0\",\"@supabase/supabase-js\":\"1.0.0\"}}",
+        "app.js": "const {Pool} = require('pg');\nconst {MongoClient} = require('mongodb');\nconst {createClient} = require('@supabase/supabase-js');\nnew Pool('postgres://[2001:db8::1]:5432/app')"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "srv-endpoint",
+      "technology": "Node.js",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "srv-endpoint",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"pg\":\"1.0.0\",\"mongodb\":\"1.0.0\",\"redis\":\"1.0.0\",\"@supabase/supabase-js\":\"1.0.0\"}}",
+        "app.js": "const {Pool} = require('pg');\nconst {MongoClient} = require('mongodb');\nconst {createClient} = require('@supabase/supabase-js');\nnew MongoClient('mongodb+srv://atlas.example.test/app')"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "supabase-external",
+      "technology": "Node.js",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "supabase-external",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"pg\":\"1.0.0\",\"mongodb\":\"1.0.0\",\"redis\":\"1.0.0\",\"@supabase/supabase-js\":\"1.0.0\"}}",
+        "app.js": "const {Pool} = require('pg');\nconst {MongoClient} = require('mongodb');\nconst {createClient} = require('@supabase/supabase-js');\ncreateClient('https://db.example.test', 'synthetic-key')"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "node-indirection",
+      "technology": "Node.js",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "node-indirection",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"pg\":\"1.0.0\",\"mongodb\":\"1.0.0\",\"redis\":\"1.0.0\",\"@supabase/supabase-js\":\"1.0.0\"}}",
+        "app.js": "const {Pool} = require('pg');\nconst {MongoClient} = require('mongodb');\nconst {createClient} = require('@supabase/supabase-js');\nconst uri = \"postgres://user:synthetic-db%40canary@db.test:5432/app\"; const config = { connectionString: uri }; new Pool(config)"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "unknown-entry-config",
+      "technology": "Node.js",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "unknown-entry-config",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"pg\":\"1.0.0\",\"mongodb\":\"1.0.0\",\"redis\":\"1.0.0\",\"@supabase/supabase-js\":\"1.0.0\"}}",
+        "app.js": "const {Pool} = require('pg');\nconst {MongoClient} = require('mongodb');\nconst {createClient} = require('@supabase/supabase-js');\nnew Pool(process.env.RUNTIME_DSN)"
+      },
+      "statuses": {
+        "DB-003": "unavailable"
+      },
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "prisma-service_completed_successfully",
+      "technology": "Node.js",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "prisma-service_completed_successfully",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"pg\":\"1.0.0\",\"mongodb\":\"1.0.0\",\"redis\":\"1.0.0\",\"@supabase/supabase-js\":\"1.0.0\"}}",
+        "compose.yaml": "{\"services\":{\"api\":{\"depends_on\":{\"migrate\":{\"condition\":\"service_completed_successfully\"}}},\"migrate\":{\"command\":[\"npx\",\"prisma\",\"migrate\",\"deploy\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "prisma-service_started",
+      "technology": "Node.js",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "prisma-service_started",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"pg\":\"1.0.0\",\"mongodb\":\"1.0.0\",\"redis\":\"1.0.0\",\"@supabase/supabase-js\":\"1.0.0\"}}",
+        "compose.yaml": "{\"services\":{\"api\":{\"depends_on\":{\"migrate\":{\"condition\":\"service_started\"}}},\"migrate\":{\"command\":[\"npx\",\"prisma\",\"migrate\",\"deploy\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-004",
+          "file": "compose.yaml",
+          "why": "prisma-service_started",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "sequelize-service_completed_successfully",
+      "technology": "Node.js",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "sequelize-service_completed_successfully",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"pg\":\"1.0.0\",\"mongodb\":\"1.0.0\",\"redis\":\"1.0.0\",\"@supabase/supabase-js\":\"1.0.0\"}}",
+        "compose.yaml": "{\"services\":{\"api\":{\"depends_on\":{\"migrate\":{\"condition\":\"service_completed_successfully\"}}},\"migrate\":{\"command\":\"npx sequelize-cli db:migrate\"}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "sequelize-service_started",
+      "technology": "Node.js",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "sequelize-service_started",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"pg\":\"1.0.0\",\"mongodb\":\"1.0.0\",\"redis\":\"1.0.0\",\"@supabase/supabase-js\":\"1.0.0\"}}",
+        "compose.yaml": "{\"services\":{\"api\":{\"depends_on\":{\"migrate\":{\"condition\":\"service_started\"}}},\"migrate\":{\"command\":\"npx sequelize-cli db:migrate\"}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-004",
+          "file": "compose.yaml",
+          "why": "sequelize-service_started",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "alembic-service_completed_successfully",
+      "technology": "Node.js",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "alembic-service_completed_successfully",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"pg\":\"1.0.0\",\"mongodb\":\"1.0.0\",\"redis\":\"1.0.0\",\"@supabase/supabase-js\":\"1.0.0\"}}",
+        "compose.yaml": "{\"services\":{\"api\":{\"depends_on\":{\"migrate\":{\"condition\":\"service_completed_successfully\"}}},\"migrate\":{\"command\":[\"alembic\",\"upgrade\",\"head\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "alembic-service_started",
+      "technology": "Node.js",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "alembic-service_started",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"pg\":\"1.0.0\",\"mongodb\":\"1.0.0\",\"redis\":\"1.0.0\",\"@supabase/supabase-js\":\"1.0.0\"}}",
+        "compose.yaml": "{\"services\":{\"api\":{\"depends_on\":{\"migrate\":{\"condition\":\"service_started\"}}},\"migrate\":{\"command\":[\"alembic\",\"upgrade\",\"head\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-004",
+          "file": "compose.yaml",
+          "why": "alembic-service_started",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "django-service_completed_successfully",
+      "technology": "Node.js",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "django-service_completed_successfully",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"pg\":\"1.0.0\",\"mongodb\":\"1.0.0\",\"redis\":\"1.0.0\",\"@supabase/supabase-js\":\"1.0.0\"}}",
+        "compose.yaml": "{\"services\":{\"api\":{\"depends_on\":{\"migrate\":{\"condition\":\"service_completed_successfully\"}}},\"migrate\":{\"command\":[\"python\",\"manage.py\",\"migrate\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "django-service_started",
+      "technology": "Node.js",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "django-service_started",
+      "files": {
+        "package.json": "{\"name\":\"database-app\",\"dependencies\":{\"pg\":\"1.0.0\",\"mongodb\":\"1.0.0\",\"redis\":\"1.0.0\",\"@supabase/supabase-js\":\"1.0.0\"}}",
+        "compose.yaml": "{\"services\":{\"api\":{\"depends_on\":{\"migrate\":{\"condition\":\"service_started\"}}},\"migrate\":{\"command\":[\"python\",\"manage.py\",\"migrate\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-004",
+          "file": "compose.yaml",
+          "why": "django-service_started",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    }
+  ]
+}

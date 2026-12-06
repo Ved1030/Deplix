@@ -1,0 +1,572 @@
+{
+  "phase": "4.3.6.3A",
+  "scope": "bounded static Python worker relationships",
+  "rules": 50,
+  "pairs": [
+    {
+      "id": "workers",
+      "scenarios": 28,
+      "normalizedSha256": "f26870e20c497ced28eefb974e60e09fe07ccb36081e563c9f0935713ae95016",
+      "annotationSha256": "9391a5eb45e84c46c049a9f9ec7ba45dec5d047174ede436246c63307ebd17e1",
+      "supported": {
+        "tp": 11,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    },
+    {
+      "id": "worker-closure",
+      "scenarios": 24,
+      "normalizedSha256": "136986d77a90bab89a66448a3c25ba5815c5d30b1f5c1482f455f33a17faae99",
+      "annotationSha256": "a0f59f043bd7784757e8bd95929e58c3d9f3401690c41a41a705b576a32b804d",
+      "supported": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    },
+    {
+      "id": "lifecycle-final",
+      "scenarios": 42,
+      "normalizedSha256": "1d9232171f48be0a501cbef4d311e59668516129fd00537294922cbebaeb40eb",
+      "annotationSha256": "c8d5511f5148636de5ffacf71218626516ede99de112f792d954453cf3088a89",
+      "supported": {
+        "tp": 12,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    },
+    {
+      "id": "lifecycle-final-initial",
+      "scenarios": 42,
+      "normalizedSha256": "afa6dd0093bc57c69785753dd7a774291a875b8fa1291169afe1012b2a7f565a",
+      "annotationSha256": "dedcc2afd79732e8317b99ac815673430d657c7ef19b3084d9c0f8ec5830db1d",
+      "supported": {
+        "tp": 12,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    },
+    {
+      "id": "frozen",
+      "scenarios": 96,
+      "normalizedSha256": "e2e54d6ef1ee34e81968e5556b7a24e3357d412f798c6c2733d7fc56335a7273",
+      "annotationSha256": "0b1d5fba7751ae7032eb6aa5f48da15de1c2d832fc7aa88c246dde67db6c3649",
+      "supported": {
+        "tp": 104,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    },
+    {
+      "id": "initial",
+      "scenarios": 96,
+      "normalizedSha256": "8cc9fdf5fcbdb1f4e86a81af6593761d267af79e7190224fb68df369a06ae417",
+      "annotationSha256": "98431ff0f35678d74477e63edb9e862900d731d01f2d2255b5d9f6d52c9ff188",
+      "supported": {
+        "tp": 103,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.9903846153846154,
+        "recall": 1,
+        "f1": 0.9951690821256038
+      }
+    },
+    {
+      "id": "source",
+      "scenarios": 33,
+      "normalizedSha256": "e383e4c09007f792117b79031f8505ed4743d9e5c56773e086d2f783955e1946",
+      "annotationSha256": "952bbc94907a391e24454a6da7905339fe376cc2a6abe294e8a937de2e6dfc8a",
+      "supported": {
+        "tp": 11,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    },
+    {
+      "id": "transitions",
+      "scenarios": 2,
+      "normalizedSha256": "e907059ad65e1c6e57a5486cbcaa56e2e92414a7423319a9f0df2cb61fa9a8ec",
+      "annotationSha256": "d2006fbef08553e08453cc86191e965aeffff9d69324bdd8828dad3ebeea79e6",
+      "supported": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    },
+    {
+      "id": "environment",
+      "scenarios": 33,
+      "normalizedSha256": "d160be7ea78a7b3707dbb4d8854a4cd7c406e1fca9996997fbabb32c0b8eed29",
+      "annotationSha256": "b7ab9221e136e0adb81c260a9f1cb067cb1b8728de5af9f8839bfae2247af733",
+      "supported": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    },
+    {
+      "id": "infrastructure",
+      "scenarios": 40,
+      "normalizedSha256": "20cb84f855f057aa0698924b8a22436a65795c6904104052460240cdc94fcca6",
+      "annotationSha256": "bb3bfb08e25cf8704655f3bc42bbd4bb336c8db87b6949dd06e14598e9d96736",
+      "supported": {
+        "tp": 19,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    },
+    {
+      "id": "network",
+      "scenarios": 40,
+      "normalizedSha256": "21cc987689fb08f525bf0c067b502b253989bd87bd0dc6ecc3637cec78864d77",
+      "annotationSha256": "334b1d294451c0523fe27e21a225c3504c3d6650934c42fdea62ccf1cf699bbd",
+      "supported": {
+        "tp": 25,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    },
+    {
+      "id": "closure-initial",
+      "scenarios": 30,
+      "normalizedSha256": "a176fcd83caf5ab8b458d4efa380884c8dce4c2f579a4ee27cbeb483ff1a9d31",
+      "annotationSha256": "e5f2e7b08a9bd685c756348b675727f9e8aec73aea88605334595877597500e4",
+      "supported": {
+        "tp": 12,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    },
+    {
+      "id": "closure",
+      "scenarios": 38,
+      "normalizedSha256": "b4b4b7674523a5eea9ef0f614ded332ae315a869f8f4d9e079441e0a65a11a1e",
+      "annotationSha256": "463e30bd61a370cc9933086752e2840ea540ba2a94c83fdeaecf2087b32f9b1a",
+      "supported": {
+        "tp": 16,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    },
+    {
+      "id": "database",
+      "scenarios": 54,
+      "normalizedSha256": "229fbff28c9c20eb83a022b811ef9161de6232f644b870600cb3d719ba54bdff",
+      "annotationSha256": "d206e38b9764495f222f4daa54137d7a82e89dbfb5aeff77827f716b395671a6",
+      "supported": {
+        "tp": 34,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    },
+    {
+      "id": "database-closure-initial",
+      "scenarios": 43,
+      "normalizedSha256": "4c8ee9ec91a99e7755cbfefa7c74bbfc4ab650ef251b9374c61395f610b718af",
+      "annotationSha256": "3245d8378ec009217f6293f2e759d23f3ae44d5111387ea5eae718a3c1bbfed3",
+      "supported": {
+        "tp": 4,
+        "fp": 7,
+        "fn": 11,
+        "precision": 0.36363636363636365,
+        "recall": 0.26666666666666666,
+        "f1": 0.3076923076923077
+      }
+    },
+    {
+      "id": "database-closure-1.0.1",
+      "scenarios": 43,
+      "normalizedSha256": "f49d37baf25b6673d122cb1b0e1873b624c051f6cbccc4697751efbd38d158fd",
+      "annotationSha256": "7a09c4a612e2ff031762f66b08745914629fadcd89fb7b04135d118cb597e7a9",
+      "supported": {
+        "tp": 11,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1,
+        "recall": 0.7333333333333333,
+        "f1": 0.8461538461538461
+      }
+    },
+    {
+      "id": "database-closure",
+      "scenarios": 44,
+      "normalizedSha256": "f64c0254663114e399ca9b9966d618970ff6c3e3bb66ed4c4fe9c8b76ac8821d",
+      "annotationSha256": "0c7c9a89aab66db0e178101d331bc3c2236ef8df0080f214a54727f4fc5edc9e",
+      "supported": {
+        "tp": 16,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    },
+    {
+      "id": "database-final",
+      "scenarios": 34,
+      "normalizedSha256": "73807a8860ad0739d9b9c0d49339be86e2860c78758d091aa862fa7f86f82aab",
+      "annotationSha256": "a71a30f643f1e87209cc007fbcb25618b9823cff83f4216fa9bafd19410cdd5d",
+      "supported": {
+        "tp": 20,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    },
+    {
+      "id": "security-initial",
+      "scenarios": 80,
+      "normalizedSha256": "a70a1cd33d047617f960dcbf3ed80ba7f502b004e93b4c0d3d0c8ce7982154a7",
+      "annotationSha256": "8e387ad6f42a933a43cf3f3a3c20d02502cf8ce90f8ba072accfd4f37bd8480c",
+      "supported": {
+        "tp": 37,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    },
+    {
+      "id": "security",
+      "scenarios": 80,
+      "normalizedSha256": "e4c9cb704f01af682689d59acdbef272df8c6eb3543612a5b6f626950f204fb5",
+      "annotationSha256": "c566754d97e6a609b429b297342a037dc4d22de7e63450e3129cf7bb40ef7dbf",
+      "supported": {
+        "tp": 37,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    },
+    {
+      "id": "lifecycle",
+      "scenarios": 80,
+      "normalizedSha256": "0e55e5f13bc40c4dad734c3cf2102737e88adc2459e701843b7020f096399183",
+      "annotationSha256": "8879254f5c5317146f1511fbd6c204e54cb2c87b7a011e304b36a3e7305978f2",
+      "supported": {
+        "tp": 41,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    },
+    {
+      "id": "python-transition",
+      "scenarios": 1,
+      "normalizedSha256": "82eed59aa60ca53fa59435a34f7e07ee64f2ea159b28bc455336bdcf2b79f6b3",
+      "annotationSha256": "472e717114a225fbc670443781d9312adb725a2f1c31d6183196f7b793fc481a",
+      "supported": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    },
+    {
+      "id": "lifecycle-closure-initial",
+      "scenarios": 60,
+      "normalizedSha256": "f7f3d69e556632441c338441c9fa43c75a513a004b8f493cc8ba2ef2f054baea",
+      "annotationSha256": "e8ba46a3266ddaf59ec05f3520ccbc69ebc5d4b7f4124394d11ba00ec9e56274",
+      "supported": {
+        "tp": 19,
+        "fp": 15,
+        "fn": 0,
+        "precision": 0.5588235294117647,
+        "recall": 1,
+        "f1": 0.7169811320754716
+      }
+    },
+    {
+      "id": "lifecycle-closure-intermediate",
+      "scenarios": 66,
+      "normalizedSha256": "1ff0572650b0f172b8672f1176bf3741ccef87cf3b91506405ce70c19c0f954c",
+      "annotationSha256": "532be392424aabd8582ccee89f5bdd5bb2748b760ed3f4f085c3b79408166310",
+      "supported": {
+        "tp": 19,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    },
+    {
+      "id": "lifecycle-closure",
+      "scenarios": 66,
+      "normalizedSha256": "2c0d931da21ae135a7a9473be693f9eddcb43a550c01e0bb587206bfebb48d15",
+      "annotationSha256": "546f905fa253c9fd27bd908680e6fc93d6e4378da06b9eb31c8edca364e903aa",
+      "supported": {
+        "tp": 19,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    }
+  ],
+  "graphScopes": [
+    {
+      "scope": "Deplix",
+      "status": "skipped",
+      "reasonCode": "not-applicable",
+      "chains": [],
+      "supplementalBytes": 1616636,
+      "filesModified": 0
+    },
+    {
+      "scope": "ZipDrop",
+      "status": "unavailable",
+      "reasonCode": "unsupported-syntax",
+      "reads": {
+        "eligible": 2,
+        "inspected": 0,
+        "excluded": 0,
+        "oversized": 0,
+        "inaccessible": 0,
+        "budget": 2,
+        "requests": 2,
+        "cached": 0,
+        "attempts": 2
+      },
+      "chains": [],
+      "supplementalBytes": 2097080,
+      "filesModified": 0
+    },
+    {
+      "scope": "ZipDrop/frontend",
+      "status": "evaluated",
+      "chains": [],
+      "supplementalBytes": 2096251,
+      "filesModified": 0
+    },
+    {
+      "scope": "ZipDrop/backend",
+      "status": "unavailable",
+      "reasonCode": "unsupported-syntax",
+      "reads": {
+        "eligible": 37,
+        "inspected": 37,
+        "excluded": 0,
+        "oversized": 0,
+        "inaccessible": 0,
+        "budget": 0,
+        "requests": 96,
+        "cached": 94,
+        "attempts": 2
+      },
+      "chains": [
+        {
+          "caller": "server.js",
+          "worker": "pdf_converter.py",
+          "owner": "root",
+          "invocation": "78bd9c4075014dbb0d8cd5a7e2c265f98e62ed00c2af68769eb8a1b51e862bbf",
+          "interpreter": "7c9c9ad61ee090a6bd706c443f3d34a11e71e7bcc8fb50071c33c6ec17bf5268",
+          "venv": "18834ba2967f83b720415e7cddb5914900d66fce36f42e97221c0f5a1886ca24",
+          "install": "Dockerfile",
+          "manifest": "requirements.txt",
+          "imports": [
+            {
+              "module": "pdf2docx",
+              "conditional": true,
+              "contract": "requirements.txt"
+            }
+          ]
+        },
+        {
+          "caller": "server.js",
+          "worker": "pdf_converter.py",
+          "owner": "root",
+          "invocation": "4cbed3b2e8b0c2cb6f30e3ab5b43ed92012813950e7e2656fcc0eebe1cabf2a6",
+          "interpreter": "a01d2f74e2d40eead1bdbc376854cb44c32121468e74e7573a828d8436eb10e4",
+          "venv": "18834ba2967f83b720415e7cddb5914900d66fce36f42e97221c0f5a1886ca24",
+          "install": "Dockerfile",
+          "manifest": "requirements.txt",
+          "imports": [
+            {
+              "module": "pdf2docx",
+              "conditional": true,
+              "contract": "requirements.txt"
+            }
+          ]
+        },
+        {
+          "caller": "server.js",
+          "worker": "background_remover_worker.py",
+          "owner": "root",
+          "invocation": "729bc05189d3e33270f9fa621f489883910a44b7f666f7313fcad775aeef95bc",
+          "interpreter": "4d9c5d5a7e7e79a9ea35723334c12a1943ae51c76b4c1de75895e1933771293b",
+          "venv": "18834ba2967f83b720415e7cddb5914900d66fce36f42e97221c0f5a1886ca24",
+          "install": "Dockerfile",
+          "manifest": "requirements.txt",
+          "imports": [
+            {
+              "module": "rembg",
+              "conditional": true,
+              "contract": "requirements.txt"
+            },
+            {
+              "module": "PIL",
+              "conditional": true,
+              "contract": "requirements.txt"
+            }
+          ]
+        },
+        {
+          "caller": "server.js",
+          "worker": "background_remover_worker.py",
+          "owner": "root",
+          "invocation": "04a9d6703fa2bb7d7c9c03cea99bf30903ad65f9300ca038646a07c48dd94e79",
+          "interpreter": "19707caa0a2090084e80a74114038f866c552a12f92a8a8796ea3f8f937552b0",
+          "venv": "18834ba2967f83b720415e7cddb5914900d66fce36f42e97221c0f5a1886ca24",
+          "install": "Dockerfile",
+          "manifest": "requirements.txt",
+          "imports": [
+            {
+              "module": "rembg",
+              "conditional": true,
+              "contract": "requirements.txt"
+            },
+            {
+              "module": "PIL",
+              "conditional": true,
+              "contract": "requirements.txt"
+            }
+          ]
+        },
+        {
+          "caller": "server.js",
+          "worker": "background_remover.py",
+          "owner": "root",
+          "invocation": "a7049bf3764554d707104333c3db6fef6613d1a8827d073a7afdd22f7873bbbc",
+          "interpreter": "9f5d55fafd3499148ea1d3483b0e490b8a763b0856a40e24fe5a458f12d61f97",
+          "venv": "18834ba2967f83b720415e7cddb5914900d66fce36f42e97221c0f5a1886ca24",
+          "install": "Dockerfile",
+          "manifest": "requirements.txt",
+          "imports": [
+            {
+              "module": "rembg",
+              "conditional": true,
+              "contract": "requirements.txt"
+            },
+            {
+              "module": "PIL",
+              "conditional": true,
+              "contract": "requirements.txt"
+            }
+          ]
+        }
+      ],
+      "supplementalBytes": 889464,
+      "filesModified": 0
+    }
+  ],
+  "performanceMilliseconds": {
+    "Deplix": {
+      "historical": [3600, 3155, 3980, 4205, 3757],
+      "current": [3962, 3905, 5325, 3975, 3739],
+      "beforeMedian": 3757,
+      "afterMedian": 3962
+    },
+    "ZipDrop": {
+      "historical": [4510, 3440, 4958, 3966, 5094],
+      "current": [3572, 3454, 4391, 3741, 4187],
+      "beforeMedian": 4510,
+      "afterMedian": 3741
+    }
+  },
+  "realWorkspaceHashesUnchanged": true,
+  "zipDropGitStatusUnchanged": true,
+  "coverage": {
+    "lines": {
+      "total": 9456,
+      "covered": 8986,
+      "skipped": 0,
+      "pct": 95.02
+    },
+    "statements": {
+      "total": 10616,
+      "covered": 9825,
+      "skipped": 0,
+      "pct": 92.54
+    },
+    "functions": {
+      "total": 1640,
+      "covered": 1591,
+      "skipped": 0,
+      "pct": 97.01
+    },
+    "branches": {
+      "total": 10383,
+      "covered": 8894,
+      "skipped": 0,
+      "pct": 85.65
+    },
+    "branchesTrue": {
+      "total": 0,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "tests": {
+    "passed": 2033,
+    "skipped": 4,
+    "windowsPathsAndConfiguration": 39
+  },
+  "packagedConsumer": {
+    "strictNodeNext": true,
+    "sdk": true,
+    "cli": true,
+    "interactiveAgent": true
+  }
+}

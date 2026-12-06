@@ -71,7 +71,7 @@ export function serviceEnvironmentFiles(file: string, raw: unknown) {
   });
 }
 
-function mapping(raw: unknown): Array<[string, unknown]> {
+export function environmentMapping(raw: unknown): Array<[string, unknown]> {
   if (!Array.isArray(raw))
     return Object.entries(record(raw)).filter(([name]) => variableName.test(name));
   return raw.flatMap((value) => {
@@ -162,8 +162,11 @@ class EnvironmentResolver {
       this.sources.set(file, current);
       if (
         current.some(
-          ({ name, channel }) =>
-            name && secretName.test(name) && (channel === "client-build" || publicName.test(name)),
+          ({ name, channel, credentialLiteral }) =>
+            credentialLiteral ||
+            (name &&
+              secretName.test(name) &&
+              (channel === "client-build" || publicName.test(name))),
         )
       )
         this.exposureFiles.add(file);
@@ -230,7 +233,7 @@ class EnvironmentResolver {
         if (Array.isArray(job["steps"])) layers.push(...job["steps"].map(record));
       }
       for (const layer of layers)
-        for (const [name, value] of mapping(layer["env"])) {
+        for (const [name, value] of environmentMapping(layer["env"])) {
           this.deploymentProvision(file, name, "ci");
           if (
             typeof value === "string" &&
@@ -244,8 +247,9 @@ class EnvironmentResolver {
     for (const [file, value] of this.ctx.parsed.json) {
       if (posix.basename(file) !== "vercel.json" || !this.ctx.includes(file)) continue;
       const config = record(value);
-      for (const [name] of mapping(config["env"])) this.deploymentProvision(file, name, "hosting");
-      for (const [name] of mapping(record(config["build"])["env"]))
+      for (const [name] of environmentMapping(config["env"]))
+        this.deploymentProvision(file, name, "hosting");
+      for (const [name] of environmentMapping(record(config["build"])["env"]))
         this.deploymentProvision(file, name, "build");
     }
   }
@@ -366,7 +370,7 @@ class EnvironmentResolver {
           if (image.unknown) service.unknown = true;
           else for (const [key, provision] of image.variables) variables.set(key, provision);
         }
-        for (const [name] of mapping(build["args"])) {
+        for (const [name] of environmentMapping(build["args"])) {
           if (name) this.statistics.declarations++;
         }
 
@@ -392,7 +396,7 @@ class EnvironmentResolver {
             this.statistics.declarations++;
           }
         }
-        for (const [key, value] of mapping(config["environment"])) {
+        for (const [key, value] of environmentMapping(config["environment"])) {
           mappedNames.add(key);
           const refs = interpolation(value);
           for (const ref of refs)
@@ -774,6 +778,7 @@ export const publicEnvironmentRule: DiagnosticRule = {
   impact: "The variable may be embedded in a client bundle by frontend tooling.",
   recommendation:
     "Verify the variable is intentionally public. Keep credentials in server-only configuration.",
+  verification: "Review which values the frontend build exports without printing sensitive values.",
   applies: (ctx) =>
     [...ctx.entries.values()].some(
       (entry) =>
@@ -803,11 +808,13 @@ export const publicEnvironmentRule: DiagnosticRule = {
               /\.[cm][jt]s$/u.test(file) ||
               /(?:^|\/)next\.config\./u.test(file))))
       ) {
-        for (const { name, line, channel } of (await resolver.readSource(file)) ?? []) {
+        for (const { name, line, channel, credentialLiteral } of (await resolver.readSource(
+          file,
+        )) ?? []) {
           if (
             !name ||
             (channel !== "client-build" && !publicName.test(name)) ||
-            !secretName.test(name) ||
+            (!credentialLiteral && !secretName.test(name)) ||
             names.has(name)
           )
             continue;
@@ -817,8 +824,9 @@ export const publicEnvironmentRule: DiagnosticRule = {
             line,
             key: name,
             potential: true,
-            detail:
-              channel === "client-build"
+            detail: credentialLiteral
+              ? "The static client build configuration embeds a credential-shaped literal. The value is withheld."
+              : channel === "client-build"
                 ? "The static Next.js build configuration maps a sensitive-looking name into the client environment."
                 : "A public-prefixed variable name suggests credentials. The value was not inspected.",
           });

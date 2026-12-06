@@ -1,0 +1,1729 @@
+{
+  "version": "1.0.0",
+  "scenarios": [
+    {
+      "id": "gunicorn-target",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "gunicorn-target",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "Procfile": "web: gunicorn api:app\n",
+        "api.py": "from flask import Flask\napp = Flask(__name__)\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "gunicorn-missing",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "gunicorn-missing",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "Procfile": "web: gunicorn api:app\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "APP-003",
+          "file": "Procfile",
+          "evidence": ["Procfile"],
+          "application": "root",
+          "service": null,
+          "why": "gunicorn-missing",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "gunicorn-wsgi-target",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "gunicorn-wsgi-target",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "Procfile": "web: gunicorn project.wsgi:application\n",
+        "project/wsgi.py": "from django.core.wsgi import get_wsgi_application\napplication = get_wsgi_application()\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "gunicorn-wsgi-missing",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "gunicorn-wsgi-missing",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "Procfile": "web: gunicorn project.wsgi:application\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "APP-003",
+          "file": "Procfile",
+          "evidence": ["Procfile"],
+          "application": "root",
+          "service": null,
+          "why": "gunicorn-wsgi-missing",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "uvicorn-target",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "uvicorn-target",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "Procfile": "web: uvicorn main:app\n",
+        "main.py": "from fastapi import FastAPI\napp = FastAPI()\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "uvicorn-missing",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "uvicorn-missing",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "Procfile": "web: uvicorn main:app\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "APP-003",
+          "file": "Procfile",
+          "evidence": ["Procfile"],
+          "application": "root",
+          "service": null,
+          "why": "uvicorn-missing",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "uvicorn-asgi-target",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "uvicorn-asgi-target",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "Procfile": "web: uvicorn project.asgi:application\n",
+        "project/asgi.py": "from django.core.asgi import get_asgi_application\napplication = get_asgi_application()\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "uvicorn-asgi-missing",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "uvicorn-asgi-missing",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "Procfile": "web: uvicorn project.asgi:application\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "APP-003",
+          "file": "Procfile",
+          "evidence": ["Procfile"],
+          "application": "root",
+          "service": null,
+          "why": "uvicorn-asgi-missing",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "factory-target",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "factory-target",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "Procfile": "web: uvicorn --factory app:create\n",
+        "app.py": "def create():\n    return None\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "factory-missing",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "factory-missing",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "Procfile": "web: uvicorn --factory app:create\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "APP-003",
+          "file": "Procfile",
+          "evidence": ["Procfile"],
+          "application": "root",
+          "service": null,
+          "why": "factory-missing",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "chdir-target",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "chdir-target",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "Procfile": "web: gunicorn --chdir src api:app\n",
+        "src/api.py": "app = object()\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "chdir-missing",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "chdir-missing",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "Procfile": "web: gunicorn --chdir src api:app\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "APP-003",
+          "file": "Procfile",
+          "evidence": ["Procfile"],
+          "application": "root",
+          "service": null,
+          "why": "chdir-missing",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "app-dir-target",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "app-dir-target",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "Procfile": "web: uvicorn --app-dir src main:app\n",
+        "src/main.py": "app = object()\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "app-dir-missing",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "app-dir-missing",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "Procfile": "web: uvicorn --app-dir src main:app\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "APP-003",
+          "file": "Procfile",
+          "evidence": ["Procfile"],
+          "application": "root",
+          "service": null,
+          "why": "app-dir-missing",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "module-target",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "module-target",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "Procfile": "web: python -m pkg.worker\n",
+        "pkg/worker.py": "print('ready')\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "module-missing",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "module-missing",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "Procfile": "web: python -m pkg.worker\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "APP-003",
+          "file": "Procfile",
+          "evidence": ["Procfile"],
+          "application": "root",
+          "service": null,
+          "why": "module-missing",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "script-target",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "script-target",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "Procfile": "web: python worker.py\n",
+        "worker.py": "print('ready')\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "script-missing",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "script-missing",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "Procfile": "web: python worker.py\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "APP-003",
+          "file": "Procfile",
+          "evidence": ["Procfile"],
+          "application": "root",
+          "service": null,
+          "why": "script-missing",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "django-target",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "django-target",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "Procfile": "web: python manage.py runserver\n",
+        "manage.py": "print('ready')\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "django-missing",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "django-missing",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "Procfile": "web: python manage.py runserver\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "APP-003",
+          "file": "Procfile",
+          "evidence": ["Procfile"],
+          "application": "root",
+          "service": null,
+          "why": "django-missing",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "gunicorn-interface-target",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "gunicorn-interface-target",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "Procfile": "web: gunicorn server:app\n",
+        "server.py": "from fastapi import FastAPI\napp=FastAPI()\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "APP-003",
+          "file": "Procfile",
+          "evidence": ["Procfile", "server.py"],
+          "application": "root",
+          "service": null,
+          "why": "gunicorn-interface-target",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "gunicorn-interface-missing",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "gunicorn-interface-missing",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "Procfile": "web: gunicorn server:app\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "APP-003",
+          "file": "Procfile",
+          "evidence": ["Procfile"],
+          "application": "root",
+          "service": null,
+          "why": "gunicorn-interface-missing",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "uvicorn-interface-target",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "uvicorn-interface-target",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "Procfile": "web: uvicorn server:app\n",
+        "server.py": "from flask import Flask\napp=Flask(__name__)\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "APP-003",
+          "file": "Procfile",
+          "evidence": ["Procfile", "server.py"],
+          "application": "root",
+          "service": null,
+          "why": "uvicorn-interface-target",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "uvicorn-interface-missing",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "uvicorn-interface-missing",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "Procfile": "web: uvicorn server:app\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "APP-003",
+          "file": "Procfile",
+          "evidence": ["Procfile"],
+          "application": "root",
+          "service": null,
+          "why": "uvicorn-interface-missing",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "npm-missing-lock",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "npm-missing-lock",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"vite build\"},\"packageManager\":\"npm@4.1.0\",\"devDependencies\":{\"vite\":\"1.0.0\"}}",
+        "vercel.json": "{\"installCommand\":\"npm ci\",\"buildCommand\":\"npm run build\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-008",
+          "file": "vercel.json",
+          "evidence": ["vercel.json", "package.json"],
+          "application": "root",
+          "service": null,
+          "why": "npm-missing-lock",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "npm-matching-lock",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "npm-matching-lock",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"vite build\"},\"packageManager\":\"npm@4.1.0\",\"devDependencies\":{\"vite\":\"1.0.0\"}}",
+        "package-lock.json": "{\"lockfileVersion\":2,\"packages\":{\"\":{\"devDependencies\":{\"vite\":\"1.0.0\"}}}}",
+        "vercel.json": "{\"installCommand\":\"npm ci\",\"buildCommand\":\"npm run build\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "npm-production-build",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "npm-production-build",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"vite build\"},\"packageManager\":\"npm@4.1.0\",\"devDependencies\":{\"vite\":\"1.0.0\"}}",
+        "package-lock.json": "{\"lockfileVersion\":2,\"packages\":{\"\":{\"devDependencies\":{\"vite\":\"1.0.0\"}}}}",
+        "vercel.json": "{\"installCommand\":\"npm ci --omit=dev\",\"buildCommand\":\"npm run build\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-008",
+          "file": "vercel.json",
+          "evidence": ["vercel.json", "package.json"],
+          "application": "root",
+          "service": null,
+          "why": "npm-production-build",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "pnpm-missing-lock",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "pnpm-missing-lock",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"vite build\"},\"packageManager\":\"pnpm@4.1.0\",\"devDependencies\":{\"vite\":\"1.0.0\"}}",
+        "vercel.json": "{\"installCommand\":\"pnpm install --frozen-lockfile\",\"buildCommand\":\"pnpm run build\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-008",
+          "file": "vercel.json",
+          "evidence": ["vercel.json", "package.json"],
+          "application": "root",
+          "service": null,
+          "why": "pnpm-missing-lock",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "pnpm-matching-lock",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "pnpm-matching-lock",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"vite build\"},\"packageManager\":\"pnpm@4.1.0\",\"devDependencies\":{\"vite\":\"1.0.0\"}}",
+        "pnpm-lock.yaml": "",
+        "vercel.json": "{\"installCommand\":\"pnpm install --frozen-lockfile\",\"buildCommand\":\"pnpm run build\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "pnpm-production-build",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "pnpm-production-build",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"vite build\"},\"packageManager\":\"pnpm@4.1.0\",\"devDependencies\":{\"vite\":\"1.0.0\"}}",
+        "pnpm-lock.yaml": "",
+        "vercel.json": "{\"installCommand\":\"pnpm install --frozen-lockfile --prod\",\"buildCommand\":\"pnpm run build\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-008",
+          "file": "vercel.json",
+          "evidence": ["vercel.json", "package.json"],
+          "application": "root",
+          "service": null,
+          "why": "pnpm-production-build",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "yarn-missing-lock",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "yarn-missing-lock",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"vite build\"},\"packageManager\":\"yarn@4.1.0\",\"devDependencies\":{\"vite\":\"1.0.0\"}}",
+        "vercel.json": "{\"installCommand\":\"yarn install --immutable\",\"buildCommand\":\"yarn run build\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-008",
+          "file": "vercel.json",
+          "evidence": ["vercel.json", "package.json"],
+          "application": "root",
+          "service": null,
+          "why": "yarn-missing-lock",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "yarn-matching-lock",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "yarn-matching-lock",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"vite build\"},\"packageManager\":\"yarn@4.1.0\",\"devDependencies\":{\"vite\":\"1.0.0\"}}",
+        "yarn.lock": "",
+        "vercel.json": "{\"installCommand\":\"yarn install --immutable\",\"buildCommand\":\"yarn run build\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "yarn-production-build",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "yarn-production-build",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"vite build\"},\"packageManager\":\"yarn@4.1.0\",\"devDependencies\":{\"vite\":\"1.0.0\"}}",
+        "yarn.lock": "",
+        "vercel.json": "{\"installCommand\":\"yarn install --immutable --production\",\"buildCommand\":\"yarn run build\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-008",
+          "file": "vercel.json",
+          "evidence": ["vercel.json", "package.json"],
+          "application": "root",
+          "service": null,
+          "why": "yarn-production-build",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "bun-missing-lock",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "bun-missing-lock",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"vite build\"},\"packageManager\":\"bun@4.1.0\",\"devDependencies\":{\"vite\":\"1.0.0\"}}",
+        "vercel.json": "{\"installCommand\":\"bun install --frozen-lockfile\",\"buildCommand\":\"bun run build\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-008",
+          "file": "vercel.json",
+          "evidence": ["vercel.json", "package.json"],
+          "application": "root",
+          "service": null,
+          "why": "bun-missing-lock",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "bun-matching-lock",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "bun-matching-lock",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"vite build\"},\"packageManager\":\"bun@4.1.0\",\"devDependencies\":{\"vite\":\"1.0.0\"}}",
+        "bun.lock": "",
+        "vercel.json": "{\"installCommand\":\"bun install --frozen-lockfile\",\"buildCommand\":\"bun run build\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "bun-production-build",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "bun-production-build",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"vite build\"},\"packageManager\":\"bun@4.1.0\",\"devDependencies\":{\"vite\":\"1.0.0\"}}",
+        "bun.lock": "",
+        "vercel.json": "{\"installCommand\":\"bun install --frozen-lockfile --production\",\"buildCommand\":\"bun run build\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-008",
+          "file": "vercel.json",
+          "evidence": ["vercel.json", "package.json"],
+          "application": "root",
+          "service": null,
+          "why": "bun-production-build",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "vite-vercel.json-match",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "vite-vercel.json-match",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"vite build\"}}",
+        "src/app.ts": "export {};",
+        "vite.config.mjs": "export default {build:{outDir:'site'}}",
+        "vercel.json": "{\"buildCommand\":\"npm run build\",\"outputDirectory\":\"site\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "vite-vercel.json-mismatch",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "vite-vercel.json-mismatch",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"vite build\"}}",
+        "src/app.ts": "export {};",
+        "vite.config.mjs": "export default {build:{outDir:'site'}}",
+        "vercel.json": "{\"buildCommand\":\"npm run build\",\"outputDirectory\":\"wrong\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "BUILD-003",
+          "file": "vercel.json",
+          "evidence": ["vercel.json", "vite.config.mjs"],
+          "application": "root",
+          "service": null,
+          "why": "vite-vercel.json-mismatch",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "vite-netlify.toml-match",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "vite-netlify.toml-match",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"vite build\"}}",
+        "src/app.ts": "export {};",
+        "vite.config.mjs": "export default {build:{outDir:'site'}}",
+        "netlify.toml": "[build]\ncommand='npm run build'\npublish='site'\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "vite-netlify.toml-mismatch",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "vite-netlify.toml-mismatch",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"vite build\"}}",
+        "src/app.ts": "export {};",
+        "vite.config.mjs": "export default {build:{outDir:'site'}}",
+        "netlify.toml": "[build]\ncommand='npm run build'\npublish='wrong'\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "BUILD-003",
+          "file": "netlify.toml",
+          "evidence": ["netlify.toml", "vite.config.mjs"],
+          "application": "root",
+          "service": null,
+          "why": "vite-netlify.toml-mismatch",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "vite-render.yaml-match",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "vite-render.yaml-match",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"vite build\"}}",
+        "src/app.ts": "export {};",
+        "vite.config.mjs": "export default {build:{outDir:'site'}}",
+        "render.yaml": "{\"services\":[{\"buildCommand\":\"npm run build\",\"staticPublishPath\":\"site\"}]}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "vite-render.yaml-mismatch",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "vite-render.yaml-mismatch",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"vite build\"}}",
+        "src/app.ts": "export {};",
+        "vite.config.mjs": "export default {build:{outDir:'site'}}",
+        "render.yaml": "{\"services\":[{\"buildCommand\":\"npm run build\",\"staticPublishPath\":\"wrong\"}]}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "BUILD-003",
+          "file": "render.yaml",
+          "evidence": ["render.yaml", "vite.config.mjs"],
+          "application": "root",
+          "service": null,
+          "why": "vite-render.yaml-mismatch",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "next-export-vercel.json-match",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "next-export-vercel.json-match",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"next build\"}}",
+        "src/app.ts": "export {};",
+        "next.config.mjs": "export default {output:'export'}",
+        "vercel.json": "{\"buildCommand\":\"npm run build\",\"outputDirectory\":\"out\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "next-export-vercel.json-mismatch",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "next-export-vercel.json-mismatch",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"next build\"}}",
+        "src/app.ts": "export {};",
+        "next.config.mjs": "export default {output:'export'}",
+        "vercel.json": "{\"buildCommand\":\"npm run build\",\"outputDirectory\":\"wrong\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "BUILD-003",
+          "file": "vercel.json",
+          "evidence": ["vercel.json", "next.config.mjs"],
+          "application": "root",
+          "service": null,
+          "why": "next-export-vercel.json-mismatch",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "next-export-netlify.toml-match",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "next-export-netlify.toml-match",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"next build\"}}",
+        "src/app.ts": "export {};",
+        "next.config.mjs": "export default {output:'export'}",
+        "netlify.toml": "[build]\ncommand='npm run build'\npublish='out'\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "next-export-netlify.toml-mismatch",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "next-export-netlify.toml-mismatch",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"next build\"}}",
+        "src/app.ts": "export {};",
+        "next.config.mjs": "export default {output:'export'}",
+        "netlify.toml": "[build]\ncommand='npm run build'\npublish='wrong'\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "BUILD-003",
+          "file": "netlify.toml",
+          "evidence": ["netlify.toml", "next.config.mjs"],
+          "application": "root",
+          "service": null,
+          "why": "next-export-netlify.toml-mismatch",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "next-export-render.yaml-match",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "next-export-render.yaml-match",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"next build\"}}",
+        "src/app.ts": "export {};",
+        "next.config.mjs": "export default {output:'export'}",
+        "render.yaml": "{\"services\":[{\"buildCommand\":\"npm run build\",\"staticPublishPath\":\"out\"}]}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "next-export-render.yaml-mismatch",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "next-export-render.yaml-mismatch",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"next build\"}}",
+        "src/app.ts": "export {};",
+        "next.config.mjs": "export default {output:'export'}",
+        "render.yaml": "{\"services\":[{\"buildCommand\":\"npm run build\",\"staticPublishPath\":\"wrong\"}]}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "BUILD-003",
+          "file": "render.yaml",
+          "evidence": ["render.yaml", "next.config.mjs"],
+          "application": "root",
+          "service": null,
+          "why": "next-export-render.yaml-mismatch",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "tsup-vercel.json-match",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "tsup-vercel.json-match",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"tsup src/app.ts --outDir site\"}}",
+        "src/app.ts": "export {};",
+        "vercel.json": "{\"buildCommand\":\"npm run build\",\"outputDirectory\":\"site\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "tsup-vercel.json-mismatch",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "tsup-vercel.json-mismatch",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"tsup src/app.ts --outDir site\"}}",
+        "src/app.ts": "export {};",
+        "vercel.json": "{\"buildCommand\":\"npm run build\",\"outputDirectory\":\"wrong\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "BUILD-003",
+          "file": "vercel.json",
+          "evidence": ["vercel.json", "package.json"],
+          "application": "root",
+          "service": null,
+          "why": "tsup-vercel.json-mismatch",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "tsup-netlify.toml-match",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "tsup-netlify.toml-match",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"tsup src/app.ts --outDir site\"}}",
+        "src/app.ts": "export {};",
+        "netlify.toml": "[build]\ncommand='npm run build'\npublish='site'\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "tsup-netlify.toml-mismatch",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "tsup-netlify.toml-mismatch",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"tsup src/app.ts --outDir site\"}}",
+        "src/app.ts": "export {};",
+        "netlify.toml": "[build]\ncommand='npm run build'\npublish='wrong'\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "BUILD-003",
+          "file": "netlify.toml",
+          "evidence": ["netlify.toml", "package.json"],
+          "application": "root",
+          "service": null,
+          "why": "tsup-netlify.toml-mismatch",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "tsup-render.yaml-match",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "tsup-render.yaml-match",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"tsup src/app.ts --outDir site\"}}",
+        "src/app.ts": "export {};",
+        "render.yaml": "{\"services\":[{\"buildCommand\":\"npm run build\",\"staticPublishPath\":\"site\"}]}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "tsup-render.yaml-mismatch",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "tsup-render.yaml-mismatch",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"tsup src/app.ts --outDir site\"}}",
+        "src/app.ts": "export {};",
+        "render.yaml": "{\"services\":[{\"buildCommand\":\"npm run build\",\"staticPublishPath\":\"wrong\"}]}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "BUILD-003",
+          "file": "render.yaml",
+          "evidence": ["render.yaml", "package.json"],
+          "application": "root",
+          "service": null,
+          "why": "tsup-render.yaml-mismatch",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "esbuild-vercel.json-match",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "esbuild-vercel.json-match",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"esbuild src/app.ts --outdir=site\"}}",
+        "src/app.ts": "export {};",
+        "vercel.json": "{\"buildCommand\":\"npm run build\",\"outputDirectory\":\"site\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "esbuild-vercel.json-mismatch",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "esbuild-vercel.json-mismatch",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"esbuild src/app.ts --outdir=site\"}}",
+        "src/app.ts": "export {};",
+        "vercel.json": "{\"buildCommand\":\"npm run build\",\"outputDirectory\":\"wrong\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "BUILD-003",
+          "file": "vercel.json",
+          "evidence": ["vercel.json", "package.json"],
+          "application": "root",
+          "service": null,
+          "why": "esbuild-vercel.json-mismatch",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "esbuild-netlify.toml-match",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "esbuild-netlify.toml-match",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"esbuild src/app.ts --outdir=site\"}}",
+        "src/app.ts": "export {};",
+        "netlify.toml": "[build]\ncommand='npm run build'\npublish='site'\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "esbuild-netlify.toml-mismatch",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "esbuild-netlify.toml-mismatch",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"esbuild src/app.ts --outdir=site\"}}",
+        "src/app.ts": "export {};",
+        "netlify.toml": "[build]\ncommand='npm run build'\npublish='wrong'\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "BUILD-003",
+          "file": "netlify.toml",
+          "evidence": ["netlify.toml", "package.json"],
+          "application": "root",
+          "service": null,
+          "why": "esbuild-netlify.toml-mismatch",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "esbuild-render.yaml-match",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "esbuild-render.yaml-match",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"esbuild src/app.ts --outdir=site\"}}",
+        "src/app.ts": "export {};",
+        "render.yaml": "{\"services\":[{\"buildCommand\":\"npm run build\",\"staticPublishPath\":\"site\"}]}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "esbuild-render.yaml-mismatch",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "esbuild-render.yaml-mismatch",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"build\":\"esbuild src/app.ts --outdir=site\"}}",
+        "src/app.ts": "export {};",
+        "render.yaml": "{\"services\":[{\"buildCommand\":\"npm run build\",\"staticPublishPath\":\"wrong\"}]}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "BUILD-003",
+          "file": "render.yaml",
+          "evidence": ["render.yaml", "package.json"],
+          "application": "root",
+          "service": null,
+          "why": "esbuild-render.yaml-mismatch",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "req-include",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "req-include",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "requirements.txt": "-r deps/base.txt\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-009",
+          "file": "requirements.txt",
+          "evidence": ["requirements.txt"],
+          "application": "root",
+          "service": null,
+          "why": "req-include",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "req-include-long",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "req-include-long",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "requirements.txt": "--requirement=deps/base.txt\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-009",
+          "file": "requirements.txt",
+          "evidence": ["requirements.txt"],
+          "application": "root",
+          "service": null,
+          "why": "req-include-long",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "req-bad-version",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "req-bad-version",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "requirements.txt": "Flask====\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-009",
+          "file": "requirements.txt",
+          "evidence": ["requirements.txt"],
+          "application": "root",
+          "service": null,
+          "why": "req-bad-version",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "req-multi",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "req-multi",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "requirements.txt": "Flask>=2,<4\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "req-extra",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "req-extra",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "requirements.txt": "uvicorn[standard]>=0.1\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "req-marker",
+      "technology": "Application lifecycle",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "req-marker",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "requirements.txt": "Flask; python_version > '3.8'\n"
+      },
+      "statuses": {
+        "DEP-009": "unavailable"
+      },
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "req-index",
+      "technology": "Application lifecycle",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "req-index",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "requirements.txt": "--index-url https://example.test\n"
+      },
+      "statuses": {
+        "DEP-009": "unavailable"
+      },
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "req-cycle",
+      "technology": "Application lifecycle",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "req-cycle",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "requirements.txt": "-r requirements.txt\n"
+      },
+      "statuses": {
+        "DEP-009": "unavailable"
+      },
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "req-direct",
+      "technology": "Application lifecycle",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "req-direct",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "requirements.txt": "something @ https://example.test/archive\n"
+      },
+      "statuses": {
+        "DEP-009": "unavailable"
+      },
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "req-pinned",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "req-pinned",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{}}",
+        "requirements.txt": "Django==4.2.0\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "artifact-good",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "artifact-good",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"start\":\"node index.js\"}}",
+        "index.js": "export {};",
+        ".github/workflows/deploy.yml": "{\"jobs\":{\"build\":{\"steps\":[{\"uses\":\"actions/upload-artifact@v4\",\"with\":{\"name\":\"bundle\",\"path\":\"dist/\"}}]},\"deploy\":{\"needs\":\"build\",\"steps\":[{\"uses\":\"actions/download-artifact@v4\",\"with\":{\"name\":\"bundle\"}}]}}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "artifact-other",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "artifact-other",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"start\":\"node index.js\"}}",
+        "index.js": "export {};",
+        ".github/workflows/deploy.yml": "{\"jobs\":{\"build\":{\"steps\":[{\"uses\":\"actions/upload-artifact@v4\",\"with\":{\"name\":\"bundle\",\"path\":\"dist/\"}}]},\"deploy\":{\"needs\":\"build\",\"steps\":[{\"uses\":\"actions/download-artifact@v4\",\"with\":{\"name\":\"other\"}}]}}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "CI-002",
+          "file": ".github/workflows/deploy.yml",
+          "evidence": [".github/workflows/deploy.yml"],
+          "application": "root",
+          "service": null,
+          "why": "artifact-other",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "artifact-local",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "artifact-local",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"start\":\"node index.js\"}}",
+        "index.js": "export {};",
+        ".github/workflows/deploy.yml": "{\"jobs\":{\"build\":{\"steps\":[{\"uses\":\"actions/upload-artifact@v4\",\"with\":{\"name\":\"bundle\",\"path\":\"dist/\"}}]},\"deploy\":{\"needs\":\"build\",\"steps\":[{\"uses\":\"actions/download-artifact@v4\",\"with\":{\"name\":\"bundle\"}},{\"run\":\"npm run start\",\"working-directory\":\".\"}]}}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "artifact-missing-dir",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "artifact-missing-dir",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"start\":\"node index.js\"}}",
+        "index.js": "export {};",
+        ".github/workflows/deploy.yml": "{\"jobs\":{\"build\":{\"steps\":[{\"uses\":\"actions/upload-artifact@v4\",\"with\":{\"name\":\"bundle\",\"path\":\"dist/\"}}]},\"deploy\":{\"needs\":\"build\",\"steps\":[{\"uses\":\"actions/download-artifact@v4\",\"with\":{\"name\":\"bundle\"}},{\"run\":\"npm run start\",\"working-directory\":\"missing\"}]}}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "CI-002",
+          "file": ".github/workflows/deploy.yml",
+          "evidence": [".github/workflows/deploy.yml"],
+          "application": "root",
+          "service": null,
+          "why": "artifact-missing-dir",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "artifact-dynamic",
+      "technology": "Application lifecycle",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "artifact-dynamic",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"start\":\"node index.js\"}}",
+        "index.js": "export {};",
+        ".github/workflows/deploy.yml": "{\"jobs\":{\"build\":{\"steps\":[{\"uses\":\"actions/upload-artifact@v4\",\"with\":{\"name\":\"bundle\",\"path\":\"dist/\"}}]},\"deploy\":{\"needs\":\"build\",\"steps\":[{\"uses\":\"actions/download-artifact@v4\",\"with\":{\"name\":\"${{ inputs.name }}\"}}]}}}"
+      },
+      "statuses": {
+        "CI-002": "unavailable"
+      },
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "worker-present",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "worker-present",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"start\":\"node index.js\"}}",
+        "index.js": "const {spawn}=require('node:child_process');\nspawn('python',[\"./worker.py\"]);",
+        "worker.py": "print('ready')"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "worker-missing",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "worker-missing",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"start\":\"node index.js\"}}",
+        "index.js": "const {spawn}=require('node:child_process');\nspawn('python',[\"./worker.py\"]);"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "RUN-007",
+          "file": "index.js",
+          "evidence": ["index.js"],
+          "application": "root",
+          "service": null,
+          "why": "worker-missing",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "native-present",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "native-present",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"start\":\"node index.js\"}}",
+        "index.js": "const {spawn}=require('node:child_process');\nspawn(\"./bin/ffmpeg\",[]);",
+        "bin/ffmpeg": "fixture"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "native-missing",
+      "technology": "Application lifecycle",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "native-missing",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"start\":\"node index.js\"}}",
+        "index.js": "const {spawn}=require('node:child_process');\nspawn(\"./bin/ffmpeg\",[]);"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "RUN-007",
+          "file": "index.js",
+          "evidence": ["index.js"],
+          "application": "root",
+          "service": null,
+          "why": "native-missing",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "native-path",
+      "technology": "Application lifecycle",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "native-path",
+      "files": {
+        "package.json": "{\"name\":\"lifecycle-app\",\"scripts\":{\"start\":\"node index.js\"}}",
+        "index.js": "const {spawn}=require('node:child_process');\nspawn(\"ffmpeg\",[]);"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    }
+  ]
+}

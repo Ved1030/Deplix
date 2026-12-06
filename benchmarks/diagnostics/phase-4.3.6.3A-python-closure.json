@@ -1,0 +1,7905 @@
+{
+  "reportingVersion": 2,
+  "corpusVersion": "python-worker-closure-1.0.0",
+  "groundTruthSha256": "a0f59f043bd7784757e8bd95929e58c3d9f3401690c41a41a705b576a32b804d",
+  "commit": "0f6105a574d621928d5a331cb50ec39c0a658aaf",
+  "node": "v22.17.1",
+  "configuration": {
+    "scope": "production"
+  },
+  "accuracy": {
+    "supported": {
+      "tp": 8,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+    },
+    "byRule": {
+      "APP-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "APP-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "APP-003": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "BUILD-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "BUILD-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "BUILD-003": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "CI-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "CI-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DB-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DB-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DB-003": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DB-004": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DEP-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DEP-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DEP-003": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DEP-004": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DEP-005": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DEP-006": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DEP-007": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DEP-008": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DEP-009": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "DEPLOY-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DEPLOY-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DOCK-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DOCK-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DOCK-003": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DOCK-004": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DOCK-005": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "DOCK-006": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "ENV-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "ENV-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "ENV-003": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "NET-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "NET-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "PROXY-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "PROXY-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "PROXY-003": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "RUN-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "RUN-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "RUN-003": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "RUN-004": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "RUN-005": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "RUN-006": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "RUN-007": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "SEC-001": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "SEC-002": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "SEC-003": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "SEC-004": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "SEC-005": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "SEC-006": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      }
+    },
+    "byCategory": {
+      "build": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "cicd": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "configuration": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "database": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "dependencies": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "deployment": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "docker": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "environment": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "network": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "proxy": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "runtime": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "security": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      }
+    },
+    "byTechnology": {
+      "Python worker callers": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    },
+    "bySplit": {
+      "reserved": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    },
+    "byKind": {
+      "broken": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "healthy": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      }
+    },
+    "healthyFalseAlarmRate": 0,
+    "healthyIncomplete": 0,
+    "exactPassRate": 1,
+    "frozenExactPassRate": 1,
+    "agreement": {
+      "ownership": 1,
+      "application": 1,
+      "service": 1,
+      "evidence": 1,
+      "severity": 1,
+      "certainty": 1,
+      "grouping": 1
+    },
+    "alignedObservations": 8,
+    "distribution": {
+      "healthy": 8,
+      "broken": 8,
+      "ambiguous": 8,
+      "gap": 0
+    },
+    "capabilityGap": {
+      "knownProblems": 0,
+      "reportedFindings": 0,
+      "verifiedTransitions": [],
+      "unassessedFindings": 0,
+      "unexpectedTransitionFindings": 0,
+      "missedTransitionFindings": 0
+    },
+    "ambiguity": {
+      "scenarios": 8,
+      "partial": 8,
+      "findings": 0
+    },
+    "completeness": {
+      "partial": 8,
+      "expectedOutcomes": 8,
+      "matchedOutcomes": 8,
+      "unmatchedOutcomes": []
+    }
+  },
+  "scenarios": [
+    {
+      "id": "commonjs-installed",
+      "technology": "Python worker callers",
+      "split": "reserved",
+      "kind": "healthy",
+      "status": "complete",
+      "fixtureSha256": "9a5b4b2245e9d20cd94f4d121d08329b8cb5ccafae02cea24da6f67c50c4144d",
+      "filesModified": 0,
+      "outcomes": [
+        {
+          "ruleId": "APP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "CI-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "CI-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DB-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-004",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-005",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-006",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-007",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-008",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-009",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DOCK-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-001",
+          "status": "evaluated",
+          "environmentResolution": {
+            "references": 0,
+            "required": 0,
+            "declarations": 0,
+            "relationships": 0,
+            "declared": 0,
+            "supplied": 0,
+            "requiredMissing": 0,
+            "optional": 0,
+            "defaulted": 0,
+            "external": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "ENV-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "RUN-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-007",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        }
+      ],
+      "findings": [],
+      "unsupported": [],
+      "truePositives": [],
+      "falsePositives": [],
+      "falseNegatives": [],
+      "statuses": [],
+      "forbidden": [],
+      "alignment": [],
+      "exact": true
+    },
+    {
+      "id": "commonjs-omitted",
+      "technology": "Python worker callers",
+      "split": "reserved",
+      "kind": "broken",
+      "status": "complete",
+      "fixtureSha256": "784b24bbd7df03b851161f515423f9851231ed743789668f5e84ba804f77bebb",
+      "filesModified": 0,
+      "outcomes": [
+        {
+          "ruleId": "APP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "CI-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "CI-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DB-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-004",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-005",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-006",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-007",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-008",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-009",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DOCK-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-001",
+          "status": "evaluated",
+          "environmentResolution": {
+            "references": 0,
+            "required": 0,
+            "declarations": 0,
+            "relationships": 0,
+            "declared": 0,
+            "supplied": 0,
+            "requiredMissing": 0,
+            "optional": 0,
+            "defaulted": 0,
+            "external": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "ENV-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "RUN-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-007",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        }
+      ],
+      "findings": [
+        {
+          "id": "DEP-009/cac97acc515b",
+          "ruleId": "DEP-009",
+          "location": {
+            "relativePath": "render.yaml"
+          },
+          "evidence": [
+            {
+              "relativePath": "render.yaml"
+            },
+            {
+              "relativePath": "work/lib.py"
+            },
+            {
+              "relativePath": "requirements.txt"
+            }
+          ],
+          "application": "root",
+          "ownership": {
+            "kind": "application",
+            "id": "root",
+            "relativePath": "."
+          },
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ],
+      "unsupported": [],
+      "truePositives": [
+        {
+          "rule": "DEP-009",
+          "file": "render.yaml",
+          "evidence": ["render.yaml", "work/lib.py", "requirements.txt"],
+          "service": null,
+          "application": "root",
+          "why": "commonjs-omitted",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ],
+      "falsePositives": [],
+      "falseNegatives": [],
+      "statuses": [],
+      "forbidden": [],
+      "alignment": [
+        {
+          "ownership": true,
+          "application": true,
+          "service": true,
+          "evidence": true,
+          "grouping": true,
+          "severity": true,
+          "certainty": true
+        }
+      ],
+      "exact": true
+    },
+    {
+      "id": "commonjs-dynamic",
+      "technology": "Python worker callers",
+      "split": "reserved",
+      "kind": "ambiguous",
+      "status": "partial",
+      "fixtureSha256": "38fd06a4fe515c89c2457293bdb871a0cec04515cb2270340f5149212f4ac3b8",
+      "filesModified": 0,
+      "outcomes": [
+        {
+          "ruleId": "APP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "CI-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "CI-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DB-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-004",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-005",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-006",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-007",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-008",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-009",
+          "status": "unavailable",
+          "reasonCode": "unsupported-syntax"
+        },
+        {
+          "ruleId": "DEPLOY-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DOCK-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-001",
+          "status": "unavailable",
+          "reasonCode": "missing-evidence",
+          "environmentResolution": {
+            "references": 1,
+            "required": 0,
+            "declarations": 0,
+            "relationships": 1,
+            "declared": 0,
+            "supplied": 0,
+            "requiredMissing": 0,
+            "optional": 0,
+            "defaulted": 0,
+            "external": 1,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "ENV-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "RUN-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-007",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        }
+      ],
+      "findings": [],
+      "unsupported": [],
+      "truePositives": [],
+      "falsePositives": [],
+      "falseNegatives": [],
+      "statuses": [
+        {
+          "rule": "DEP-009",
+          "expected": "unavailable",
+          "actual": "unavailable"
+        }
+      ],
+      "forbidden": [],
+      "alignment": [],
+      "exact": true
+    },
+    {
+      "id": "esm-installed",
+      "technology": "Python worker callers",
+      "split": "reserved",
+      "kind": "healthy",
+      "status": "complete",
+      "fixtureSha256": "b9c011fd5af979dbe883b8e2ff9315d40c5012e56907c62bc16c8d64eb3727d8",
+      "filesModified": 0,
+      "outcomes": [
+        {
+          "ruleId": "APP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "CI-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "CI-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DB-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-004",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-005",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-006",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-007",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-008",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-009",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DOCK-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-001",
+          "status": "evaluated",
+          "environmentResolution": {
+            "references": 0,
+            "required": 0,
+            "declarations": 0,
+            "relationships": 0,
+            "declared": 0,
+            "supplied": 0,
+            "requiredMissing": 0,
+            "optional": 0,
+            "defaulted": 0,
+            "external": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "ENV-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "RUN-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-007",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        }
+      ],
+      "findings": [],
+      "unsupported": [],
+      "truePositives": [],
+      "falsePositives": [],
+      "falseNegatives": [],
+      "statuses": [],
+      "forbidden": [],
+      "alignment": [],
+      "exact": true
+    },
+    {
+      "id": "esm-omitted",
+      "technology": "Python worker callers",
+      "split": "reserved",
+      "kind": "broken",
+      "status": "complete",
+      "fixtureSha256": "d8c4c3f96c2184e1ba6f106025867ac6ed5094b6cbd8c71ab338344c5f839673",
+      "filesModified": 0,
+      "outcomes": [
+        {
+          "ruleId": "APP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "CI-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "CI-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DB-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-004",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-005",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-006",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-007",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-008",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-009",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DOCK-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-001",
+          "status": "evaluated",
+          "environmentResolution": {
+            "references": 0,
+            "required": 0,
+            "declarations": 0,
+            "relationships": 0,
+            "declared": 0,
+            "supplied": 0,
+            "requiredMissing": 0,
+            "optional": 0,
+            "defaulted": 0,
+            "external": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "ENV-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "RUN-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-007",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        }
+      ],
+      "findings": [
+        {
+          "id": "DEP-009/cac97acc515b",
+          "ruleId": "DEP-009",
+          "location": {
+            "relativePath": "render.yaml"
+          },
+          "evidence": [
+            {
+              "relativePath": "render.yaml"
+            },
+            {
+              "relativePath": "work/lib.py"
+            },
+            {
+              "relativePath": "requirements.txt"
+            }
+          ],
+          "application": "root",
+          "ownership": {
+            "kind": "application",
+            "id": "root",
+            "relativePath": "."
+          },
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ],
+      "unsupported": [],
+      "truePositives": [
+        {
+          "rule": "DEP-009",
+          "file": "render.yaml",
+          "evidence": ["render.yaml", "work/lib.py", "requirements.txt"],
+          "service": null,
+          "application": "root",
+          "why": "esm-omitted",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ],
+      "falsePositives": [],
+      "falseNegatives": [],
+      "statuses": [],
+      "forbidden": [],
+      "alignment": [
+        {
+          "ownership": true,
+          "application": true,
+          "service": true,
+          "evidence": true,
+          "grouping": true,
+          "severity": true,
+          "certainty": true
+        }
+      ],
+      "exact": true
+    },
+    {
+      "id": "esm-dynamic",
+      "technology": "Python worker callers",
+      "split": "reserved",
+      "kind": "ambiguous",
+      "status": "partial",
+      "fixtureSha256": "e4161e0145d8cc627fb932feb1250b81d6a5ecaf754bb3d3ad83433915e94a34",
+      "filesModified": 0,
+      "outcomes": [
+        {
+          "ruleId": "APP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "CI-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "CI-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DB-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-004",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-005",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-006",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-007",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-008",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-009",
+          "status": "unavailable",
+          "reasonCode": "unsupported-syntax"
+        },
+        {
+          "ruleId": "DEPLOY-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DOCK-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-001",
+          "status": "unavailable",
+          "reasonCode": "missing-evidence",
+          "environmentResolution": {
+            "references": 1,
+            "required": 0,
+            "declarations": 0,
+            "relationships": 1,
+            "declared": 0,
+            "supplied": 0,
+            "requiredMissing": 0,
+            "optional": 0,
+            "defaulted": 0,
+            "external": 1,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "ENV-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "RUN-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-007",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        }
+      ],
+      "findings": [],
+      "unsupported": [],
+      "truePositives": [],
+      "falsePositives": [],
+      "falseNegatives": [],
+      "statuses": [
+        {
+          "rule": "DEP-009",
+          "expected": "unavailable",
+          "actual": "unavailable"
+        }
+      ],
+      "forbidden": [],
+      "alignment": [],
+      "exact": true
+    },
+    {
+      "id": "reexport-installed",
+      "technology": "Python worker callers",
+      "split": "reserved",
+      "kind": "healthy",
+      "status": "complete",
+      "fixtureSha256": "7b17901678ce8693c0ce23109debb0bb4fcc4a52bfd9c379d4d05d5e08b8660e",
+      "filesModified": 0,
+      "outcomes": [
+        {
+          "ruleId": "APP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "CI-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "CI-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DB-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-004",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-005",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-006",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-007",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-008",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-009",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DOCK-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-001",
+          "status": "evaluated",
+          "environmentResolution": {
+            "references": 0,
+            "required": 0,
+            "declarations": 0,
+            "relationships": 0,
+            "declared": 0,
+            "supplied": 0,
+            "requiredMissing": 0,
+            "optional": 0,
+            "defaulted": 0,
+            "external": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "ENV-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "RUN-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-007",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        }
+      ],
+      "findings": [],
+      "unsupported": [],
+      "truePositives": [],
+      "falsePositives": [],
+      "falseNegatives": [],
+      "statuses": [],
+      "forbidden": [],
+      "alignment": [],
+      "exact": true
+    },
+    {
+      "id": "reexport-omitted",
+      "technology": "Python worker callers",
+      "split": "reserved",
+      "kind": "broken",
+      "status": "complete",
+      "fixtureSha256": "1017583cedc0c752ae4457911a77f085a91ce9261bd5ad5c630f01005be203a8",
+      "filesModified": 0,
+      "outcomes": [
+        {
+          "ruleId": "APP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "CI-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "CI-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DB-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-004",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-005",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-006",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-007",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-008",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-009",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DOCK-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-001",
+          "status": "evaluated",
+          "environmentResolution": {
+            "references": 0,
+            "required": 0,
+            "declarations": 0,
+            "relationships": 0,
+            "declared": 0,
+            "supplied": 0,
+            "requiredMissing": 0,
+            "optional": 0,
+            "defaulted": 0,
+            "external": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "ENV-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "RUN-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-007",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        }
+      ],
+      "findings": [
+        {
+          "id": "DEP-009/cac97acc515b",
+          "ruleId": "DEP-009",
+          "location": {
+            "relativePath": "render.yaml"
+          },
+          "evidence": [
+            {
+              "relativePath": "render.yaml"
+            },
+            {
+              "relativePath": "work/lib.py"
+            },
+            {
+              "relativePath": "requirements.txt"
+            }
+          ],
+          "application": "root",
+          "ownership": {
+            "kind": "application",
+            "id": "root",
+            "relativePath": "."
+          },
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ],
+      "unsupported": [],
+      "truePositives": [
+        {
+          "rule": "DEP-009",
+          "file": "render.yaml",
+          "evidence": ["render.yaml", "work/lib.py", "requirements.txt"],
+          "service": null,
+          "application": "root",
+          "why": "reexport-omitted",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ],
+      "falsePositives": [],
+      "falseNegatives": [],
+      "statuses": [],
+      "forbidden": [],
+      "alignment": [
+        {
+          "ownership": true,
+          "application": true,
+          "service": true,
+          "evidence": true,
+          "grouping": true,
+          "severity": true,
+          "certainty": true
+        }
+      ],
+      "exact": true
+    },
+    {
+      "id": "reexport-dynamic",
+      "technology": "Python worker callers",
+      "split": "reserved",
+      "kind": "ambiguous",
+      "status": "partial",
+      "fixtureSha256": "466cdab90d31fc760384b72794f43be84e980a405fdab98a1cd171c6278f190b",
+      "filesModified": 0,
+      "outcomes": [
+        {
+          "ruleId": "APP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "CI-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "CI-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DB-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-004",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-005",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-006",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-007",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-008",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-009",
+          "status": "unavailable",
+          "reasonCode": "unsupported-syntax"
+        },
+        {
+          "ruleId": "DEPLOY-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DOCK-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-001",
+          "status": "unavailable",
+          "reasonCode": "missing-evidence",
+          "environmentResolution": {
+            "references": 1,
+            "required": 0,
+            "declarations": 0,
+            "relationships": 1,
+            "declared": 0,
+            "supplied": 0,
+            "requiredMissing": 0,
+            "optional": 0,
+            "defaulted": 0,
+            "external": 1,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "ENV-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "RUN-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-007",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        }
+      ],
+      "findings": [],
+      "unsupported": [],
+      "truePositives": [],
+      "falsePositives": [],
+      "falseNegatives": [],
+      "statuses": [
+        {
+          "rule": "DEP-009",
+          "expected": "unavailable",
+          "actual": "unavailable"
+        }
+      ],
+      "forbidden": [],
+      "alignment": [],
+      "exact": true
+    },
+    {
+      "id": "cycle-installed",
+      "technology": "Python worker callers",
+      "split": "reserved",
+      "kind": "healthy",
+      "status": "complete",
+      "fixtureSha256": "5c228ad4e5cc165f6da59e9a7e981f54ad183b6e56ab7c962b2d6e82eac785b7",
+      "filesModified": 0,
+      "outcomes": [
+        {
+          "ruleId": "APP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "CI-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "CI-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DB-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-004",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-005",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 3,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-006",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 3,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-007",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-008",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-009",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DOCK-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-001",
+          "status": "evaluated",
+          "environmentResolution": {
+            "references": 0,
+            "required": 0,
+            "declarations": 0,
+            "relationships": 0,
+            "declared": 0,
+            "supplied": 0,
+            "requiredMissing": 0,
+            "optional": 0,
+            "defaulted": 0,
+            "external": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "ENV-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "RUN-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-007",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        }
+      ],
+      "findings": [],
+      "unsupported": [],
+      "truePositives": [],
+      "falsePositives": [],
+      "falseNegatives": [],
+      "statuses": [],
+      "forbidden": [],
+      "alignment": [],
+      "exact": true
+    },
+    {
+      "id": "cycle-omitted",
+      "technology": "Python worker callers",
+      "split": "reserved",
+      "kind": "broken",
+      "status": "complete",
+      "fixtureSha256": "f27306617d05f7a88c34b0d88bc56fc8e7b421ba28087061ee3c4cfcb028fa64",
+      "filesModified": 0,
+      "outcomes": [
+        {
+          "ruleId": "APP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "CI-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "CI-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DB-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-004",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-005",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 3,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-006",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 3,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-007",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-008",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-009",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DOCK-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-001",
+          "status": "evaluated",
+          "environmentResolution": {
+            "references": 0,
+            "required": 0,
+            "declarations": 0,
+            "relationships": 0,
+            "declared": 0,
+            "supplied": 0,
+            "requiredMissing": 0,
+            "optional": 0,
+            "defaulted": 0,
+            "external": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "ENV-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "RUN-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-007",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        }
+      ],
+      "findings": [
+        {
+          "id": "DEP-009/cac97acc515b",
+          "ruleId": "DEP-009",
+          "location": {
+            "relativePath": "render.yaml"
+          },
+          "evidence": [
+            {
+              "relativePath": "render.yaml"
+            },
+            {
+              "relativePath": "work/lib.py"
+            },
+            {
+              "relativePath": "requirements.txt"
+            }
+          ],
+          "application": "root",
+          "ownership": {
+            "kind": "application",
+            "id": "root",
+            "relativePath": "."
+          },
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ],
+      "unsupported": [],
+      "truePositives": [
+        {
+          "rule": "DEP-009",
+          "file": "render.yaml",
+          "evidence": ["render.yaml", "work/lib.py", "requirements.txt"],
+          "service": null,
+          "application": "root",
+          "why": "cycle-omitted",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ],
+      "falsePositives": [],
+      "falseNegatives": [],
+      "statuses": [],
+      "forbidden": [],
+      "alignment": [
+        {
+          "ownership": true,
+          "application": true,
+          "service": true,
+          "evidence": true,
+          "grouping": true,
+          "severity": true,
+          "certainty": true
+        }
+      ],
+      "exact": true
+    },
+    {
+      "id": "cycle-dynamic",
+      "technology": "Python worker callers",
+      "split": "reserved",
+      "kind": "ambiguous",
+      "status": "partial",
+      "fixtureSha256": "88a3d997768611bcf46bf7a78a0ab833724ac4252e8bb87bd8cdd8ebe9f14f75",
+      "filesModified": 0,
+      "outcomes": [
+        {
+          "ruleId": "APP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "CI-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "CI-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DB-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-004",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-005",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 3,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-006",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 3,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-007",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-008",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-009",
+          "status": "unavailable",
+          "reasonCode": "unsupported-syntax"
+        },
+        {
+          "ruleId": "DEPLOY-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DOCK-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-001",
+          "status": "unavailable",
+          "reasonCode": "missing-evidence",
+          "environmentResolution": {
+            "references": 1,
+            "required": 0,
+            "declarations": 0,
+            "relationships": 1,
+            "declared": 0,
+            "supplied": 0,
+            "requiredMissing": 0,
+            "optional": 0,
+            "defaulted": 0,
+            "external": 1,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "ENV-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "RUN-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-007",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        }
+      ],
+      "findings": [],
+      "unsupported": [],
+      "truePositives": [],
+      "falsePositives": [],
+      "falseNegatives": [],
+      "statuses": [
+        {
+          "rule": "DEP-009",
+          "expected": "unavailable",
+          "actual": "unavailable"
+        }
+      ],
+      "forbidden": [],
+      "alignment": [],
+      "exact": true
+    },
+    {
+      "id": "duplicate-installed",
+      "technology": "Python worker callers",
+      "split": "reserved",
+      "kind": "healthy",
+      "status": "complete",
+      "fixtureSha256": "437a18e528543af102f9f166889360b0e2f65661f47be5c7525640f407ae991a",
+      "filesModified": 0,
+      "outcomes": [
+        {
+          "ruleId": "APP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "CI-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "CI-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DB-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-004",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-005",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 3,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-006",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 3,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-007",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-008",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-009",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DOCK-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-001",
+          "status": "evaluated",
+          "environmentResolution": {
+            "references": 0,
+            "required": 0,
+            "declarations": 0,
+            "relationships": 0,
+            "declared": 0,
+            "supplied": 0,
+            "requiredMissing": 0,
+            "optional": 0,
+            "defaulted": 0,
+            "external": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "ENV-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "RUN-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-007",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        }
+      ],
+      "findings": [],
+      "unsupported": [],
+      "truePositives": [],
+      "falsePositives": [],
+      "falseNegatives": [],
+      "statuses": [],
+      "forbidden": [],
+      "alignment": [],
+      "exact": true
+    },
+    {
+      "id": "duplicate-omitted",
+      "technology": "Python worker callers",
+      "split": "reserved",
+      "kind": "broken",
+      "status": "complete",
+      "fixtureSha256": "ac3b30a177ebe05a4acbe1c0a6f44c35e30a72d2c21b35781b804b48ffcd68d3",
+      "filesModified": 0,
+      "outcomes": [
+        {
+          "ruleId": "APP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "CI-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "CI-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DB-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-004",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-005",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 3,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-006",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 3,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-007",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-008",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-009",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DOCK-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-001",
+          "status": "evaluated",
+          "environmentResolution": {
+            "references": 0,
+            "required": 0,
+            "declarations": 0,
+            "relationships": 0,
+            "declared": 0,
+            "supplied": 0,
+            "requiredMissing": 0,
+            "optional": 0,
+            "defaulted": 0,
+            "external": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "ENV-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "RUN-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-007",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        }
+      ],
+      "findings": [
+        {
+          "id": "DEP-009/cac97acc515b",
+          "ruleId": "DEP-009",
+          "location": {
+            "relativePath": "render.yaml"
+          },
+          "evidence": [
+            {
+              "relativePath": "render.yaml"
+            },
+            {
+              "relativePath": "work/lib.py"
+            },
+            {
+              "relativePath": "requirements.txt"
+            }
+          ],
+          "application": "root",
+          "ownership": {
+            "kind": "application",
+            "id": "root",
+            "relativePath": "."
+          },
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ],
+      "unsupported": [],
+      "truePositives": [
+        {
+          "rule": "DEP-009",
+          "file": "render.yaml",
+          "evidence": ["render.yaml", "work/lib.py", "requirements.txt"],
+          "service": null,
+          "application": "root",
+          "why": "duplicate-omitted",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ],
+      "falsePositives": [],
+      "falseNegatives": [],
+      "statuses": [],
+      "forbidden": [],
+      "alignment": [
+        {
+          "ownership": true,
+          "application": true,
+          "service": true,
+          "evidence": true,
+          "grouping": true,
+          "severity": true,
+          "certainty": true
+        }
+      ],
+      "exact": true
+    },
+    {
+      "id": "duplicate-dynamic",
+      "technology": "Python worker callers",
+      "split": "reserved",
+      "kind": "ambiguous",
+      "status": "partial",
+      "fixtureSha256": "7ba6d06c7c9a8439c940cfa036bcb22e0efc641864dd9d2598c5aff2724fc3d7",
+      "filesModified": 0,
+      "outcomes": [
+        {
+          "ruleId": "APP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "CI-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "CI-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DB-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-004",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-005",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 3,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-006",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 3,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-007",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-008",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-009",
+          "status": "unavailable",
+          "reasonCode": "unsupported-syntax"
+        },
+        {
+          "ruleId": "DEPLOY-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DOCK-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-001",
+          "status": "unavailable",
+          "reasonCode": "missing-evidence",
+          "environmentResolution": {
+            "references": 1,
+            "required": 0,
+            "declarations": 0,
+            "relationships": 1,
+            "declared": 0,
+            "supplied": 0,
+            "requiredMissing": 0,
+            "optional": 0,
+            "defaulted": 0,
+            "external": 1,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "ENV-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "RUN-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-007",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        }
+      ],
+      "findings": [],
+      "unsupported": [],
+      "truePositives": [],
+      "falsePositives": [],
+      "falseNegatives": [],
+      "statuses": [
+        {
+          "rule": "DEP-009",
+          "expected": "unavailable",
+          "actual": "unavailable"
+        }
+      ],
+      "forbidden": [],
+      "alignment": [],
+      "exact": true
+    },
+    {
+      "id": "alias-installed",
+      "technology": "Python worker callers",
+      "split": "reserved",
+      "kind": "healthy",
+      "status": "complete",
+      "fixtureSha256": "451ff4e7d21e2d302658ee42bc8ed3ea09490ab7a221e596f96e94bd7f916e67",
+      "filesModified": 0,
+      "outcomes": [
+        {
+          "ruleId": "APP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "CI-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "CI-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DB-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-004",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-005",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-006",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-007",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-008",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-009",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DOCK-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-001",
+          "status": "evaluated",
+          "environmentResolution": {
+            "references": 0,
+            "required": 0,
+            "declarations": 0,
+            "relationships": 0,
+            "declared": 0,
+            "supplied": 0,
+            "requiredMissing": 0,
+            "optional": 0,
+            "defaulted": 0,
+            "external": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "ENV-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "RUN-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-007",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        }
+      ],
+      "findings": [],
+      "unsupported": [],
+      "truePositives": [],
+      "falsePositives": [],
+      "falseNegatives": [],
+      "statuses": [],
+      "forbidden": [],
+      "alignment": [],
+      "exact": true
+    },
+    {
+      "id": "alias-omitted",
+      "technology": "Python worker callers",
+      "split": "reserved",
+      "kind": "broken",
+      "status": "complete",
+      "fixtureSha256": "f47efb64fe162f7ac8e8bd964b3925fa030026b9b5922738730b540b8ed00aaf",
+      "filesModified": 0,
+      "outcomes": [
+        {
+          "ruleId": "APP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "CI-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "CI-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DB-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-004",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-005",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-006",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-007",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-008",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-009",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DOCK-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-001",
+          "status": "evaluated",
+          "environmentResolution": {
+            "references": 0,
+            "required": 0,
+            "declarations": 0,
+            "relationships": 0,
+            "declared": 0,
+            "supplied": 0,
+            "requiredMissing": 0,
+            "optional": 0,
+            "defaulted": 0,
+            "external": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "ENV-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "RUN-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-007",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        }
+      ],
+      "findings": [
+        {
+          "id": "DEP-009/cac97acc515b",
+          "ruleId": "DEP-009",
+          "location": {
+            "relativePath": "render.yaml"
+          },
+          "evidence": [
+            {
+              "relativePath": "render.yaml"
+            },
+            {
+              "relativePath": "work/lib.py"
+            },
+            {
+              "relativePath": "requirements.txt"
+            }
+          ],
+          "application": "root",
+          "ownership": {
+            "kind": "application",
+            "id": "root",
+            "relativePath": "."
+          },
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ],
+      "unsupported": [],
+      "truePositives": [
+        {
+          "rule": "DEP-009",
+          "file": "render.yaml",
+          "evidence": ["render.yaml", "work/lib.py", "requirements.txt"],
+          "service": null,
+          "application": "root",
+          "why": "alias-omitted",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ],
+      "falsePositives": [],
+      "falseNegatives": [],
+      "statuses": [],
+      "forbidden": [],
+      "alignment": [
+        {
+          "ownership": true,
+          "application": true,
+          "service": true,
+          "evidence": true,
+          "grouping": true,
+          "severity": true,
+          "certainty": true
+        }
+      ],
+      "exact": true
+    },
+    {
+      "id": "alias-dynamic",
+      "technology": "Python worker callers",
+      "split": "reserved",
+      "kind": "ambiguous",
+      "status": "partial",
+      "fixtureSha256": "f6ee8c1517143080d3a6d7c8598a4936f4b24bfa1f6220353a10272337618c43",
+      "filesModified": 0,
+      "outcomes": [
+        {
+          "ruleId": "APP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "CI-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "CI-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DB-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-004",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-005",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-006",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-007",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-008",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-009",
+          "status": "unavailable",
+          "reasonCode": "unsupported-syntax"
+        },
+        {
+          "ruleId": "DEPLOY-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DOCK-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-001",
+          "status": "unavailable",
+          "reasonCode": "missing-evidence",
+          "environmentResolution": {
+            "references": 1,
+            "required": 0,
+            "declarations": 0,
+            "relationships": 1,
+            "declared": 0,
+            "supplied": 0,
+            "requiredMissing": 0,
+            "optional": 0,
+            "defaulted": 0,
+            "external": 1,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "ENV-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "RUN-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-007",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        }
+      ],
+      "findings": [],
+      "unsupported": [],
+      "truePositives": [],
+      "falsePositives": [],
+      "falseNegatives": [],
+      "statuses": [
+        {
+          "rule": "DEP-009",
+          "expected": "unavailable",
+          "actual": "unavailable"
+        }
+      ],
+      "forbidden": [],
+      "alignment": [],
+      "exact": true
+    },
+    {
+      "id": "constants-installed",
+      "technology": "Python worker callers",
+      "split": "reserved",
+      "kind": "healthy",
+      "status": "complete",
+      "fixtureSha256": "980790a2b78979f80a729fe38ebdbfb55085f7814667347cc72005b13cb38a59",
+      "filesModified": 0,
+      "outcomes": [
+        {
+          "ruleId": "APP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "CI-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "CI-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DB-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-004",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-005",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-006",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-007",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-008",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-009",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DOCK-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-001",
+          "status": "evaluated",
+          "environmentResolution": {
+            "references": 0,
+            "required": 0,
+            "declarations": 0,
+            "relationships": 0,
+            "declared": 0,
+            "supplied": 0,
+            "requiredMissing": 0,
+            "optional": 0,
+            "defaulted": 0,
+            "external": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "ENV-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "RUN-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-007",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        }
+      ],
+      "findings": [],
+      "unsupported": [],
+      "truePositives": [],
+      "falsePositives": [],
+      "falseNegatives": [],
+      "statuses": [],
+      "forbidden": [],
+      "alignment": [],
+      "exact": true
+    },
+    {
+      "id": "constants-omitted",
+      "technology": "Python worker callers",
+      "split": "reserved",
+      "kind": "broken",
+      "status": "complete",
+      "fixtureSha256": "4064e6a99b4f351fb2d3669c5d2d7e0e5c36d055198daa12d24010fcea714a09",
+      "filesModified": 0,
+      "outcomes": [
+        {
+          "ruleId": "APP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "CI-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "CI-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DB-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-004",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-005",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-006",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-007",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-008",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-009",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DOCK-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-001",
+          "status": "evaluated",
+          "environmentResolution": {
+            "references": 0,
+            "required": 0,
+            "declarations": 0,
+            "relationships": 0,
+            "declared": 0,
+            "supplied": 0,
+            "requiredMissing": 0,
+            "optional": 0,
+            "defaulted": 0,
+            "external": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "ENV-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "RUN-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-007",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        }
+      ],
+      "findings": [
+        {
+          "id": "DEP-009/cac97acc515b",
+          "ruleId": "DEP-009",
+          "location": {
+            "relativePath": "render.yaml"
+          },
+          "evidence": [
+            {
+              "relativePath": "render.yaml"
+            },
+            {
+              "relativePath": "work/lib.py"
+            },
+            {
+              "relativePath": "requirements.txt"
+            }
+          ],
+          "application": "root",
+          "ownership": {
+            "kind": "application",
+            "id": "root",
+            "relativePath": "."
+          },
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ],
+      "unsupported": [],
+      "truePositives": [
+        {
+          "rule": "DEP-009",
+          "file": "render.yaml",
+          "evidence": ["render.yaml", "work/lib.py", "requirements.txt"],
+          "service": null,
+          "application": "root",
+          "why": "constants-omitted",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ],
+      "falsePositives": [],
+      "falseNegatives": [],
+      "statuses": [],
+      "forbidden": [],
+      "alignment": [
+        {
+          "ownership": true,
+          "application": true,
+          "service": true,
+          "evidence": true,
+          "grouping": true,
+          "severity": true,
+          "certainty": true
+        }
+      ],
+      "exact": true
+    },
+    {
+      "id": "constants-dynamic",
+      "technology": "Python worker callers",
+      "split": "reserved",
+      "kind": "ambiguous",
+      "status": "partial",
+      "fixtureSha256": "38fd06a4fe515c89c2457293bdb871a0cec04515cb2270340f5149212f4ac3b8",
+      "filesModified": 0,
+      "outcomes": [
+        {
+          "ruleId": "APP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "CI-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "CI-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DB-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-004",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-005",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-006",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-007",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-008",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-009",
+          "status": "unavailable",
+          "reasonCode": "unsupported-syntax"
+        },
+        {
+          "ruleId": "DEPLOY-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DOCK-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-001",
+          "status": "unavailable",
+          "reasonCode": "missing-evidence",
+          "environmentResolution": {
+            "references": 1,
+            "required": 0,
+            "declarations": 0,
+            "relationships": 1,
+            "declared": 0,
+            "supplied": 0,
+            "requiredMissing": 0,
+            "optional": 0,
+            "defaulted": 0,
+            "external": 1,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "ENV-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "RUN-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-007",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        }
+      ],
+      "findings": [],
+      "unsupported": [],
+      "truePositives": [],
+      "falsePositives": [],
+      "falseNegatives": [],
+      "statuses": [
+        {
+          "rule": "DEP-009",
+          "expected": "unavailable",
+          "actual": "unavailable"
+        }
+      ],
+      "forbidden": [],
+      "alignment": [],
+      "exact": true
+    },
+    {
+      "id": "args-installed",
+      "technology": "Python worker callers",
+      "split": "reserved",
+      "kind": "healthy",
+      "status": "complete",
+      "fixtureSha256": "f0eb47ea603364b061513c9c92bb73703ee51d2cbd40e4120795e7580548a9d2",
+      "filesModified": 0,
+      "outcomes": [
+        {
+          "ruleId": "APP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "CI-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "CI-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DB-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-004",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-005",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-006",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-007",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-008",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-009",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DOCK-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-001",
+          "status": "evaluated",
+          "environmentResolution": {
+            "references": 0,
+            "required": 0,
+            "declarations": 0,
+            "relationships": 0,
+            "declared": 0,
+            "supplied": 0,
+            "requiredMissing": 0,
+            "optional": 0,
+            "defaulted": 0,
+            "external": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "ENV-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "RUN-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-007",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        }
+      ],
+      "findings": [],
+      "unsupported": [],
+      "truePositives": [],
+      "falsePositives": [],
+      "falseNegatives": [],
+      "statuses": [],
+      "forbidden": [],
+      "alignment": [],
+      "exact": true
+    },
+    {
+      "id": "args-omitted",
+      "technology": "Python worker callers",
+      "split": "reserved",
+      "kind": "broken",
+      "status": "complete",
+      "fixtureSha256": "4636a2fe92b9ad74d9bb4a25160b1d9b3f45335271b2bca583460d6c3042317a",
+      "filesModified": 0,
+      "outcomes": [
+        {
+          "ruleId": "APP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "CI-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "CI-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DB-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-004",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-005",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-006",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-007",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-008",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-009",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DOCK-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-001",
+          "status": "evaluated",
+          "environmentResolution": {
+            "references": 0,
+            "required": 0,
+            "declarations": 0,
+            "relationships": 0,
+            "declared": 0,
+            "supplied": 0,
+            "requiredMissing": 0,
+            "optional": 0,
+            "defaulted": 0,
+            "external": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "ENV-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "RUN-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-007",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        }
+      ],
+      "findings": [
+        {
+          "id": "DEP-009/cac97acc515b",
+          "ruleId": "DEP-009",
+          "location": {
+            "relativePath": "render.yaml"
+          },
+          "evidence": [
+            {
+              "relativePath": "render.yaml"
+            },
+            {
+              "relativePath": "work/lib.py"
+            },
+            {
+              "relativePath": "requirements.txt"
+            }
+          ],
+          "application": "root",
+          "ownership": {
+            "kind": "application",
+            "id": "root",
+            "relativePath": "."
+          },
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ],
+      "unsupported": [],
+      "truePositives": [
+        {
+          "rule": "DEP-009",
+          "file": "render.yaml",
+          "evidence": ["render.yaml", "work/lib.py", "requirements.txt"],
+          "service": null,
+          "application": "root",
+          "why": "args-omitted",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ],
+      "falsePositives": [],
+      "falseNegatives": [],
+      "statuses": [],
+      "forbidden": [],
+      "alignment": [
+        {
+          "ownership": true,
+          "application": true,
+          "service": true,
+          "evidence": true,
+          "grouping": true,
+          "severity": true,
+          "certainty": true
+        }
+      ],
+      "exact": true
+    },
+    {
+      "id": "args-dynamic",
+      "technology": "Python worker callers",
+      "split": "reserved",
+      "kind": "ambiguous",
+      "status": "partial",
+      "fixtureSha256": "4f4a6190d1c7daa1820af0f0f42b08edfa77c43a8af7d98a36a977fea2157bd0",
+      "filesModified": 0,
+      "outcomes": [
+        {
+          "ruleId": "APP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "APP-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "BUILD-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "BUILD-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "CI-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "CI-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DB-003",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DB-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-004",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-005",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-006",
+          "status": "evaluated",
+          "sourceResolution": {
+            "candidates": 2,
+            "inspected": 2,
+            "excluded": 0,
+            "resolved": 2,
+            "missing": 0,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "DEP-007",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DEP-008",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEP-009",
+          "status": "unavailable",
+          "reasonCode": "unsupported-syntax"
+        },
+        {
+          "ruleId": "DEPLOY-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DEPLOY-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "DOCK-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "DOCK-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-001",
+          "status": "unavailable",
+          "reasonCode": "missing-evidence",
+          "environmentResolution": {
+            "references": 1,
+            "required": 0,
+            "declarations": 0,
+            "relationships": 1,
+            "declared": 0,
+            "supplied": 0,
+            "requiredMissing": 0,
+            "optional": 0,
+            "defaulted": 0,
+            "external": 1,
+            "ambiguous": 0,
+            "unsupported": 0,
+            "incomplete": 0
+          }
+        },
+        {
+          "ruleId": "ENV-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "ENV-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "NET-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-001",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "PROXY-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "RUN-002",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "RUN-007",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-001",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-002",
+          "status": "evaluated"
+        },
+        {
+          "ruleId": "SEC-003",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-004",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-005",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        },
+        {
+          "ruleId": "SEC-006",
+          "status": "skipped",
+          "reasonCode": "not-applicable"
+        }
+      ],
+      "findings": [],
+      "unsupported": [],
+      "truePositives": [],
+      "falsePositives": [],
+      "falseNegatives": [],
+      "statuses": [
+        {
+          "rule": "DEP-009",
+          "expected": "unavailable",
+          "actual": "unavailable"
+        }
+      ],
+      "forbidden": [],
+      "alignment": [],
+      "exact": true
+    }
+  ]
+}

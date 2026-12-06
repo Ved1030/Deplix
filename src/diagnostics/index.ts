@@ -286,10 +286,30 @@ export async function diagnoseWorkspace(
         }
         const evaluation = await rule.evaluate(ctx);
         token.throwIfCancelled();
-        const graphLimited = ctx.relationships.rejectedCount !== rejected;
         const observations = Array.isArray(evaluation)
           ? evaluation
           : (evaluation?.observations ?? []);
+        if (rule.category === "security")
+          for (const observation of observations) {
+            if (!ctx.includes(observation.file, observation.containsKeyMaterial)) continue;
+            const owner = ctx.ownership(observation);
+            const component = ctx.relationships.component(
+              "source",
+              clean(observation.file),
+              rule.id + ":" + (observation.line ?? 0),
+              "id" in owner ? clean(owner.id) : undefined,
+            );
+            if (component)
+              ctx.relationships.relate(
+                "security-risk",
+                component,
+                undefined,
+                "inferred",
+                "observed",
+                rule.id,
+              );
+          }
+        const graphLimited = ctx.relationships.rejectedCount !== rejected;
         let inScope = 0;
         let matched = 0;
         for (const observation of observations) {

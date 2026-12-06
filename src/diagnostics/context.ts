@@ -42,6 +42,7 @@ export class DiagnosticContext {
   readonly entries;
   readonly parsed;
   private readonly reads = new Map<string, Promise<ReadResult>>();
+  private readonly startupReads = new Map<string, Promise<ReadResult>>();
   private readonly reservedDenials = new Set<string>();
   private bytes = 2 * 1024 * 1024;
   private securityPending = false;
@@ -330,28 +331,35 @@ export class DiagnosticContext {
     }
   }
 
-  async text(file: string): Promise<string | undefined> {
+  async text(file: string, startup = false): Promise<string | undefined> {
     this.scan.cancellationToken.throwIfCancelled();
     this.requests++;
     const reserve = this.securityPending && this.activeRule !== "SEC-002" ? 512 * 1024 : 0;
-    if (!reserve && this.reservedDenials.delete(file)) this.reads.delete(file);
-    const existing = this.reads.get(file);
+    const entry = this.entries.get(file);
+    const reads =
+      startup && entry && !entry.isDirectory && entry.size > 64 * 1024
+        ? this.startupReads
+        : this.reads;
+    const denial = (reads === this.startupReads ? "startup:" : "") + file;
+    if (!reserve && this.reservedDenials.delete(denial)) reads.delete(file);
+    const existing = reads.get(file);
     if (existing) {
       this.readCounts.reused++;
       this.cached++;
     }
-    const read = existing ?? this.read(file, reserve);
-    if (!existing) this.reads.set(file, read);
+    const read =
+      existing ?? this.read(file, reserve, reads === this.startupReads ? 192 * 1024 : 64 * 1024);
+    if (!existing) reads.set(file, read);
     const result = await read;
     // The total budget only decreases. A refusal under the reserve can be
     // retried when the security rule can use the full remaining budget.
-    if (result.status === "budget" && reserve) this.reservedDenials.add(file);
+    if (result.status === "budget" && reserve) this.reservedDenials.add(denial);
     this.ruleFiles.set(file, result.status);
     this.scan.cancellationToken.throwIfCancelled();
     return result.content;
   }
 
-  private async read(file: string, reserve: number): Promise<ReadResult> {
+  private async read(file: string, reserve: number, limit: number): Promise<ReadResult> {
     this.scan.cancellationToken.throwIfCancelled();
     const entry = this.entries.get(file);
     if (!entry || entry.isDirectory) {
@@ -364,7 +372,7 @@ export class DiagnosticContext {
         this.readCounts.excluded++;
         return { status: "excluded" };
       }
-      if (stat.size > 64 * 1024) {
+      if (stat.size > limit) {
         this.readCounts.oversized++;
         return { status: "oversized" };
       }

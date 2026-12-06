@@ -1,0 +1,855 @@
+{
+  "version": "1.0.1",
+  "scenarios": [
+    {
+      "id": "uv-PIL-omitted",
+      "technology": "Lifecycle final",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "uv-PIL-omitted",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "pyproject.toml": "[project]\nname=\"worker\"\ndependencies=[]\n[dependency-groups]\ndev=[\"Pillow\"]\n",
+        "requirements.txt": "",
+        "worker.py": "import PIL\n",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"uv sync --no-dev\",\"startCommand\":\"python worker.py\"}]}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-009",
+          "file": "render.yaml",
+          "evidence": ["render.yaml", "worker.py", "pyproject.toml"],
+          "service": null,
+          "application": "root",
+          "why": "uv-PIL-omitted",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "uv-PIL-main",
+      "technology": "Lifecycle final",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "uv-PIL-main",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "pyproject.toml": "[project]\nname=\"worker\"\ndependencies=[\"Pillow\"]\n[dependency-groups]\ndev=[\"Pillow\"]\n",
+        "requirements.txt": "",
+        "worker.py": "import PIL\n",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"uv sync --no-dev\",\"startCommand\":\"python worker.py\"}]}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009", "DEP-008", "RUN-007", "CI-002"],
+      "faults": []
+    },
+    {
+      "id": "uv-PIL-local",
+      "technology": "Lifecycle final",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "uv-PIL-local",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "pyproject.toml": "[project]\nname=\"worker\"\ndependencies=[]\n[dependency-groups]\ndev=[\"Pillow\"]\n",
+        "requirements.txt": "",
+        "worker.py": "import PIL\n",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"uv sync --no-dev\",\"startCommand\":\"python worker.py\"}]}",
+        "PIL.py": ""
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009", "DEP-008", "RUN-007", "CI-002"],
+      "faults": []
+    },
+    {
+      "id": "uv-yaml-omitted",
+      "technology": "Lifecycle final",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "uv-yaml-omitted",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "pyproject.toml": "[project]\nname=\"worker\"\ndependencies=[]\n[dependency-groups]\ndev=[\"PyYAML\"]\n",
+        "requirements.txt": "",
+        "worker.py": "import yaml\n",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"uv sync --no-dev\",\"startCommand\":\"python worker.py\"}]}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-009",
+          "file": "render.yaml",
+          "evidence": ["render.yaml", "worker.py", "pyproject.toml"],
+          "service": null,
+          "application": "root",
+          "why": "uv-yaml-omitted",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "uv-yaml-main",
+      "technology": "Lifecycle final",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "uv-yaml-main",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "pyproject.toml": "[project]\nname=\"worker\"\ndependencies=[\"PyYAML\"]\n[dependency-groups]\ndev=[\"PyYAML\"]\n",
+        "requirements.txt": "",
+        "worker.py": "import yaml\n",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"uv sync --no-dev\",\"startCommand\":\"python worker.py\"}]}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009", "DEP-008", "RUN-007", "CI-002"],
+      "faults": []
+    },
+    {
+      "id": "uv-yaml-local",
+      "technology": "Lifecycle final",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "uv-yaml-local",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "pyproject.toml": "[project]\nname=\"worker\"\ndependencies=[]\n[dependency-groups]\ndev=[\"PyYAML\"]\n",
+        "requirements.txt": "",
+        "worker.py": "import yaml\n",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"uv sync --no-dev\",\"startCommand\":\"python worker.py\"}]}",
+        "yaml.py": ""
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009", "DEP-008", "RUN-007", "CI-002"],
+      "faults": []
+    },
+    {
+      "id": "uv-bs4-omitted",
+      "technology": "Lifecycle final",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "uv-bs4-omitted",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "pyproject.toml": "[project]\nname=\"worker\"\ndependencies=[]\n[dependency-groups]\ndev=[\"beautifulsoup4\"]\n",
+        "requirements.txt": "",
+        "worker.py": "import bs4\n",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"uv sync --no-dev\",\"startCommand\":\"python worker.py\"}]}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-009",
+          "file": "render.yaml",
+          "evidence": ["render.yaml", "worker.py", "pyproject.toml"],
+          "service": null,
+          "application": "root",
+          "why": "uv-bs4-omitted",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "uv-bs4-main",
+      "technology": "Lifecycle final",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "uv-bs4-main",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "pyproject.toml": "[project]\nname=\"worker\"\ndependencies=[\"beautifulsoup4\"]\n[dependency-groups]\ndev=[\"beautifulsoup4\"]\n",
+        "requirements.txt": "",
+        "worker.py": "import bs4\n",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"uv sync --no-dev\",\"startCommand\":\"python worker.py\"}]}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009", "DEP-008", "RUN-007", "CI-002"],
+      "faults": []
+    },
+    {
+      "id": "uv-bs4-local",
+      "technology": "Lifecycle final",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "uv-bs4-local",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "pyproject.toml": "[project]\nname=\"worker\"\ndependencies=[]\n[dependency-groups]\ndev=[\"beautifulsoup4\"]\n",
+        "requirements.txt": "",
+        "worker.py": "import bs4\n",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"uv sync --no-dev\",\"startCommand\":\"python worker.py\"}]}",
+        "bs4.py": ""
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009", "DEP-008", "RUN-007", "CI-002"],
+      "faults": []
+    },
+    {
+      "id": "uv-cv2-omitted",
+      "technology": "Lifecycle final",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "uv-cv2-omitted",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "pyproject.toml": "[project]\nname=\"worker\"\ndependencies=[]\n[dependency-groups]\ndev=[\"opencv-python\"]\n",
+        "requirements.txt": "",
+        "worker.py": "import cv2\n",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"uv sync --no-dev\",\"startCommand\":\"python worker.py\"}]}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-009",
+          "file": "render.yaml",
+          "evidence": ["render.yaml", "worker.py", "pyproject.toml"],
+          "service": null,
+          "application": "root",
+          "why": "uv-cv2-omitted",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "uv-cv2-main",
+      "technology": "Lifecycle final",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "uv-cv2-main",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "pyproject.toml": "[project]\nname=\"worker\"\ndependencies=[\"opencv-python\"]\n[dependency-groups]\ndev=[\"opencv-python\"]\n",
+        "requirements.txt": "",
+        "worker.py": "import cv2\n",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"uv sync --no-dev\",\"startCommand\":\"python worker.py\"}]}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009", "DEP-008", "RUN-007", "CI-002"],
+      "faults": []
+    },
+    {
+      "id": "uv-cv2-local",
+      "technology": "Lifecycle final",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "uv-cv2-local",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "pyproject.toml": "[project]\nname=\"worker\"\ndependencies=[]\n[dependency-groups]\ndev=[\"opencv-python\"]\n",
+        "requirements.txt": "",
+        "worker.py": "import cv2\n",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"uv sync --no-dev\",\"startCommand\":\"python worker.py\"}]}",
+        "cv2.py": ""
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009", "DEP-008", "RUN-007", "CI-002"],
+      "faults": []
+    },
+    {
+      "id": "npm-workspace-dev",
+      "technology": "Lifecycle final",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "npm-workspace-dev",
+      "files": {
+        "package.json": "{\"name\":\"fixture\",\"workspaces\":[\"packages/*\"]}",
+        "packages/frontend/package.json": "{\"name\":\"frontend\",\"scripts\":{\"build\":\"vite build\"},\"devDependencies\":{\"vite\":\"1.0.0\"}}",
+        "vercel.json": "{\"installCommand\":\"npm install --production\",\"buildCommand\":\"npm run build --workspace frontend\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-008",
+          "file": "vercel.json",
+          "evidence": ["vercel.json", "package.json"],
+          "service": null,
+          "application": "root",
+          "why": "npm-workspace-dev",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "npm-workspace-prod",
+      "technology": "Lifecycle final",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "npm-workspace-prod",
+      "files": {
+        "package.json": "{\"name\":\"fixture\",\"workspaces\":[\"packages/*\"]}",
+        "packages/frontend/package.json": "{\"name\":\"frontend\",\"scripts\":{\"build\":\"vite build\"},\"dependencies\":{\"vite\":\"1.0.0\"}}",
+        "vercel.json": "{\"installCommand\":\"npm install --production\",\"buildCommand\":\"npm run build --workspace frontend\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009", "DEP-008", "RUN-007", "CI-002"],
+      "faults": []
+    },
+    {
+      "id": "npm-workspace-full",
+      "technology": "Lifecycle final",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "npm-workspace-full",
+      "files": {
+        "package.json": "{\"name\":\"fixture\",\"workspaces\":[\"packages/*\"]}",
+        "packages/frontend/package.json": "{\"name\":\"frontend\",\"scripts\":{\"build\":\"vite build\"},\"devDependencies\":{\"vite\":\"1.0.0\"}}",
+        "vercel.json": "{\"installCommand\":\"npm install\",\"buildCommand\":\"npm run build --workspace frontend\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009", "DEP-008", "RUN-007", "CI-002"],
+      "faults": []
+    },
+    {
+      "id": "npm-workspace-unknown",
+      "technology": "Lifecycle final",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "npm-workspace-unknown",
+      "files": {
+        "package.json": "{\"name\":\"fixture\",\"workspaces\":[\"packages/*\"]}",
+        "packages/frontend/package.json": "{\"name\":\"frontend\",\"scripts\":{\"build\":\"vite build\"},\"devDependencies\":{\"vite\":\"1.0.0\"}}",
+        "vercel.json": "{\"installCommand\":\"npm install --production\",\"buildCommand\":\"npm run build --workspace unknown\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009", "DEP-008", "RUN-007", "CI-002"],
+      "faults": []
+    },
+    {
+      "id": "pnpm-workspace-dev",
+      "technology": "Lifecycle final",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "pnpm-workspace-dev",
+      "files": {
+        "package.json": "{\"name\":\"fixture\",\"workspaces\":[\"packages/*\"]}",
+        "packages/frontend/package.json": "{\"name\":\"frontend\",\"scripts\":{\"build\":\"vite build\"},\"devDependencies\":{\"vite\":\"1.0.0\"}}",
+        "vercel.json": "{\"installCommand\":\"pnpm install --production\",\"buildCommand\":\"pnpm --filter frontend run build\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-008",
+          "file": "vercel.json",
+          "evidence": ["vercel.json", "package.json"],
+          "service": null,
+          "application": "root",
+          "why": "pnpm-workspace-dev",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "pnpm-workspace-prod",
+      "technology": "Lifecycle final",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "pnpm-workspace-prod",
+      "files": {
+        "package.json": "{\"name\":\"fixture\",\"workspaces\":[\"packages/*\"]}",
+        "packages/frontend/package.json": "{\"name\":\"frontend\",\"scripts\":{\"build\":\"vite build\"},\"dependencies\":{\"vite\":\"1.0.0\"}}",
+        "vercel.json": "{\"installCommand\":\"pnpm install --production\",\"buildCommand\":\"pnpm --filter frontend run build\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009", "DEP-008", "RUN-007", "CI-002"],
+      "faults": []
+    },
+    {
+      "id": "pnpm-workspace-full",
+      "technology": "Lifecycle final",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "pnpm-workspace-full",
+      "files": {
+        "package.json": "{\"name\":\"fixture\",\"workspaces\":[\"packages/*\"]}",
+        "packages/frontend/package.json": "{\"name\":\"frontend\",\"scripts\":{\"build\":\"vite build\"},\"devDependencies\":{\"vite\":\"1.0.0\"}}",
+        "vercel.json": "{\"installCommand\":\"pnpm install\",\"buildCommand\":\"pnpm --filter frontend run build\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009", "DEP-008", "RUN-007", "CI-002"],
+      "faults": []
+    },
+    {
+      "id": "pnpm-workspace-unknown",
+      "technology": "Lifecycle final",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "pnpm-workspace-unknown",
+      "files": {
+        "package.json": "{\"name\":\"fixture\",\"workspaces\":[\"packages/*\"]}",
+        "packages/frontend/package.json": "{\"name\":\"frontend\",\"scripts\":{\"build\":\"vite build\"},\"devDependencies\":{\"vite\":\"1.0.0\"}}",
+        "vercel.json": "{\"installCommand\":\"pnpm install --production\",\"buildCommand\":\"pnpm --filter unknown run build\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009", "DEP-008", "RUN-007", "CI-002"],
+      "faults": []
+    },
+    {
+      "id": "yarn-workspace-dev",
+      "technology": "Lifecycle final",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "yarn-workspace-dev",
+      "files": {
+        "package.json": "{\"name\":\"fixture\",\"workspaces\":[\"packages/*\"]}",
+        "packages/frontend/package.json": "{\"name\":\"frontend\",\"scripts\":{\"build\":\"vite build\"},\"devDependencies\":{\"vite\":\"1.0.0\"}}",
+        "vercel.json": "{\"installCommand\":\"yarn install --production\",\"buildCommand\":\"yarn workspace frontend run build\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-008",
+          "file": "vercel.json",
+          "evidence": ["vercel.json", "package.json"],
+          "service": null,
+          "application": "root",
+          "why": "yarn-workspace-dev",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "yarn-workspace-prod",
+      "technology": "Lifecycle final",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "yarn-workspace-prod",
+      "files": {
+        "package.json": "{\"name\":\"fixture\",\"workspaces\":[\"packages/*\"]}",
+        "packages/frontend/package.json": "{\"name\":\"frontend\",\"scripts\":{\"build\":\"vite build\"},\"dependencies\":{\"vite\":\"1.0.0\"}}",
+        "vercel.json": "{\"installCommand\":\"yarn install --production\",\"buildCommand\":\"yarn workspace frontend run build\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009", "DEP-008", "RUN-007", "CI-002"],
+      "faults": []
+    },
+    {
+      "id": "yarn-workspace-full",
+      "technology": "Lifecycle final",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "yarn-workspace-full",
+      "files": {
+        "package.json": "{\"name\":\"fixture\",\"workspaces\":[\"packages/*\"]}",
+        "packages/frontend/package.json": "{\"name\":\"frontend\",\"scripts\":{\"build\":\"vite build\"},\"devDependencies\":{\"vite\":\"1.0.0\"}}",
+        "vercel.json": "{\"installCommand\":\"yarn install\",\"buildCommand\":\"yarn workspace frontend run build\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009", "DEP-008", "RUN-007", "CI-002"],
+      "faults": []
+    },
+    {
+      "id": "yarn-workspace-unknown",
+      "technology": "Lifecycle final",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "yarn-workspace-unknown",
+      "files": {
+        "package.json": "{\"name\":\"fixture\",\"workspaces\":[\"packages/*\"]}",
+        "packages/frontend/package.json": "{\"name\":\"frontend\",\"scripts\":{\"build\":\"vite build\"},\"devDependencies\":{\"vite\":\"1.0.0\"}}",
+        "vercel.json": "{\"installCommand\":\"yarn install --production\",\"buildCommand\":\"yarn workspace unknown run build\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009", "DEP-008", "RUN-007", "CI-002"],
+      "faults": []
+    },
+    {
+      "id": "ffmpeg-removed",
+      "technology": "Lifecycle final",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "ffmpeg-removed",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"build\":\".\",\"command\":[\"python\",\"worker.py\"]}}}",
+        "Dockerfile": "FROM python:3.12\nWORKDIR /app\nCOPY . ./\nRUN rm -f /usr/bin/ffmpeg\n",
+        "worker.py": "import subprocess\nsubprocess.run(['/usr/bin/ffmpeg'])\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "RUN-007",
+          "file": "worker.py",
+          "evidence": ["worker.py", "compose.yaml", "Dockerfile"],
+          "service": "app",
+          "application": "root",
+          "why": "ffmpeg-removed",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "ffmpeg-other",
+      "technology": "Lifecycle final",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "ffmpeg-other",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"build\":\".\",\"command\":[\"python\",\"worker.py\"]}}}",
+        "Dockerfile": "FROM python:3.12\nWORKDIR /app\nCOPY . ./\nRUN rm -f /usr/bin/other\n",
+        "worker.py": "import subprocess\nsubprocess.run(['/usr/bin/ffmpeg'])\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009", "DEP-008", "RUN-007", "CI-002"],
+      "faults": []
+    },
+    {
+      "id": "ffmpeg-mounted",
+      "technology": "Lifecycle final",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "ffmpeg-mounted",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"build\":\".\",\"command\":[\"python\",\"worker.py\"],\"volumes\":[\"./bin:/usr/bin\"]}}}",
+        "Dockerfile": "FROM python:3.12\nWORKDIR /app\nCOPY . ./\nRUN rm -f /usr/bin/ffmpeg\n",
+        "worker.py": "import subprocess\nsubprocess.run(['/usr/bin/ffmpeg'])\n"
+      },
+      "statuses": {
+        "DOCK-006": "unavailable"
+      },
+      "unsupported": [],
+      "forbidden": ["DEP-009", "DEP-008", "RUN-007", "CI-002"],
+      "faults": []
+    },
+    {
+      "id": "soffice-removed",
+      "technology": "Lifecycle final",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "soffice-removed",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"build\":\".\",\"command\":[\"python\",\"worker.py\"]}}}",
+        "Dockerfile": "FROM python:3.12\nWORKDIR /app\nCOPY . ./\nRUN rm -f /usr/bin/soffice\n",
+        "worker.py": "import subprocess\nsubprocess.run(['/usr/bin/soffice'])\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "RUN-007",
+          "file": "worker.py",
+          "evidence": ["worker.py", "compose.yaml", "Dockerfile"],
+          "service": "app",
+          "application": "root",
+          "why": "soffice-removed",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "soffice-other",
+      "technology": "Lifecycle final",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "soffice-other",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"build\":\".\",\"command\":[\"python\",\"worker.py\"]}}}",
+        "Dockerfile": "FROM python:3.12\nWORKDIR /app\nCOPY . ./\nRUN rm -f /usr/bin/other\n",
+        "worker.py": "import subprocess\nsubprocess.run(['/usr/bin/soffice'])\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009", "DEP-008", "RUN-007", "CI-002"],
+      "faults": []
+    },
+    {
+      "id": "soffice-mounted",
+      "technology": "Lifecycle final",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "soffice-mounted",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"build\":\".\",\"command\":[\"python\",\"worker.py\"],\"volumes\":[\"./bin:/usr/bin\"]}}}",
+        "Dockerfile": "FROM python:3.12\nWORKDIR /app\nCOPY . ./\nRUN rm -f /usr/bin/soffice\n",
+        "worker.py": "import subprocess\nsubprocess.run(['/usr/bin/soffice'])\n"
+      },
+      "statuses": {
+        "DOCK-006": "unavailable"
+      },
+      "unsupported": [],
+      "forbidden": ["DEP-009", "DEP-008", "RUN-007", "CI-002"],
+      "faults": []
+    },
+    {
+      "id": "tesseract-removed",
+      "technology": "Lifecycle final",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "tesseract-removed",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"build\":\".\",\"command\":[\"python\",\"worker.py\"]}}}",
+        "Dockerfile": "FROM python:3.12\nWORKDIR /app\nCOPY . ./\nRUN rm -f /usr/bin/tesseract\n",
+        "worker.py": "import subprocess\nsubprocess.run(['/usr/bin/tesseract'])\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "RUN-007",
+          "file": "worker.py",
+          "evidence": ["worker.py", "compose.yaml", "Dockerfile"],
+          "service": "app",
+          "application": "root",
+          "why": "tesseract-removed",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "tesseract-other",
+      "technology": "Lifecycle final",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "tesseract-other",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"build\":\".\",\"command\":[\"python\",\"worker.py\"]}}}",
+        "Dockerfile": "FROM python:3.12\nWORKDIR /app\nCOPY . ./\nRUN rm -f /usr/bin/other\n",
+        "worker.py": "import subprocess\nsubprocess.run(['/usr/bin/tesseract'])\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009", "DEP-008", "RUN-007", "CI-002"],
+      "faults": []
+    },
+    {
+      "id": "tesseract-mounted",
+      "technology": "Lifecycle final",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "tesseract-mounted",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"build\":\".\",\"command\":[\"python\",\"worker.py\"],\"volumes\":[\"./bin:/usr/bin\"]}}}",
+        "Dockerfile": "FROM python:3.12\nWORKDIR /app\nCOPY . ./\nRUN rm -f /usr/bin/tesseract\n",
+        "worker.py": "import subprocess\nsubprocess.run(['/usr/bin/tesseract'])\n"
+      },
+      "statuses": {
+        "DOCK-006": "unavailable"
+      },
+      "unsupported": [],
+      "forbidden": ["DEP-009", "DEP-008", "RUN-007", "CI-002"],
+      "faults": []
+    },
+    {
+      "id": "pdftotext-removed",
+      "technology": "Lifecycle final",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "pdftotext-removed",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"build\":\".\",\"command\":[\"python\",\"worker.py\"]}}}",
+        "Dockerfile": "FROM python:3.12\nWORKDIR /app\nCOPY . ./\nRUN rm -f /usr/bin/pdftotext\n",
+        "worker.py": "import subprocess\nsubprocess.run(['/usr/bin/pdftotext'])\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "RUN-007",
+          "file": "worker.py",
+          "evidence": ["worker.py", "compose.yaml", "Dockerfile"],
+          "service": "app",
+          "application": "root",
+          "why": "pdftotext-removed",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "pdftotext-other",
+      "technology": "Lifecycle final",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "pdftotext-other",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"build\":\".\",\"command\":[\"python\",\"worker.py\"]}}}",
+        "Dockerfile": "FROM python:3.12\nWORKDIR /app\nCOPY . ./\nRUN rm -f /usr/bin/other\n",
+        "worker.py": "import subprocess\nsubprocess.run(['/usr/bin/pdftotext'])\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009", "DEP-008", "RUN-007", "CI-002"],
+      "faults": []
+    },
+    {
+      "id": "pdftotext-mounted",
+      "technology": "Lifecycle final",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "pdftotext-mounted",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"build\":\".\",\"command\":[\"python\",\"worker.py\"],\"volumes\":[\"./bin:/usr/bin\"]}}}",
+        "Dockerfile": "FROM python:3.12\nWORKDIR /app\nCOPY . ./\nRUN rm -f /usr/bin/pdftotext\n",
+        "worker.py": "import subprocess\nsubprocess.run(['/usr/bin/pdftotext'])\n"
+      },
+      "statuses": {
+        "DOCK-006": "unavailable"
+      },
+      "unsupported": [],
+      "forbidden": ["DEP-009", "DEP-008", "RUN-007", "CI-002"],
+      "faults": []
+    },
+    {
+      "id": "multi-producer-left",
+      "technology": "Lifecycle final",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "multi-producer-left",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        ".github/workflows/build.yml": "{\"jobs\":{\"left\":{\"steps\":[{\"uses\":\"actions/upload-artifact@v4\",\"with\":{\"name\":\"site\",\"path\":\"dist\"}}]},\"right\":{\"steps\":[{\"uses\":\"actions/upload-artifact@v4\",\"with\":{\"name\":\"api\",\"path\":\"dist\"}}]},\"deploy\":{\"needs\":[\"left\",\"right\"],\"steps\":[{\"uses\":\"actions/download-artifact@v4\",\"with\":{\"name\":\"site\"}}]}}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009", "DEP-008", "RUN-007", "CI-002"],
+      "faults": []
+    },
+    {
+      "id": "multi-producer-right",
+      "technology": "Lifecycle final",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "multi-producer-right",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        ".github/workflows/build.yml": "{\"jobs\":{\"left\":{\"steps\":[{\"uses\":\"actions/upload-artifact@v4\",\"with\":{\"name\":\"site\",\"path\":\"dist\"}}]},\"right\":{\"steps\":[{\"uses\":\"actions/upload-artifact@v4\",\"with\":{\"name\":\"api\",\"path\":\"dist\"}}]},\"deploy\":{\"needs\":[\"left\",\"right\"],\"steps\":[{\"uses\":\"actions/download-artifact@v4\",\"with\":{\"name\":\"api\"}}]}}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009", "DEP-008", "RUN-007", "CI-002"],
+      "faults": []
+    },
+    {
+      "id": "multi-producer-missing",
+      "technology": "Lifecycle final",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "multi-producer-missing",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        ".github/workflows/build.yml": "{\"jobs\":{\"left\":{\"steps\":[{\"uses\":\"actions/upload-artifact@v4\",\"with\":{\"name\":\"site\",\"path\":\"dist\"}}]},\"right\":{\"steps\":[{\"uses\":\"actions/upload-artifact@v4\",\"with\":{\"name\":\"api\",\"path\":\"dist\"}}]},\"deploy\":{\"needs\":[\"left\",\"right\"],\"steps\":[{\"uses\":\"actions/download-artifact@v4\",\"with\":{\"name\":\"other\"}}]}}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "CI-002",
+          "file": ".github/workflows/build.yml",
+          "evidence": [".github/workflows/build.yml"],
+          "service": null,
+          "application": "root",
+          "why": "multi-producer-missing",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "multi-producer-duplicate",
+      "technology": "Lifecycle final",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "multi-producer-duplicate",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        ".github/workflows/build.yml": "{\"jobs\":{\"left\":{\"steps\":[{\"uses\":\"actions/upload-artifact@v4\",\"with\":{\"name\":\"site\",\"path\":\"dist\"}}]},\"right\":{\"steps\":[{\"uses\":\"actions/upload-artifact@v4\",\"with\":{\"name\":\"site\",\"path\":\"dist\"}}]},\"deploy\":{\"needs\":[\"left\",\"right\"],\"steps\":[{\"uses\":\"actions/download-artifact@v4\",\"with\":{\"name\":\"site\"}}]}}}"
+      },
+      "statuses": {
+        "CI-002": "unavailable"
+      },
+      "unsupported": [],
+      "forbidden": ["DEP-009", "DEP-008", "RUN-007", "CI-002"],
+      "faults": []
+    },
+    {
+      "id": "multi-producer-dynamic",
+      "technology": "Lifecycle final",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "multi-producer-dynamic",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        ".github/workflows/build.yml": "{\"jobs\":{\"left\":{\"steps\":[{\"uses\":\"actions/upload-artifact@v4\",\"with\":{\"name\":\"site\",\"path\":\"dist\"}}]},\"right\":{\"steps\":[{\"uses\":\"actions/upload-artifact@v4\",\"with\":{\"name\":\"api\",\"path\":\"dist\"}}]},\"deploy\":{\"needs\":[\"left\",\"right\"],\"steps\":[{\"uses\":\"actions/download-artifact@v4\",\"with\":{\"name\":\"${{ inputs.artifact }}\"}}]}}}"
+      },
+      "statuses": {
+        "CI-002": "unavailable"
+      },
+      "unsupported": [],
+      "forbidden": ["DEP-009", "DEP-008", "RUN-007", "CI-002"],
+      "faults": []
+    },
+    {
+      "id": "multi-producer-distinct",
+      "technology": "Lifecycle final",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "multi-producer-distinct",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        ".github/workflows/build.yml": "{\"jobs\":{\"left\":{\"steps\":[{\"uses\":\"actions/upload-artifact@v4\",\"with\":{\"name\":\"docs\",\"path\":\"dist\"}}]},\"right\":{\"steps\":[{\"uses\":\"actions/upload-artifact@v4\",\"with\":{\"name\":\"assets\",\"path\":\"dist\"}}]},\"deploy\":{\"needs\":[\"left\",\"right\"],\"steps\":[{\"uses\":\"actions/download-artifact@v4\",\"with\":{\"name\":\"docs\"}}]}}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009", "DEP-008", "RUN-007", "CI-002"],
+      "faults": []
+    }
+  ]
+}

@@ -124,6 +124,10 @@ export async function parseDockerfile(
   cancellationToken.throwIfCancelled();
 
   const text = await safeReadText(filePath);
+  return dockerfileInstructions(text);
+}
+
+export function dockerfileInstructions(text: string, continuations = false): DockerfileResult {
   const lines = text.split(/\r?\n/);
 
   const stages: DockerfileStage[] = [];
@@ -144,7 +148,15 @@ export async function parseDockerfile(
       continue;
     }
 
-    const match = trimmed.match(DOCKER_INSTRUCTION_REGEX);
+    let logical = trimmed;
+    if (continuations) {
+      while (logical.endsWith("\\") && i + 1 < lines.length) {
+        const next = lines[++i]!.trim();
+        if (!next || next.startsWith("#")) continue;
+        logical = logical.slice(0, -1) + " " + next;
+      }
+    }
+    const match = logical.match(DOCKER_INSTRUCTION_REGEX);
     if (!match || match[1] === undefined || match[2] === undefined) {
       parseErrors.push(`Line ${lineNumber}: Unknown instruction`);
       continue;

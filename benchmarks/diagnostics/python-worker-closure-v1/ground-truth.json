@@ -1,0 +1,592 @@
+{
+  "version": "1.0.0",
+  "scenarios": [
+    {
+      "id": "commonjs-installed",
+      "technology": "Python worker callers",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "commonjs-installed",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "requirements.txt": "Pillow",
+        "work/main.py": "import lib\n",
+        "work/lib.py": "import PIL\n",
+        "render.yaml": "{\"services\":[{\"startCommand\":\"node app.js\",\"installCommand\":\"pip install --no-deps -r requirements.txt\"}]}",
+        "app.js": "const caller=require(\"./caller.js\");",
+        "caller.js": "const cp=require('node:child_process');\nconst python='python3';\nconst script='work/main.py';\nconst args=[script];\ncp.spawn('python3', [script]);"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009"],
+      "faults": []
+    },
+    {
+      "id": "commonjs-omitted",
+      "technology": "Python worker callers",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "commonjs-omitted",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "requirements.txt": "",
+        "work/main.py": "import lib\n",
+        "work/lib.py": "import PIL\n",
+        "render.yaml": "{\"services\":[{\"startCommand\":\"node app.js\",\"installCommand\":\"pip install --no-deps -r requirements.txt\"}]}",
+        "app.js": "const caller=require(\"./caller.js\");",
+        "caller.js": "const cp=require('node:child_process');\nconst python='python3';\nconst script='work/main.py';\nconst args=[script];\ncp.spawn('python3', [script]);"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-009",
+          "file": "render.yaml",
+          "evidence": ["render.yaml", "work/lib.py", "requirements.txt"],
+          "service": null,
+          "application": "root",
+          "why": "commonjs-omitted",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "commonjs-dynamic",
+      "technology": "Python worker callers",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "commonjs-dynamic",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "requirements.txt": "",
+        "work/main.py": "import lib\n",
+        "work/lib.py": "import PIL\n",
+        "render.yaml": "{\"services\":[{\"startCommand\":\"node app.js\",\"installCommand\":\"pip install --no-deps -r requirements.txt\"}]}",
+        "app.js": "const caller=require(\"./caller.js\");",
+        "caller.js": "const cp=require('node:child_process');\nconst python='python3';\nconst script='work/main.py';\nconst args=[script];\ncp.spawn(process.env.RUNTIME, [script]);"
+      },
+      "statuses": {
+        "DEP-009": "unavailable"
+      },
+      "unsupported": [],
+      "forbidden": ["DEP-009"],
+      "faults": []
+    },
+    {
+      "id": "esm-installed",
+      "technology": "Python worker callers",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "esm-installed",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "requirements.txt": "Pillow",
+        "work/main.py": "import lib\n",
+        "work/lib.py": "import PIL\n",
+        "render.yaml": "{\"services\":[{\"startCommand\":\"node app.mjs\",\"installCommand\":\"pip install --no-deps -r requirements.txt\"}]}",
+        "app.mjs": "import \"./caller.mjs\";",
+        "caller.mjs": "import * as cp from 'node:child_process';\nconst python='python3';\nconst script='work/main.py';\nconst args=[script];\ncp.spawn('python3', [script]);"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009"],
+      "faults": []
+    },
+    {
+      "id": "esm-omitted",
+      "technology": "Python worker callers",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "esm-omitted",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "requirements.txt": "",
+        "work/main.py": "import lib\n",
+        "work/lib.py": "import PIL\n",
+        "render.yaml": "{\"services\":[{\"startCommand\":\"node app.mjs\",\"installCommand\":\"pip install --no-deps -r requirements.txt\"}]}",
+        "app.mjs": "import \"./caller.mjs\";",
+        "caller.mjs": "import * as cp from 'node:child_process';\nconst python='python3';\nconst script='work/main.py';\nconst args=[script];\ncp.spawn('python3', [script]);"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-009",
+          "file": "render.yaml",
+          "evidence": ["render.yaml", "work/lib.py", "requirements.txt"],
+          "service": null,
+          "application": "root",
+          "why": "esm-omitted",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "esm-dynamic",
+      "technology": "Python worker callers",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "esm-dynamic",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "requirements.txt": "",
+        "work/main.py": "import lib\n",
+        "work/lib.py": "import PIL\n",
+        "render.yaml": "{\"services\":[{\"startCommand\":\"node app.mjs\",\"installCommand\":\"pip install --no-deps -r requirements.txt\"}]}",
+        "app.mjs": "import \"./caller.mjs\";",
+        "caller.mjs": "import * as cp from 'node:child_process';\nconst python='python3';\nconst script='work/main.py';\nconst args=[script];\ncp.spawn(process.env.RUNTIME, [script]);"
+      },
+      "statuses": {
+        "DEP-009": "unavailable"
+      },
+      "unsupported": [],
+      "forbidden": ["DEP-009"],
+      "faults": []
+    },
+    {
+      "id": "reexport-installed",
+      "technology": "Python worker callers",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "reexport-installed",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "requirements.txt": "Pillow",
+        "work/main.py": "import lib\n",
+        "work/lib.py": "import PIL\n",
+        "render.yaml": "{\"services\":[{\"startCommand\":\"node app.mjs\",\"installCommand\":\"pip install --no-deps -r requirements.txt\"}]}",
+        "app.mjs": "export * from \"./caller.mjs\";",
+        "caller.mjs": "import * as cp from 'node:child_process';\nconst python='python3';\nconst script='work/main.py';\nconst args=[script];\ncp.spawn('python3', [script]);"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009"],
+      "faults": []
+    },
+    {
+      "id": "reexport-omitted",
+      "technology": "Python worker callers",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "reexport-omitted",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "requirements.txt": "",
+        "work/main.py": "import lib\n",
+        "work/lib.py": "import PIL\n",
+        "render.yaml": "{\"services\":[{\"startCommand\":\"node app.mjs\",\"installCommand\":\"pip install --no-deps -r requirements.txt\"}]}",
+        "app.mjs": "export * from \"./caller.mjs\";",
+        "caller.mjs": "import * as cp from 'node:child_process';\nconst python='python3';\nconst script='work/main.py';\nconst args=[script];\ncp.spawn('python3', [script]);"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-009",
+          "file": "render.yaml",
+          "evidence": ["render.yaml", "work/lib.py", "requirements.txt"],
+          "service": null,
+          "application": "root",
+          "why": "reexport-omitted",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "reexport-dynamic",
+      "technology": "Python worker callers",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "reexport-dynamic",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "requirements.txt": "",
+        "work/main.py": "import lib\n",
+        "work/lib.py": "import PIL\n",
+        "render.yaml": "{\"services\":[{\"startCommand\":\"node app.mjs\",\"installCommand\":\"pip install --no-deps -r requirements.txt\"}]}",
+        "app.mjs": "export * from \"./caller.mjs\";",
+        "caller.mjs": "import * as cp from 'node:child_process';\nconst python='python3';\nconst script='work/main.py';\nconst args=[script];\ncp.spawn(process.env.RUNTIME, [script]);"
+      },
+      "statuses": {
+        "DEP-009": "unavailable"
+      },
+      "unsupported": [],
+      "forbidden": ["DEP-009"],
+      "faults": []
+    },
+    {
+      "id": "cycle-installed",
+      "technology": "Python worker callers",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "cycle-installed",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "requirements.txt": "Pillow",
+        "work/main.py": "import lib\n",
+        "work/lib.py": "import PIL\n",
+        "render.yaml": "{\"services\":[{\"startCommand\":\"node app.js\",\"installCommand\":\"pip install --no-deps -r requirements.txt\"}]}",
+        "app.js": "const caller=require(\"./caller.js\");",
+        "caller.js": "const cp=require('node:child_process');\nconst parent=require('./app.js');\nconst python='python3';\nconst script='work/main.py';\nconst args=[script];\ncp.spawn('python3', [script]);"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009"],
+      "faults": []
+    },
+    {
+      "id": "cycle-omitted",
+      "technology": "Python worker callers",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "cycle-omitted",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "requirements.txt": "",
+        "work/main.py": "import lib\n",
+        "work/lib.py": "import PIL\n",
+        "render.yaml": "{\"services\":[{\"startCommand\":\"node app.js\",\"installCommand\":\"pip install --no-deps -r requirements.txt\"}]}",
+        "app.js": "const caller=require(\"./caller.js\");",
+        "caller.js": "const cp=require('node:child_process');\nconst parent=require('./app.js');\nconst python='python3';\nconst script='work/main.py';\nconst args=[script];\ncp.spawn('python3', [script]);"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-009",
+          "file": "render.yaml",
+          "evidence": ["render.yaml", "work/lib.py", "requirements.txt"],
+          "service": null,
+          "application": "root",
+          "why": "cycle-omitted",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "cycle-dynamic",
+      "technology": "Python worker callers",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "cycle-dynamic",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "requirements.txt": "",
+        "work/main.py": "import lib\n",
+        "work/lib.py": "import PIL\n",
+        "render.yaml": "{\"services\":[{\"startCommand\":\"node app.js\",\"installCommand\":\"pip install --no-deps -r requirements.txt\"}]}",
+        "app.js": "const caller=require(\"./caller.js\");",
+        "caller.js": "const cp=require('node:child_process');\nconst parent=require('./app.js');\nconst python='python3';\nconst script='work/main.py';\nconst args=[script];\ncp.spawn(process.env.RUNTIME, [script]);"
+      },
+      "statuses": {
+        "DEP-009": "unavailable"
+      },
+      "unsupported": [],
+      "forbidden": ["DEP-009"],
+      "faults": []
+    },
+    {
+      "id": "duplicate-installed",
+      "technology": "Python worker callers",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "duplicate-installed",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "requirements.txt": "Pillow",
+        "work/main.py": "import lib\n",
+        "work/lib.py": "import PIL\n",
+        "render.yaml": "{\"services\":[{\"startCommand\":\"node app.js\",\"installCommand\":\"pip install --no-deps -r requirements.txt\"}]}",
+        "app.js": "const caller=require(\"./caller.js\");\nconst again=require('./caller.js');",
+        "caller.js": "const cp=require('node:child_process');\nconst python='python3';\nconst script='work/main.py';\nconst args=[script];\ncp.spawn('python3', [script]);"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009"],
+      "faults": []
+    },
+    {
+      "id": "duplicate-omitted",
+      "technology": "Python worker callers",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "duplicate-omitted",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "requirements.txt": "",
+        "work/main.py": "import lib\n",
+        "work/lib.py": "import PIL\n",
+        "render.yaml": "{\"services\":[{\"startCommand\":\"node app.js\",\"installCommand\":\"pip install --no-deps -r requirements.txt\"}]}",
+        "app.js": "const caller=require(\"./caller.js\");\nconst again=require('./caller.js');",
+        "caller.js": "const cp=require('node:child_process');\nconst python='python3';\nconst script='work/main.py';\nconst args=[script];\ncp.spawn('python3', [script]);"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-009",
+          "file": "render.yaml",
+          "evidence": ["render.yaml", "work/lib.py", "requirements.txt"],
+          "service": null,
+          "application": "root",
+          "why": "duplicate-omitted",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "duplicate-dynamic",
+      "technology": "Python worker callers",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "duplicate-dynamic",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "requirements.txt": "",
+        "work/main.py": "import lib\n",
+        "work/lib.py": "import PIL\n",
+        "render.yaml": "{\"services\":[{\"startCommand\":\"node app.js\",\"installCommand\":\"pip install --no-deps -r requirements.txt\"}]}",
+        "app.js": "const caller=require(\"./caller.js\");\nconst again=require('./caller.js');",
+        "caller.js": "const cp=require('node:child_process');\nconst python='python3';\nconst script='work/main.py';\nconst args=[script];\ncp.spawn(process.env.RUNTIME, [script]);"
+      },
+      "statuses": {
+        "DEP-009": "unavailable"
+      },
+      "unsupported": [],
+      "forbidden": ["DEP-009"],
+      "faults": []
+    },
+    {
+      "id": "alias-installed",
+      "technology": "Python worker callers",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "alias-installed",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "requirements.txt": "Pillow",
+        "work/main.py": "import lib\n",
+        "work/lib.py": "import PIL\n",
+        "render.yaml": "{\"services\":[{\"startCommand\":\"node app.ts\",\"installCommand\":\"pip install --no-deps -r requirements.txt\"}]}",
+        "app.ts": "const caller=require(\"@worker/caller\");",
+        "caller.ts": "const cp=require('node:child_process');\nconst python='python3';\nconst script='work/main.py';\nconst args=[script];\ncp.spawn('python3', [script]);",
+        "tsconfig.json": "{\"compilerOptions\":{\"baseUrl\":\".\",\"paths\":{\"@worker/*\":[\"./*\"]}}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009"],
+      "faults": []
+    },
+    {
+      "id": "alias-omitted",
+      "technology": "Python worker callers",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "alias-omitted",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "requirements.txt": "",
+        "work/main.py": "import lib\n",
+        "work/lib.py": "import PIL\n",
+        "render.yaml": "{\"services\":[{\"startCommand\":\"node app.ts\",\"installCommand\":\"pip install --no-deps -r requirements.txt\"}]}",
+        "app.ts": "const caller=require(\"@worker/caller\");",
+        "caller.ts": "const cp=require('node:child_process');\nconst python='python3';\nconst script='work/main.py';\nconst args=[script];\ncp.spawn('python3', [script]);",
+        "tsconfig.json": "{\"compilerOptions\":{\"baseUrl\":\".\",\"paths\":{\"@worker/*\":[\"./*\"]}}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-009",
+          "file": "render.yaml",
+          "evidence": ["render.yaml", "work/lib.py", "requirements.txt"],
+          "service": null,
+          "application": "root",
+          "why": "alias-omitted",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "alias-dynamic",
+      "technology": "Python worker callers",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "alias-dynamic",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "requirements.txt": "",
+        "work/main.py": "import lib\n",
+        "work/lib.py": "import PIL\n",
+        "render.yaml": "{\"services\":[{\"startCommand\":\"node app.ts\",\"installCommand\":\"pip install --no-deps -r requirements.txt\"}]}",
+        "app.ts": "const caller=require(\"@worker/caller\");",
+        "caller.ts": "const cp=require('node:child_process');\nconst python='python3';\nconst script='work/main.py';\nconst args=[script];\ncp.spawn(process.env.RUNTIME, [script]);",
+        "tsconfig.json": "{\"compilerOptions\":{\"baseUrl\":\".\",\"paths\":{\"@worker/*\":[\"./*\"]}}}"
+      },
+      "statuses": {
+        "DEP-009": "unavailable"
+      },
+      "unsupported": [],
+      "forbidden": ["DEP-009"],
+      "faults": []
+    },
+    {
+      "id": "constants-installed",
+      "technology": "Python worker callers",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "constants-installed",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "requirements.txt": "Pillow",
+        "work/main.py": "import lib\n",
+        "work/lib.py": "import PIL\n",
+        "render.yaml": "{\"services\":[{\"startCommand\":\"node app.js\",\"installCommand\":\"pip install --no-deps -r requirements.txt\"}]}",
+        "app.js": "const caller=require(\"./caller.js\");",
+        "caller.js": "const cp=require('node:child_process');\nconst python='python3';\nconst script='work/main.py';\nconst args=[script];\ncp.spawn(python, [script]);"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009"],
+      "faults": []
+    },
+    {
+      "id": "constants-omitted",
+      "technology": "Python worker callers",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "constants-omitted",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "requirements.txt": "",
+        "work/main.py": "import lib\n",
+        "work/lib.py": "import PIL\n",
+        "render.yaml": "{\"services\":[{\"startCommand\":\"node app.js\",\"installCommand\":\"pip install --no-deps -r requirements.txt\"}]}",
+        "app.js": "const caller=require(\"./caller.js\");",
+        "caller.js": "const cp=require('node:child_process');\nconst python='python3';\nconst script='work/main.py';\nconst args=[script];\ncp.spawn(python, [script]);"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-009",
+          "file": "render.yaml",
+          "evidence": ["render.yaml", "work/lib.py", "requirements.txt"],
+          "service": null,
+          "application": "root",
+          "why": "constants-omitted",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "constants-dynamic",
+      "technology": "Python worker callers",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "constants-dynamic",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "requirements.txt": "",
+        "work/main.py": "import lib\n",
+        "work/lib.py": "import PIL\n",
+        "render.yaml": "{\"services\":[{\"startCommand\":\"node app.js\",\"installCommand\":\"pip install --no-deps -r requirements.txt\"}]}",
+        "app.js": "const caller=require(\"./caller.js\");",
+        "caller.js": "const cp=require('node:child_process');\nconst python='python3';\nconst script='work/main.py';\nconst args=[script];\ncp.spawn(process.env.RUNTIME, [script]);"
+      },
+      "statuses": {
+        "DEP-009": "unavailable"
+      },
+      "unsupported": [],
+      "forbidden": ["DEP-009"],
+      "faults": []
+    },
+    {
+      "id": "args-installed",
+      "technology": "Python worker callers",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "args-installed",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "requirements.txt": "Pillow",
+        "work/main.py": "import lib\n",
+        "work/lib.py": "import PIL\n",
+        "render.yaml": "{\"services\":[{\"startCommand\":\"node app.js\",\"installCommand\":\"pip install --no-deps -r requirements.txt\"}]}",
+        "app.js": "const caller=require(\"./caller.js\");",
+        "caller.js": "const cp=require('node:child_process');\nconst python='python3';\nconst script='work/main.py';\nconst args=[script];\ncp.spawn('python3', args);"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["DEP-009"],
+      "faults": []
+    },
+    {
+      "id": "args-omitted",
+      "technology": "Python worker callers",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "args-omitted",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "requirements.txt": "",
+        "work/main.py": "import lib\n",
+        "work/lib.py": "import PIL\n",
+        "render.yaml": "{\"services\":[{\"startCommand\":\"node app.js\",\"installCommand\":\"pip install --no-deps -r requirements.txt\"}]}",
+        "app.js": "const caller=require(\"./caller.js\");",
+        "caller.js": "const cp=require('node:child_process');\nconst python='python3';\nconst script='work/main.py';\nconst args=[script];\ncp.spawn('python3', args);"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-009",
+          "file": "render.yaml",
+          "evidence": ["render.yaml", "work/lib.py", "requirements.txt"],
+          "service": null,
+          "application": "root",
+          "why": "args-omitted",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "args-dynamic",
+      "technology": "Python worker callers",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "args-dynamic",
+      "files": {
+        "package.json": "{\"name\":\"fixture\"}",
+        "requirements.txt": "",
+        "work/main.py": "import lib\n",
+        "work/lib.py": "import PIL\n",
+        "render.yaml": "{\"services\":[{\"startCommand\":\"node app.js\",\"installCommand\":\"pip install --no-deps -r requirements.txt\"}]}",
+        "app.js": "const caller=require(\"./caller.js\");",
+        "caller.js": "const cp=require('node:child_process');\nconst python='python3';\nconst script='work/main.py';\nconst args=[script];\ncp.spawn(process.env.RUNTIME, args);"
+      },
+      "statuses": {
+        "DEP-009": "unavailable"
+      },
+      "unsupported": [],
+      "forbidden": ["DEP-009"],
+      "faults": []
+    }
+  ]
+}

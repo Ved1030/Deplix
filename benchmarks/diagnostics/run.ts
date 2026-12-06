@@ -12,29 +12,72 @@ import {
 import { correctedCorpus, correctedVersion } from "./correction.js";
 import { assessScenario, summarizeSupported } from "./evaluator.js";
 import { sourceTransitions } from "./source-v1/transitions.js";
+import { pythonTransitions } from "./lifecycle-v1/python-transition.js";
 
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
 const args = process.argv.slice(2);
 const initial = args.includes("--initial");
+const database = args.includes("--database-v1");
+const security = args.includes("--security-v1");
+const lifecycle = args.includes("--lifecycle-v1");
+const lifecycleClosure = args.includes("--lifecycle-closure-v1");
+const lifecycleFinal = args.includes("--lifecycle-final-v1");
+const databaseFinal = args.includes("--database-final-v1");
+const databaseClosure = args.includes("--database-closure-v1");
 const closure = args.includes("--network-closure-v1");
 const network = args.includes("--network-v1");
 const infrastructure = args.includes("--infrastructure-v1");
 const environment = args.includes("--environment-v1");
 const source = args.includes("--source-v1");
-const extension = closure
-  ? "network-closure-v1"
-  : network
-    ? "network-v1"
-    : infrastructure
-      ? "infrastructure-v1"
-      : environment
-        ? "environment-v1"
-        : source
-          ? "source-v1"
-          : undefined;
-const transitions = args.includes("--source-transitions");
+const workers = args.includes("--python-worker-v1");
+const workerClosure = args.includes("--python-worker-closure-v1");
+const extension = workerClosure
+  ? "python-worker-closure-v1"
+  : workers
+    ? "python-worker-v1"
+    : lifecycleFinal
+      ? "lifecycle-final-v1"
+      : lifecycleClosure
+        ? "lifecycle-closure-v1"
+        : lifecycle
+          ? "lifecycle-v1"
+          : security
+            ? "security-v1"
+            : databaseFinal
+              ? "database-final-v1"
+              : databaseClosure
+                ? "database-closure-v1"
+                : database
+                  ? "database-v1"
+                  : closure
+                    ? "network-closure-v1"
+                    : network
+                      ? "network-v1"
+                      : infrastructure
+                        ? "infrastructure-v1"
+                        : environment
+                          ? "environment-v1"
+                          : source
+                            ? "source-v1"
+                            : undefined;
+const pythonTransition = args.includes("--python-transition");
+const transitions = args.includes("--source-transitions") || pythonTransition;
 const annotation =
-  closure && !args.includes("--closure-initial") ? "ground-truth-1.0.1" : "ground-truth";
+  lifecycleFinal && !args.includes("--lifecycle-final-initial")
+    ? "ground-truth-1.0.1"
+    : lifecycleClosure && args.includes("--lifecycle-closure-intermediate")
+      ? "ground-truth-1.0.1"
+      : lifecycleClosure && !args.includes("--lifecycle-closure-initial")
+        ? "ground-truth-1.0.2"
+        : security && !args.includes("--security-initial")
+          ? "ground-truth-1.0.1"
+          : databaseClosure && args.includes("--closure-intermediate")
+            ? "ground-truth-1.0.1"
+            : databaseClosure && !args.includes("--closure-initial")
+              ? "ground-truth-1.0.2"
+              : closure && !args.includes("--closure-initial")
+                ? "ground-truth-1.0.1"
+                : "ground-truth";
 const annotated = extension
   ? (JSON.parse(
       await readFile(
@@ -44,29 +87,55 @@ const annotated = extension
     ) as { version: string; scenarios: Scenario[] })
   : undefined;
 // Cross-check transitions on the exact same fixture without changing the frozen score.
-const transitionById = new Map(sourceTransitions.map((scenario) => [scenario.id, scenario]));
+const transitionById = new Map(
+  [...sourceTransitions, ...pythonTransitions].map((scenario) => [scenario.id, scenario]),
+);
 const corpus = transitions
-  ? sourceTransitions
+  ? pythonTransition
+    ? pythonTransitions
+    : sourceTransitions
   : (annotated?.scenarios ?? (initial ? initialCorpus : correctedCorpus));
 const corpusVersion = transitions
-  ? "source-transitions-1.0.0"
+  ? pythonTransition
+    ? "python-transition-1.0.0"
+    : "source-transitions-1.0.0"
   : annotated
-    ? (closure
-        ? "network-closure-"
-        : network
-          ? "network-"
-          : infrastructure
-            ? "infrastructure-"
-            : environment
-              ? "environment-"
-              : "source-") + annotated.version
+    ? (workerClosure
+        ? "python-worker-closure-"
+        : workers
+          ? "python-worker-"
+          : lifecycleFinal
+            ? "lifecycle-final-"
+            : lifecycleClosure
+              ? "lifecycle-closure-"
+              : lifecycle
+                ? "lifecycle-"
+                : security
+                  ? "security-"
+                  : databaseFinal
+                    ? "database-final-"
+                    : databaseClosure
+                      ? "database-closure-"
+                      : database
+                        ? "database-"
+                        : closure
+                          ? "network-closure-"
+                          : network
+                            ? "network-"
+                            : infrastructure
+                              ? "infrastructure-"
+                              : environment
+                                ? "environment-"
+                                : "source-") + annotated.version
     : initial
       ? initialVersion
       : correctedVersion;
 const groundTruthSha256 = digest(JSON.stringify(corpus));
 const lock = new URL(
   transitions
-    ? "./source-v1/transitions.sha256"
+    ? pythonTransition
+      ? "./lifecycle-v1/python-transition.sha256"
+      : "./source-v1/transitions.sha256"
     : extension
       ? "./" + extension + "/" + annotation + ".sha256"
       : initial
@@ -81,6 +150,7 @@ if (args[0] === "--hash") {
 if ((await readFile(lock, "utf8")).trim() !== groundTruthSha256)
   throw new Error("Ground truth hash mismatch.");
 const transitionGroundTruthSha256 = digest(JSON.stringify(sourceTransitions));
+const pythonTransitionGroundTruthSha256 = digest(JSON.stringify(pythonTransitions));
 if (
   !extension &&
   !transitions &&
@@ -88,6 +158,14 @@ if (
     transitionGroundTruthSha256
 )
   throw new Error("Capability transition ground truth hash mismatch.");
+if (
+  !extension &&
+  !transitions &&
+  (
+    await readFile(new URL("./lifecycle-v1/python-transition.sha256", import.meta.url), "utf8")
+  ).trim() !== pythonTransitionGroundTruthSha256
+)
+  throw new Error("Python capability transition ground truth hash mismatch.");
 const flag = (name: string) => args[args.indexOf(name) + 1];
 const scenarioId = args.includes("--scenario") ? flag("--scenario") : undefined;
 const output = args.includes("--output") ? flag("--output") : undefined;
@@ -104,7 +182,18 @@ if (
     corpus.filter(({ kind }) => kind === "ambiguous").length < 10 ||
     corpus.reduce((n, row) => n + row.faults.length, 0) < 100 ||
     rules
-      .filter(({ id }) => id !== "DOCK-006" && id !== "NET-002" && id !== "PROXY-003")
+      .filter(
+        ({ id }) =>
+          id !== "DOCK-006" &&
+          id !== "NET-002" &&
+          id !== "PROXY-003" &&
+          id !== "DB-003" &&
+          id !== "DB-004" &&
+          id !== "SEC-004" &&
+          id !== "SEC-005" &&
+          id !== "SEC-006" &&
+          !["APP-003", "BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"].includes(id),
+      )
       .some(
         ({ id }) =>
           !corpus.some(({ faults }) => faults.some(({ rule }) => rule === id)) ||
@@ -158,7 +247,11 @@ async function run(scenario: Scenario) {
     if (
       serialized.includes("-----BEGIN PRIVATE KEY-----") ||
       serialized.includes("A".repeat(64)) ||
-      serialized.includes("synthetic-env-canary")
+      serialized.includes("synthetic-env-canary") ||
+      serialized.includes("synthetic-db%40canary") ||
+      serialized.includes("synthetic-db@canary") ||
+      serialized.includes("F7-only-fixture-canary!") ||
+      serialized.includes("F7-only-fixture-canary%21")
     )
       throw new Error("Synthetic secret appeared in diagnostic output.");
     const after = digest(JSON.stringify(await fileSet(root)));
@@ -316,7 +409,9 @@ const aggregate = {
 const commit = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 const result = {
   reportingVersion: 2,
-  ...(!extension && !transitions ? { transitionGroundTruthSha256 } : {}),
+  ...(!extension && !transitions
+    ? { transitionGroundTruthSha256, pythonTransitionGroundTruthSha256 }
+    : {}),
   corpusVersion,
   groundTruthSha256,
   commit,

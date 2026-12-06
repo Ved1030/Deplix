@@ -1,0 +1,1315 @@
+{
+  "version": "1.0.2",
+  "scenarios": [
+    {
+      "id": "PIL-direct",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "PIL-direct",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{}}",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"pip install --no-deps -r requirements.txt\",\"startCommand\":\"python worker.py\"}]}",
+        "worker.py": "import PIL\n",
+        "requirements.txt": "Pillow==1.2\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "PIL-nested",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "PIL-nested",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{}}",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"pip install --no-deps -r requirements.txt\",\"startCommand\":\"python worker.py\"}]}",
+        "worker.py": "import PIL\n",
+        "requirements.txt": "-r deps.txt\n",
+        "deps.txt": "Pillow\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "PIL-missing",
+      "technology": "Lifecycle closure",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "PIL-missing",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{}}",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"pip install --no-deps -r requirements.txt\",\"startCommand\":\"python worker.py\"}]}",
+        "worker.py": "import PIL\n",
+        "requirements.txt": ""
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-009",
+          "file": "render.yaml",
+          "evidence": ["render.yaml", "worker.py", "requirements.txt"],
+          "application": "root",
+          "service": null,
+          "why": "PIL-missing",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "PIL-namespace",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "PIL-namespace",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{}}",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"pip install --no-deps -r requirements.txt\",\"startCommand\":\"python worker.py\"}]}",
+        "worker.py": "import PIL\n",
+        "requirements.txt": "",
+        "PIL/member.py": ""
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "PIL-optional",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "PIL-optional",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{}}",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"pip install --no-deps -r requirements.txt\",\"startCommand\":\"python worker.py\"}]}",
+        "worker.py": "try:\n    import PIL\nexcept ImportError:\n    pass\n",
+        "requirements.txt": ""
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "PIL-marker",
+      "technology": "Lifecycle closure",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "PIL-marker",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{}}",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"pip install --no-deps -r requirements.txt\",\"startCommand\":\"python worker.py\"}]}",
+        "worker.py": "import PIL\n",
+        "requirements.txt": "Pillow; python_version > '3.9'\n"
+      },
+      "statuses": {
+        "DEP-009": "unavailable"
+      },
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "yaml-direct",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "yaml-direct",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{}}",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"pip install --no-deps -r requirements.txt\",\"startCommand\":\"python worker.py\"}]}",
+        "worker.py": "import yaml\n",
+        "requirements.txt": "PyYAML==1.2\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "yaml-nested",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "yaml-nested",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{}}",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"pip install --no-deps -r requirements.txt\",\"startCommand\":\"python worker.py\"}]}",
+        "worker.py": "import yaml\n",
+        "requirements.txt": "-r deps.txt\n",
+        "deps.txt": "PyYAML\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "yaml-missing",
+      "technology": "Lifecycle closure",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "yaml-missing",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{}}",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"pip install --no-deps -r requirements.txt\",\"startCommand\":\"python worker.py\"}]}",
+        "worker.py": "import yaml\n",
+        "requirements.txt": ""
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-009",
+          "file": "render.yaml",
+          "evidence": ["render.yaml", "worker.py", "requirements.txt"],
+          "application": "root",
+          "service": null,
+          "why": "yaml-missing",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "yaml-namespace",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "yaml-namespace",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{}}",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"pip install --no-deps -r requirements.txt\",\"startCommand\":\"python worker.py\"}]}",
+        "worker.py": "import yaml\n",
+        "requirements.txt": "",
+        "yaml/member.py": ""
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "yaml-optional",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "yaml-optional",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{}}",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"pip install --no-deps -r requirements.txt\",\"startCommand\":\"python worker.py\"}]}",
+        "worker.py": "try:\n    import yaml\nexcept ImportError:\n    pass\n",
+        "requirements.txt": ""
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "yaml-marker",
+      "technology": "Lifecycle closure",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "yaml-marker",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{}}",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"pip install --no-deps -r requirements.txt\",\"startCommand\":\"python worker.py\"}]}",
+        "worker.py": "import yaml\n",
+        "requirements.txt": "PyYAML; python_version > '3.9'\n"
+      },
+      "statuses": {
+        "DEP-009": "unavailable"
+      },
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "bs4-direct",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "bs4-direct",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{}}",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"pip install --no-deps -r requirements.txt\",\"startCommand\":\"python worker.py\"}]}",
+        "worker.py": "import bs4\n",
+        "requirements.txt": "beautifulsoup4==1.2\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "bs4-nested",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "bs4-nested",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{}}",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"pip install --no-deps -r requirements.txt\",\"startCommand\":\"python worker.py\"}]}",
+        "worker.py": "import bs4\n",
+        "requirements.txt": "-r deps.txt\n",
+        "deps.txt": "beautifulsoup4\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "bs4-missing",
+      "technology": "Lifecycle closure",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "bs4-missing",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{}}",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"pip install --no-deps -r requirements.txt\",\"startCommand\":\"python worker.py\"}]}",
+        "worker.py": "import bs4\n",
+        "requirements.txt": ""
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-009",
+          "file": "render.yaml",
+          "evidence": ["render.yaml", "worker.py", "requirements.txt"],
+          "application": "root",
+          "service": null,
+          "why": "bs4-missing",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "bs4-namespace",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "bs4-namespace",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{}}",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"pip install --no-deps -r requirements.txt\",\"startCommand\":\"python worker.py\"}]}",
+        "worker.py": "import bs4\n",
+        "requirements.txt": "",
+        "bs4/member.py": ""
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "bs4-optional",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "bs4-optional",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{}}",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"pip install --no-deps -r requirements.txt\",\"startCommand\":\"python worker.py\"}]}",
+        "worker.py": "try:\n    import bs4\nexcept ImportError:\n    pass\n",
+        "requirements.txt": ""
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "bs4-marker",
+      "technology": "Lifecycle closure",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "bs4-marker",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{}}",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"pip install --no-deps -r requirements.txt\",\"startCommand\":\"python worker.py\"}]}",
+        "worker.py": "import bs4\n",
+        "requirements.txt": "beautifulsoup4; python_version > '3.9'\n"
+      },
+      "statuses": {
+        "DEP-009": "unavailable"
+      },
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "cv2-direct",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "cv2-direct",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{}}",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"pip install --no-deps -r requirements.txt\",\"startCommand\":\"python worker.py\"}]}",
+        "worker.py": "import cv2\n",
+        "requirements.txt": "opencv-python-headless==1.2\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "cv2-nested",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "cv2-nested",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{}}",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"pip install --no-deps -r requirements.txt\",\"startCommand\":\"python worker.py\"}]}",
+        "worker.py": "import cv2\n",
+        "requirements.txt": "-r deps.txt\n",
+        "deps.txt": "opencv-python-headless\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "cv2-missing",
+      "technology": "Lifecycle closure",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "cv2-missing",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{}}",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"pip install --no-deps -r requirements.txt\",\"startCommand\":\"python worker.py\"}]}",
+        "worker.py": "import cv2\n",
+        "requirements.txt": ""
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-009",
+          "file": "render.yaml",
+          "evidence": ["render.yaml", "worker.py", "requirements.txt"],
+          "application": "root",
+          "service": null,
+          "why": "cv2-missing",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "cv2-namespace",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "cv2-namespace",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{}}",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"pip install --no-deps -r requirements.txt\",\"startCommand\":\"python worker.py\"}]}",
+        "worker.py": "import cv2\n",
+        "requirements.txt": "",
+        "cv2/member.py": ""
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "cv2-optional",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "cv2-optional",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{}}",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"pip install --no-deps -r requirements.txt\",\"startCommand\":\"python worker.py\"}]}",
+        "worker.py": "try:\n    import cv2\nexcept ImportError:\n    pass\n",
+        "requirements.txt": ""
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "cv2-marker",
+      "technology": "Lifecycle closure",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "cv2-marker",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{}}",
+        "render.yaml": "{\"services\":[{\"installCommand\":\"pip install --no-deps -r requirements.txt\",\"startCommand\":\"python worker.py\"}]}",
+        "worker.py": "import cv2\n",
+        "requirements.txt": "opencv-python-headless; python_version > '3.9'\n"
+      },
+      "statuses": {
+        "DEP-009": "unavailable"
+      },
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "npm-corepack-4.1.0",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "npm-corepack-4.1.0",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"vite build\"},\"packageManager\":\"npm@4.1.0\"}",
+        "vercel.json": "{\"installCommand\":\"corepack npm@4.1.0 install\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "npm-corepack-3.2.0",
+      "technology": "Lifecycle closure",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "npm-corepack-3.2.0",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"vite build\"},\"packageManager\":\"npm@4.1.0\"}",
+        "vercel.json": "{\"installCommand\":\"corepack npm@3.2.0 install\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-008",
+          "file": "vercel.json",
+          "evidence": ["vercel.json", "package.json"],
+          "application": "root",
+          "service": null,
+          "why": "npm-corepack-3.2.0",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "npm-corepack-5.3.0",
+      "technology": "Lifecycle closure",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "npm-corepack-5.3.0",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"vite build\"},\"packageManager\":\"npm@4.1.0\"}",
+        "vercel.json": "{\"installCommand\":\"corepack npm@5.3.0 install\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-008",
+          "file": "vercel.json",
+          "evidence": ["vercel.json", "package.json"],
+          "application": "root",
+          "service": null,
+          "why": "npm-corepack-5.3.0",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "pnpm-corepack-4.1.0",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "pnpm-corepack-4.1.0",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"vite build\"},\"packageManager\":\"pnpm@4.1.0\"}",
+        "vercel.json": "{\"installCommand\":\"corepack pnpm@4.1.0 install\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "pnpm-corepack-3.2.0",
+      "technology": "Lifecycle closure",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "pnpm-corepack-3.2.0",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"vite build\"},\"packageManager\":\"pnpm@4.1.0\"}",
+        "vercel.json": "{\"installCommand\":\"corepack pnpm@3.2.0 install\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-008",
+          "file": "vercel.json",
+          "evidence": ["vercel.json", "package.json"],
+          "application": "root",
+          "service": null,
+          "why": "pnpm-corepack-3.2.0",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "pnpm-corepack-5.3.0",
+      "technology": "Lifecycle closure",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "pnpm-corepack-5.3.0",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"vite build\"},\"packageManager\":\"pnpm@4.1.0\"}",
+        "vercel.json": "{\"installCommand\":\"corepack pnpm@5.3.0 install\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-008",
+          "file": "vercel.json",
+          "evidence": ["vercel.json", "package.json"],
+          "application": "root",
+          "service": null,
+          "why": "pnpm-corepack-5.3.0",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "yarn-corepack-4.1.0",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "yarn-corepack-4.1.0",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"vite build\"},\"packageManager\":\"yarn@4.1.0\"}",
+        "vercel.json": "{\"installCommand\":\"corepack yarn@4.1.0 install\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "yarn-corepack-3.2.0",
+      "technology": "Lifecycle closure",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "yarn-corepack-3.2.0",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"vite build\"},\"packageManager\":\"yarn@4.1.0\"}",
+        "vercel.json": "{\"installCommand\":\"corepack yarn@3.2.0 install\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-008",
+          "file": "vercel.json",
+          "evidence": ["vercel.json", "package.json"],
+          "application": "root",
+          "service": null,
+          "why": "yarn-corepack-3.2.0",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "yarn-corepack-5.3.0",
+      "technology": "Lifecycle closure",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "yarn-corepack-5.3.0",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"vite build\"},\"packageManager\":\"yarn@4.1.0\"}",
+        "vercel.json": "{\"installCommand\":\"corepack yarn@5.3.0 install\"}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "DEP-008",
+          "file": "vercel.json",
+          "evidence": ["vercel.json", "package.json"],
+          "application": "root",
+          "service": null,
+          "why": "yarn-corepack-5.3.0",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "module-esm-main",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "module-esm-main",
+      "files": {
+        "src/main.ts": "export {};",
+        "src/worker.ts": "export {};",
+        "tsup.config.ts": "import {defineConfig} from 'tsup';\nconst shared={format:[\"esm\"]};\nexport default defineConfig([{...shared,entry:{main:'src/main.ts'}},{...shared,entry:{'cli/worker':'src/worker.ts'}}]);",
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"tsup\",\"start\":\"node dist/main.js\"},\"type\":\"module\",\"devDependencies\":{\"tsup\":\"8.5.1\"}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "module-esm-worker",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "module-esm-worker",
+      "files": {
+        "src/main.ts": "export {};",
+        "src/worker.ts": "export {};",
+        "tsup.config.ts": "import {defineConfig} from 'tsup';\nconst shared={format:[\"esm\"]};\nexport default defineConfig([{...shared,entry:{main:'src/main.ts'}},{...shared,entry:{'cli/worker':'src/worker.ts'}}]);",
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"tsup\",\"start\":\"node dist/cli/worker.js\"},\"type\":\"module\",\"devDependencies\":{\"tsup\":\"8.5.1\"}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "module-esm-wrong",
+      "technology": "Lifecycle closure",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "module-esm-wrong",
+      "files": {
+        "src/main.ts": "export {};",
+        "src/worker.ts": "export {};",
+        "tsup.config.ts": "import {defineConfig} from 'tsup';\nconst shared={format:[\"esm\"]};\nexport default defineConfig([{...shared,entry:{main:'src/main.ts'}},{...shared,entry:{'cli/worker':'src/worker.ts'}}]);",
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"tsup\",\"start\":\"node dist/not-generated.js\"},\"type\":\"module\",\"devDependencies\":{\"tsup\":\"8.5.1\"}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "BUILD-003",
+          "file": "package.json",
+          "evidence": ["package.json", "tsup.config.ts"],
+          "application": "root",
+          "service": null,
+          "why": "module-esm-wrong",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "commonjs-esm-main",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "commonjs-esm-main",
+      "files": {
+        "src/main.ts": "export {};",
+        "src/worker.ts": "export {};",
+        "tsup.config.ts": "import {defineConfig} from 'tsup';\nconst shared={format:[\"esm\"]};\nexport default defineConfig([{...shared,entry:{main:'src/main.ts'}},{...shared,entry:{'cli/worker':'src/worker.ts'}}]);",
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"tsup\",\"start\":\"node dist/main.mjs\"},\"type\":\"commonjs\",\"devDependencies\":{\"tsup\":\"8.5.1\"}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "commonjs-esm-worker",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "commonjs-esm-worker",
+      "files": {
+        "src/main.ts": "export {};",
+        "src/worker.ts": "export {};",
+        "tsup.config.ts": "import {defineConfig} from 'tsup';\nconst shared={format:[\"esm\"]};\nexport default defineConfig([{...shared,entry:{main:'src/main.ts'}},{...shared,entry:{'cli/worker':'src/worker.ts'}}]);",
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"tsup\",\"start\":\"node dist/cli/worker.mjs\"},\"type\":\"commonjs\",\"devDependencies\":{\"tsup\":\"8.5.1\"}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "commonjs-esm-wrong",
+      "technology": "Lifecycle closure",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "commonjs-esm-wrong",
+      "files": {
+        "src/main.ts": "export {};",
+        "src/worker.ts": "export {};",
+        "tsup.config.ts": "import {defineConfig} from 'tsup';\nconst shared={format:[\"esm\"]};\nexport default defineConfig([{...shared,entry:{main:'src/main.ts'}},{...shared,entry:{'cli/worker':'src/worker.ts'}}]);",
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"tsup\",\"start\":\"node dist/not-generated.mjs\"},\"type\":\"commonjs\",\"devDependencies\":{\"tsup\":\"8.5.1\"}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "BUILD-003",
+          "file": "package.json",
+          "evidence": ["package.json", "tsup.config.ts"],
+          "application": "root",
+          "service": null,
+          "why": "commonjs-esm-wrong",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "module-cjs-main",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "module-cjs-main",
+      "files": {
+        "src/main.ts": "export {};",
+        "src/worker.ts": "export {};",
+        "tsup.config.ts": "import {defineConfig} from 'tsup';\nconst shared={format:[\"cjs\"]};\nexport default defineConfig([{...shared,entry:{main:'src/main.ts'}},{...shared,entry:{'cli/worker':'src/worker.ts'}}]);",
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"tsup\",\"start\":\"node dist/main.cjs\"},\"type\":\"module\",\"devDependencies\":{\"tsup\":\"8.5.1\"}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "module-cjs-worker",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "module-cjs-worker",
+      "files": {
+        "src/main.ts": "export {};",
+        "src/worker.ts": "export {};",
+        "tsup.config.ts": "import {defineConfig} from 'tsup';\nconst shared={format:[\"cjs\"]};\nexport default defineConfig([{...shared,entry:{main:'src/main.ts'}},{...shared,entry:{'cli/worker':'src/worker.ts'}}]);",
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"tsup\",\"start\":\"node dist/cli/worker.cjs\"},\"type\":\"module\",\"devDependencies\":{\"tsup\":\"8.5.1\"}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "module-cjs-wrong",
+      "technology": "Lifecycle closure",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "module-cjs-wrong",
+      "files": {
+        "src/main.ts": "export {};",
+        "src/worker.ts": "export {};",
+        "tsup.config.ts": "import {defineConfig} from 'tsup';\nconst shared={format:[\"cjs\"]};\nexport default defineConfig([{...shared,entry:{main:'src/main.ts'}},{...shared,entry:{'cli/worker':'src/worker.ts'}}]);",
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"tsup\",\"start\":\"node dist/not-generated.cjs\"},\"type\":\"module\",\"devDependencies\":{\"tsup\":\"8.5.1\"}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "BUILD-003",
+          "file": "package.json",
+          "evidence": ["package.json", "tsup.config.ts"],
+          "application": "root",
+          "service": null,
+          "why": "module-cjs-wrong",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "commonjs-cjs-main",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "commonjs-cjs-main",
+      "files": {
+        "src/main.ts": "export {};",
+        "src/worker.ts": "export {};",
+        "tsup.config.ts": "import {defineConfig} from 'tsup';\nconst shared={format:[\"cjs\"]};\nexport default defineConfig([{...shared,entry:{main:'src/main.ts'}},{...shared,entry:{'cli/worker':'src/worker.ts'}}]);",
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"tsup\",\"start\":\"node dist/main.js\"},\"type\":\"commonjs\",\"devDependencies\":{\"tsup\":\"8.5.1\"}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "commonjs-cjs-worker",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "commonjs-cjs-worker",
+      "files": {
+        "src/main.ts": "export {};",
+        "src/worker.ts": "export {};",
+        "tsup.config.ts": "import {defineConfig} from 'tsup';\nconst shared={format:[\"cjs\"]};\nexport default defineConfig([{...shared,entry:{main:'src/main.ts'}},{...shared,entry:{'cli/worker':'src/worker.ts'}}]);",
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"tsup\",\"start\":\"node dist/cli/worker.js\"},\"type\":\"commonjs\",\"devDependencies\":{\"tsup\":\"8.5.1\"}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "commonjs-cjs-wrong",
+      "technology": "Lifecycle closure",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "commonjs-cjs-wrong",
+      "files": {
+        "src/main.ts": "export {};",
+        "src/worker.ts": "export {};",
+        "tsup.config.ts": "import {defineConfig} from 'tsup';\nconst shared={format:[\"cjs\"]};\nexport default defineConfig([{...shared,entry:{main:'src/main.ts'}},{...shared,entry:{'cli/worker':'src/worker.ts'}}]);",
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"tsup\",\"start\":\"node dist/not-generated.js\"},\"type\":\"commonjs\",\"devDependencies\":{\"tsup\":\"8.5.1\"}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "BUILD-003",
+          "file": "package.json",
+          "evidence": ["package.json", "tsup.config.ts"],
+          "application": "root",
+          "service": null,
+          "why": "commonjs-cjs-wrong",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "module-esm-cjs-main",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "module-esm-cjs-main",
+      "files": {
+        "src/main.ts": "export {};",
+        "src/worker.ts": "export {};",
+        "tsup.config.ts": "import {defineConfig} from 'tsup';\nconst shared={format:[\"esm\",\"cjs\"]};\nexport default defineConfig([{...shared,entry:{main:'src/main.ts'}},{...shared,entry:{'cli/worker':'src/worker.ts'}}]);",
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"tsup\",\"start\":\"node dist/main.js\"},\"type\":\"module\",\"devDependencies\":{\"tsup\":\"8.5.1\"}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "module-esm-cjs-worker",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "module-esm-cjs-worker",
+      "files": {
+        "src/main.ts": "export {};",
+        "src/worker.ts": "export {};",
+        "tsup.config.ts": "import {defineConfig} from 'tsup';\nconst shared={format:[\"esm\",\"cjs\"]};\nexport default defineConfig([{...shared,entry:{main:'src/main.ts'}},{...shared,entry:{'cli/worker':'src/worker.ts'}}]);",
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"tsup\",\"start\":\"node dist/cli/worker.js\"},\"type\":\"module\",\"devDependencies\":{\"tsup\":\"8.5.1\"}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "module-esm-cjs-wrong",
+      "technology": "Lifecycle closure",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "module-esm-cjs-wrong",
+      "files": {
+        "src/main.ts": "export {};",
+        "src/worker.ts": "export {};",
+        "tsup.config.ts": "import {defineConfig} from 'tsup';\nconst shared={format:[\"esm\",\"cjs\"]};\nexport default defineConfig([{...shared,entry:{main:'src/main.ts'}},{...shared,entry:{'cli/worker':'src/worker.ts'}}]);",
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"tsup\",\"start\":\"node dist/not-generated.js\"},\"type\":\"module\",\"devDependencies\":{\"tsup\":\"8.5.1\"}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "BUILD-003",
+          "file": "package.json",
+          "evidence": ["package.json", "tsup.config.ts"],
+          "application": "root",
+          "service": null,
+          "why": "module-esm-cjs-wrong",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "vite-upload-expected",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "vite-upload-expected",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"vite build\"}}",
+        "assets/index.html": "<p>fixture</p>",
+        ".github/workflows/build.yml": "{\"jobs\":{\"build\":{\"steps\":[{\"run\":\"npm run build\"},{\"uses\":\"actions/upload-artifact@v4\",\"with\":{\"name\":\"site\",\"path\":\"dist\"}}]}}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "vite-upload-outside",
+      "technology": "Lifecycle closure",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "vite-upload-outside",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"vite build\"}}",
+        "assets/index.html": "<p>fixture</p>",
+        ".github/workflows/build.yml": "{\"jobs\":{\"build\":{\"steps\":[{\"run\":\"npm run build\"},{\"uses\":\"actions/upload-artifact@v4\",\"with\":{\"name\":\"site\",\"path\":\"missing\"}}]}}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "CI-002",
+          "file": ".github/workflows/build.yml",
+          "evidence": [".github/workflows/build.yml"],
+          "application": "root",
+          "service": null,
+          "why": "vite-upload-outside",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "vite-upload-existing",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "vite-upload-existing",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"vite build\"}}",
+        "assets/index.html": "<p>fixture</p>",
+        ".github/workflows/build.yml": "{\"jobs\":{\"build\":{\"steps\":[{\"run\":\"npm run build\"},{\"uses\":\"actions/upload-artifact@v4\",\"with\":{\"name\":\"site\",\"path\":\"assets\"}}]}}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "next-upload-expected",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "next-upload-expected",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"next build\"}}",
+        "next.config.mjs": "export default {output:'export'}",
+        "assets/index.html": "<p>fixture</p>",
+        ".github/workflows/build.yml": "{\"jobs\":{\"build\":{\"steps\":[{\"run\":\"npm run build\"},{\"uses\":\"actions/upload-artifact@v4\",\"with\":{\"name\":\"site\",\"path\":\"out\"}}]}}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "next-upload-outside",
+      "technology": "Lifecycle closure",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "next-upload-outside",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"next build\"}}",
+        "next.config.mjs": "export default {output:'export'}",
+        "assets/index.html": "<p>fixture</p>",
+        ".github/workflows/build.yml": "{\"jobs\":{\"build\":{\"steps\":[{\"run\":\"npm run build\"},{\"uses\":\"actions/upload-artifact@v4\",\"with\":{\"name\":\"site\",\"path\":\"missing\"}}]}}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "CI-002",
+          "file": ".github/workflows/build.yml",
+          "evidence": [".github/workflows/build.yml"],
+          "application": "root",
+          "service": null,
+          "why": "next-upload-outside",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "next-upload-existing",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "next-upload-existing",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"next build\"}}",
+        "next.config.mjs": "export default {output:'export'}",
+        "assets/index.html": "<p>fixture</p>",
+        ".github/workflows/build.yml": "{\"jobs\":{\"build\":{\"steps\":[{\"run\":\"npm run build\"},{\"uses\":\"actions/upload-artifact@v4\",\"with\":{\"name\":\"site\",\"path\":\"assets\"}}]}}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "tsup-upload-expected",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "tsup-upload-expected",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"tsup src.ts --outDir site\"}}",
+        "assets/index.html": "<p>fixture</p>",
+        ".github/workflows/build.yml": "{\"jobs\":{\"build\":{\"steps\":[{\"run\":\"npm run build\"},{\"uses\":\"actions/upload-artifact@v4\",\"with\":{\"name\":\"site\",\"path\":\"site\"}}]}}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "tsup-upload-outside",
+      "technology": "Lifecycle closure",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "tsup-upload-outside",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"tsup src.ts --outDir site\"}}",
+        "assets/index.html": "<p>fixture</p>",
+        ".github/workflows/build.yml": "{\"jobs\":{\"build\":{\"steps\":[{\"run\":\"npm run build\"},{\"uses\":\"actions/upload-artifact@v4\",\"with\":{\"name\":\"site\",\"path\":\"missing\"}}]}}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "CI-002",
+          "file": ".github/workflows/build.yml",
+          "evidence": [".github/workflows/build.yml"],
+          "application": "root",
+          "service": null,
+          "why": "tsup-upload-outside",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "tsup-upload-existing",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "tsup-upload-existing",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"tsup src.ts --outDir site\"}}",
+        "assets/index.html": "<p>fixture</p>",
+        ".github/workflows/build.yml": "{\"jobs\":{\"build\":{\"steps\":[{\"run\":\"npm run build\"},{\"uses\":\"actions/upload-artifact@v4\",\"with\":{\"name\":\"site\",\"path\":\"assets\"}}]}}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "esbuild-upload-expected",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "esbuild-upload-expected",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"esbuild src.ts --outdir=web\"}}",
+        "assets/index.html": "<p>fixture</p>",
+        ".github/workflows/build.yml": "{\"jobs\":{\"build\":{\"steps\":[{\"run\":\"npm run build\"},{\"uses\":\"actions/upload-artifact@v4\",\"with\":{\"name\":\"site\",\"path\":\"web\"}}]}}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "esbuild-upload-outside",
+      "technology": "Lifecycle closure",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "esbuild-upload-outside",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"esbuild src.ts --outdir=web\"}}",
+        "assets/index.html": "<p>fixture</p>",
+        ".github/workflows/build.yml": "{\"jobs\":{\"build\":{\"steps\":[{\"run\":\"npm run build\"},{\"uses\":\"actions/upload-artifact@v4\",\"with\":{\"name\":\"site\",\"path\":\"missing\"}}]}}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": [],
+      "faults": [
+        {
+          "rule": "CI-002",
+          "file": ".github/workflows/build.yml",
+          "evidence": [".github/workflows/build.yml"],
+          "application": "root",
+          "service": null,
+          "why": "esbuild-upload-outside",
+          "severity": "warning",
+          "certainty": "potential"
+        }
+      ]
+    },
+    {
+      "id": "esbuild-upload-existing",
+      "technology": "Lifecycle closure",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "esbuild-upload-existing",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\",\"scripts\":{\"build\":\"esbuild src.ts --outdir=web\"}}",
+        "assets/index.html": "<p>fixture</p>",
+        ".github/workflows/build.yml": "{\"jobs\":{\"build\":{\"steps\":[{\"run\":\"npm run build\"},{\"uses\":\"actions/upload-artifact@v4\",\"with\":{\"name\":\"site\",\"path\":\"assets\"}}]}}}"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["BUILD-003", "CI-002", "DEP-008", "DEP-009", "RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "native-final-apt",
+      "technology": "Docker native provenance",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "native-final-apt",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\"}",
+        "Dockerfile": "FROM debian:12\nRUN apt-get install -y ffmpeg\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "native-final-apk",
+      "technology": "Docker native provenance",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "native-final-apk",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\"}",
+        "Dockerfile": "FROM alpine:3\nRUN apk add tesseract-ocr\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "native-inheritance",
+      "technology": "Docker native provenance",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "native-inheritance",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\"}",
+        "Dockerfile": "FROM debian:12 AS parent\nRUN apt-get install libreoffice\nFROM parent AS runtime\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "native-stage-copy",
+      "technology": "Docker native provenance",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "native-stage-copy",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\"}",
+        "Dockerfile": "FROM debian:12 AS builder\nRUN apt-get install ffmpeg\nFROM debian:12 AS runtime\nCOPY --from=builder /usr/bin/ffmpeg /usr/bin/\n"
+      },
+      "statuses": {
+        "DOCK-006": "unavailable"
+      },
+      "unsupported": [],
+      "forbidden": ["RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "native-stage-only",
+      "technology": "Docker native provenance",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "native-stage-only",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\"}",
+        "Dockerfile": "FROM debian:12 AS builder\nRUN apt-get install ffmpeg\nFROM debian:12 AS runtime\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["RUN-007"],
+      "faults": []
+    },
+    {
+      "id": "native-dynamic-path",
+      "technology": "Docker native provenance",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "native-dynamic-path",
+      "files": {
+        "package.json": "{\"name\":\"closure-app\"}",
+        "Dockerfile": "FROM debian:12\nRUN apt-get install ffmpeg\nENV PATH=/configured\n"
+      },
+      "statuses": {},
+      "unsupported": [],
+      "forbidden": ["RUN-007"],
+      "faults": []
+    }
+  ]
+}

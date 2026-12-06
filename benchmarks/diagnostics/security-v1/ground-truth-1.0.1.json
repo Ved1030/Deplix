@@ -1,0 +1,1647 @@
+{
+  "version": "1.0.1",
+  "scenarios": [
+    {
+      "id": "privileged-risk",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "privileged-risk",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"privileged\":true}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-003",
+          "file": "compose.yaml",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "privileged-risk",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "privileged-control",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "privileged-control",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"privileged\":false}}}"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "docker-socket-ro-risk",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "docker-socket-ro-risk",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"volumes\":[\"/var/run/docker.sock:/var/run/docker.sock:ro\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-003",
+          "file": "compose.yaml",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "docker-socket-ro-risk",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "docker-socket-ro-control",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "docker-socket-ro-control",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"volumes\":[\"./app:/app:ro\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "docker-socket-long-risk",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "docker-socket-long-risk",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"volumes\":[{\"type\":\"bind\",\"source\":\"/run/docker.sock\",\"target\":\"/run/docker.sock\",\"read_only\":true}]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-003",
+          "file": "compose.yaml",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "docker-socket-long-risk",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "docker-socket-long-control",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "docker-socket-long-control",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"volumes\":[{\"type\":\"volume\",\"source\":\"state\",\"target\":\"/state\"}]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "host-root-risk",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "host-root-risk",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"volumes\":[\"/:/host\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-003",
+          "file": "compose.yaml",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "host-root-risk",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "host-root-control",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "host-root-control",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"volumes\":[\"/:/host:ro\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "sensitive-mount-risk",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "sensitive-mount-risk",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"volumes\":[\"/etc/shadow:/run/shadow:ro\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-003",
+          "file": "compose.yaml",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "sensitive-mount-risk",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "sensitive-mount-control",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "sensitive-mount-control",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"volumes\":[\"/var/log/app:/logs:ro\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "capability-risk",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "capability-risk",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"cap_add\":[\"CAP_SYS_ADMIN\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-003",
+          "file": "compose.yaml",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "capability-risk",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "capability-control",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "capability-control",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"cap_add\":[\"NET_BIND_SERVICE\"],\"cap_drop\":[\"ALL\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "seccomp-risk",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "seccomp-risk",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"security_opt\":[\"seccomp=unconfined\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-003",
+          "file": "compose.yaml",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "seccomp-risk",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "seccomp-control",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "seccomp-control",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"security_opt\":[\"no-new-privileges:true\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "apparmor-risk",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "apparmor-risk",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"security_opt\":[\"apparmor:unconfined\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-003",
+          "file": "compose.yaml",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "apparmor-risk",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "apparmor-control",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "apparmor-control",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"security_opt\":[\"apparmor=docker-default\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "pid-namespace-risk",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "pid-namespace-risk",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"pid\":\"host\"}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-003",
+          "file": "compose.yaml",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "pid-namespace-risk",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "pid-namespace-control",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "pid-namespace-control",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"pid\":\"private\"}}}"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "ipc-namespace-risk",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "ipc-namespace-risk",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"ipc\":\"host\"}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-003",
+          "file": "compose.yaml",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "ipc-namespace-risk",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "ipc-namespace-control",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "ipc-namespace-control",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"ipc\":\"private\"}}}"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "device-risk",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "device-risk",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"devices\":[\"/dev/mem:/dev/mem\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-003",
+          "file": "compose.yaml",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "device-risk",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "device-control",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "device-control",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"devices\":[\"/dev/null:/dev/null\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "device-wildcard-risk",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "device-wildcard-risk",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"device_cgroup_rules\":[\"a *:* rwm\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-003",
+          "file": "compose.yaml",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "device-wildcard-risk",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "device-wildcard-control",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "device-wildcard-control",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"device_cgroup_rules\":[\"c 1:3 r\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "root-compose-risk",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "root-compose-risk",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"user\":\"0:1000\"}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-004",
+          "file": "compose.yaml",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "root-compose-risk",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "root-compose-control",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "root-compose-control",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"user\":\"1000:1000\"}}}"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "root-contextual-risk",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "root-contextual-risk",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"user\":\"root\",\"read_only\":true}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-004",
+          "file": "compose.yaml",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "root-contextual-risk",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "root-contextual-control",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "root-contextual-control",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"user\":\"worker\",\"read_only\":true}}}"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "docker-explicit-root",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "docker-explicit-root",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "Dockerfile": "FROM alpine:3\nUSER root\n"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-004",
+          "file": "Dockerfile",
+          "service": null,
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "docker-explicit-root",
+          "evidence": ["Dockerfile"]
+        }
+      ]
+    },
+    {
+      "id": "docker-external-base",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "docker-external-base",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "Dockerfile": "FROM alpine:3\nRUN echo ready\n"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "docker-stage-inherited",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "docker-stage-inherited",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "Dockerfile": "FROM alpine:3 AS parent\nUSER 0\nFROM parent AS final\nRUN echo ready\n"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-004",
+          "file": "Dockerfile",
+          "service": null,
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "docker-stage-inherited",
+          "evidence": ["Dockerfile"]
+        }
+      ]
+    },
+    {
+      "id": "docker-stage-reset",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "docker-stage-reset",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "Dockerfile": "FROM alpine:3 AS parent\nUSER root\nFROM alpine:3 AS final\nUSER 1000\n"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "docker-override",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "docker-override",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "Dockerfile": "FROM alpine:3\nUSER root\n",
+        "compose.yaml": "{\"services\":{\"app\":{\"build\":\".\",\"user\":\"worker\"}}}"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "dynamic-runtime-user",
+      "technology": "Infrastructure security",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "dynamic-runtime-user",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"user\":\"${RUN_USER}\"}}}"
+      },
+      "statuses": {
+        "SEC-004": "unavailable"
+      },
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "postgres-publish",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "postgres-publish",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"postgres:16\",\"ports\":[\"0.0.0.0:5432:5432\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-005",
+          "file": "compose.yaml",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "postgres-publish",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "postgres-loopback",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "postgres-loopback",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"postgres:16\",\"ports\":[{\"target\":5432,\"published\":5432,\"host_ip\":\"127.0.0.1\"}]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "mysql-publish",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "mysql-publish",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"mysql:8\",\"ports\":[\"0.0.0.0:3306:3306\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-005",
+          "file": "compose.yaml",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "mysql-publish",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "mysql-loopback",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "mysql-loopback",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"mysql:8\",\"ports\":[{\"target\":3306,\"published\":3306,\"host_ip\":\"127.0.0.1\"}]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "mariadb-publish",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "mariadb-publish",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"mariadb:11\",\"ports\":[\"0.0.0.0:3306:3306\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-005",
+          "file": "compose.yaml",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "mariadb-publish",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "mariadb-loopback",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "mariadb-loopback",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"mariadb:11\",\"ports\":[{\"target\":3306,\"published\":3306,\"host_ip\":\"127.0.0.1\"}]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "mongo-publish",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "mongo-publish",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"mongo:7\",\"ports\":[\"0.0.0.0:27017:27017\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-005",
+          "file": "compose.yaml",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "mongo-publish",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "mongo-loopback",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "mongo-loopback",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"mongo:7\",\"ports\":[{\"target\":27017,\"published\":27017,\"host_ip\":\"127.0.0.1\"}]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "redis-publish",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "redis-publish",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"redis:7\",\"ports\":[\"0.0.0.0:6379:6379\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-005",
+          "file": "compose.yaml",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "redis-publish",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "redis-loopback",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "redis-loopback",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"redis:7\",\"ports\":[{\"target\":6379,\"published\":6379,\"host_ip\":\"127.0.0.1\"}]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "valkey-publish",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "valkey-publish",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"valkey:8\",\"ports\":[\"0.0.0.0:6379:6379\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-005",
+          "file": "compose.yaml",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "valkey-publish",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "valkey-loopback",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "valkey-loopback",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"valkey:8\",\"ports\":[{\"target\":6379,\"published\":6379,\"host_ip\":\"127.0.0.1\"}]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "adminer-publish",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "adminer-publish",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"adminer:4\",\"ports\":[\"0.0.0.0:8080:8080\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-005",
+          "file": "compose.yaml",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "adminer-publish",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "adminer-loopback",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "adminer-loopback",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"adminer:4\",\"ports\":[{\"target\":8080,\"published\":8080,\"host_ip\":\"127.0.0.1\"}]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "postgres-trust-risk",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "postgres-trust-risk",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"postgres:16\",\"tmpfs\":[\"/var/lib/postgresql/data\"],\"environment\":{\"POSTGRES_HOST_AUTH_METHOD\":\"trust\"}}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-005",
+          "file": "compose.yaml",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "postgres-trust-risk",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "postgres-trust-control",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "postgres-trust-control",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"postgres:16\",\"environment\":{\"POSTGRES_HOST_AUTH_METHOD\":\"trust\"},\"volumes\":[\"./data:/var/lib/postgresql/data\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "mysql-empty-risk",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "mysql-empty-risk",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"mysql:8\",\"tmpfs\":[\"/var/lib/mysql\"],\"environment\":{\"MYSQL_ALLOW_EMPTY_PASSWORD\":\"yes\"}}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-005",
+          "file": "compose.yaml",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "mysql-empty-risk",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "mysql-empty-control",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "mysql-empty-control",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"mysql:8\",\"tmpfs\":[\"/var/lib/mysql\"],\"environment\":{\"MYSQL_RANDOM_ROOT_PASSWORD\":\"yes\"}}}}"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "mongo-noauth-risk",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "mongo-noauth-risk",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"mongo:7\",\"command\":[\"mongod\",\"--noauth\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-005",
+          "file": "compose.yaml",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "mongo-noauth-risk",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "mongo-noauth-control",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "mongo-noauth-control",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"mongo:7\",\"command\":[\"mongod\",\"--auth\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "redis-protection-risk",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "redis-protection-risk",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"redis:7\",\"command\":[\"redis-server\",\"--protected-mode\",\"no\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-005",
+          "file": "compose.yaml",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "redis-protection-risk",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "redis-protection-control",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "redis-protection-control",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"redis:7\",\"command\":[\"redis-server\",\"--protected-mode\",\"yes\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "compose-secret-risk",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "compose-secret-risk",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"environment\":{\"DB_PASSWORD\":\"F7-only-fixture-canary!\"}}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-002",
+          "file": "compose.yaml",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "compose-secret-risk",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "compose-secret-control",
+      "technology": "Infrastructure security",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "compose-secret-control",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"environment\":{\"DB_PASSWORD\":\"${DB_PASSWORD}\",\"API_KEY\":\"replace-me\"}}}}"
+      },
+      "statuses": {
+        "ENV-001": "unavailable"
+      },
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "compose-uri-risk",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "compose-uri-risk",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"environment\":{\"DSN\":\"postgres://app:F7-only-fixture-canary%21@db.test/app\"}}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-002",
+          "file": "compose.yaml",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "compose-uri-risk",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "compose-uri-control",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "compose-uri-control",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"environment\":{\"DSN\":\"postgres://app:examplepass@db.test/app\"}}}}"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "compose-build-secret-risk",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "compose-build-secret-risk",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"build\":{\"context\":\".\",\"args\":{\"BUILD_TOKEN\":\"F7-only-fixture-canary!\"}}}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-002",
+          "file": "compose.yaml",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "compose-build-secret-risk",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "compose-build-secret-control",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "compose-build-secret-control",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"build\":{\"context\":\".\",\"secrets\":[\"registry\"]}}}}"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "docker-env-credential",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "docker-env-credential",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "Dockerfile": "FROM alpine:3\nENV DATABASE_PASSWORD=F7-only-fixture-canary!\n"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-002",
+          "file": "Dockerfile",
+          "service": null,
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "docker-env-credential",
+          "evidence": ["Dockerfile"]
+        }
+      ]
+    },
+    {
+      "id": "docker-buildkit-secret",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "docker-buildkit-secret",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "Dockerfile": "FROM alpine:3\nRUN --mount=type=secret,id=token test -f /run/secrets/token\n"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "docker-final-secret-copy",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "docker-final-secret-copy",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "Dockerfile": "FROM alpine:3\nCOPY .env.production /app/.env\n",
+        ".env.production": "NAME=example\n"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-002",
+          "file": "Dockerfile",
+          "service": null,
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "docker-final-secret-copy",
+          "evidence": ["Dockerfile"]
+        }
+      ]
+    },
+    {
+      "id": "nginx-verify-off",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "nginx-verify-off",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"nginx:alpine\",\"volumes\":[\"./nginx.conf:/etc/nginx/conf.d/default.conf:ro\"]}}}",
+        "nginx.conf": "server { proxy_ssl_verify off; location / { proxy_pass https://example.test; } }"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-006",
+          "file": "nginx.conf",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "nginx-verify-off",
+          "evidence": ["nginx.conf", "compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "nginx-verify-on",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "nginx-verify-on",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"nginx:alpine\",\"volumes\":[\"./nginx.conf:/etc/nginx/conf.d/default.conf:ro\"]}}}",
+        "nginx.conf": "server { proxy_ssl_verify on; location / { proxy_pass https://example.test; } }"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "nginx-location-overrides-verify",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "nginx-location-overrides-verify",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"nginx:alpine\",\"volumes\":[\"./nginx.conf:/etc/nginx/conf.d/default.conf:ro\"]}}}",
+        "nginx.conf": "server { proxy_ssl_verify off; location / { proxy_ssl_verify on; proxy_pass https://example.test; } }"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "nginx-cleartext-upstream",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "nginx-cleartext-upstream",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"nginx:alpine\",\"volumes\":[\"./nginx.conf:/etc/nginx/conf.d/default.conf:ro\"]}}}",
+        "nginx.conf": "server { proxy_ssl_verify off; location / { proxy_pass http://example.test; } }"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "nginx-obsolete-protocol",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "nginx-obsolete-protocol",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"nginx:alpine\",\"volumes\":[\"./nginx.conf:/etc/nginx/conf.d/default.conf:ro\"]}}}",
+        "nginx.conf": "server { ssl_protocols TLSv1 TLSv1.2; }"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-006",
+          "file": "nginx.conf",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "nginx-obsolete-protocol",
+          "evidence": ["nginx.conf", "compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "nginx-modern-protocol",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "nginx-modern-protocol",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"nginx:alpine\",\"volumes\":[\"./nginx.conf:/etc/nginx/conf.d/default.conf:ro\"]}}}",
+        "nginx.conf": "server { ssl_protocols TLSv1.2 TLSv1.3; }"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "nginx-auth-overridden",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "nginx-auth-overridden",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"nginx:alpine\",\"volumes\":[\"./nginx.conf:/etc/nginx/conf.d/default.conf:ro\"]}}}",
+        "nginx.conf": "server { auth_basic \"Restricted\"; location / { auth_basic off; proxy_pass http://example.test; } }"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-006",
+          "file": "nginx.conf",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "nginx-auth-overridden",
+          "evidence": ["nginx.conf", "compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "nginx-auth-independent",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "nginx-auth-independent",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"nginx:alpine\",\"volumes\":[\"./nginx.conf:/etc/nginx/conf.d/default.conf:ro\"]}}}",
+        "nginx.conf": "server { auth_basic off; location / { proxy_pass http://example.test; } }"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "nginx-access-mask",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "nginx-access-mask",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"nginx:alpine\",\"volumes\":[\"./nginx.conf:/etc/nginx/conf.d/default.conf:ro\"]}}}",
+        "nginx.conf": "server { location / { allow all; deny all; proxy_pass http://example.test; } }"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-006",
+          "file": "nginx.conf",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "nginx-access-mask",
+          "evidence": ["nginx.conf", "compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "nginx-access-restricted",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "nginx-access-restricted",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"nginx:alpine\",\"volumes\":[\"./nginx.conf:/etc/nginx/conf.d/default.conf:ro\"]}}}",
+        "nginx.conf": "server { location / { allow 127.0.0.1; deny all; proxy_pass http://example.test; } }"
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "nginx-include-unsupported",
+      "technology": "Infrastructure security",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "nginx-include-unsupported",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"nginx:alpine\",\"volumes\":[\"./nginx.conf:/etc/nginx/conf.d/default.conf:ro\"]}}}",
+        "nginx.conf": "server { include /etc/nginx/runtime.conf; }"
+      },
+      "statuses": {
+        "SEC-006": "unavailable"
+      },
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "nginx-malformed",
+      "technology": "Infrastructure security",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "nginx-malformed",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"nginx:alpine\",\"volumes\":[\"./nginx.conf:/etc/nginx/conf.d/default.conf:ro\"]}}}",
+        "nginx.conf": "server { proxy_pass https://example.test; "
+      },
+      "statuses": {
+        "SEC-006": "unavailable"
+      },
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "overlay-removes-privilege",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "overlay-removes-privilege",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"privileged\":true}}}",
+        "compose.prod.yaml": "{\"services\":{\"app\":{\"privileged\":false}}}"
+      },
+      "compose": {
+        "files": ["compose.yaml", "compose.prod.yaml"],
+        "profiles": []
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "inactive-profile",
+      "technology": "Infrastructure security",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "inactive-profile",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"profiles\":[\"debug\"],\"privileged\":true}}}"
+      },
+      "compose": {
+        "files": ["compose.yaml"],
+        "profiles": []
+      },
+      "statuses": {},
+      "forbidden": ["SEC-002", "SEC-003", "SEC-004", "SEC-005", "SEC-006"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "selected-profile",
+      "technology": "Infrastructure security",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "selected-profile",
+      "files": {
+        "package.json": "{\"name\":\"infra\"}",
+        "compose.yaml": "{\"services\":{\"app\":{\"image\":\"alpine:3\",\"profiles\":[\"debug\"],\"privileged\":true}}}"
+      },
+      "compose": {
+        "files": ["compose.yaml"],
+        "profiles": ["debug"]
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "SEC-003",
+          "file": "compose.yaml",
+          "service": "app",
+          "application": "root",
+          "severity": "warning",
+          "certainty": "potential",
+          "why": "selected-profile",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    }
+  ]
+}

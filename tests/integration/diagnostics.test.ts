@@ -1,4 +1,5 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -867,6 +868,295 @@ describe("shared Compose overlay and proxy routing", () => {
             description: expect.stringContaining("proxy container's loopback"),
           },
         ]);
+      },
+    );
+  });
+});
+
+const databaseAnnotations = JSON.parse(
+  await readFile(
+    new URL("../../benchmarks/diagnostics/database-v1/ground-truth.json", import.meta.url),
+    "utf8",
+  ),
+) as { scenarios: Scenario[] };
+
+describe("database and readiness contracts", () => {
+  it.each(databaseAnnotations.scenarios)("$id", async (scenario) => {
+    await fixture(scenario.files, async (sdk) => {
+      const result = await sdk.diagnose();
+      expect(evaluate(scenario, result)).toMatchObject({
+        falsePositives: [],
+        falseNegatives: [],
+        exact: true,
+      });
+      expect(JSON.stringify(result)).not.toMatch(/synthetic-db(?:%40|@)canary/);
+    });
+  });
+
+  const closureAnnotations = JSON.parse(
+    readFileSync(
+      new URL(
+        "../../benchmarks/diagnostics/database-closure-v1/ground-truth-1.0.2.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  ) as { scenarios: Scenario[] };
+
+  it.each(closureAnnotations.scenarios)("closure $id", async (scenario) => {
+    await fixture(scenario.files, async (sdk) => {
+      const report = await sdk.diagnose();
+      expect(evaluate(scenario, report)).toMatchObject({ exact: true });
+      expect(JSON.stringify(report)).not.toMatch(/synthetic-db(?:%40|@)canary/);
+    });
+  });
+
+  const finalAnnotations = JSON.parse(
+    readFileSync(
+      new URL("../../benchmarks/diagnostics/database-final-v1/ground-truth.json", import.meta.url),
+      "utf8",
+    ),
+  ) as { scenarios: Scenario[] };
+
+  it.each(finalAnnotations.scenarios)("final $id", async (scenario) => {
+    await fixture(scenario.files, async (sdk) => {
+      const report = await sdk.diagnose(scenario.compose ? { compose: scenario.compose } : {});
+      expect(evaluate(scenario, report)).toMatchObject({ exact: true });
+      expect(report.statistics.filesModified).toBe(0);
+      expect(JSON.stringify(report)).not.toMatch(/synthetic-db(?:%40|@)canary|examplepass/);
+    });
+  });
+
+  it("reads a bounded explicitly selected startup file without partially parsing oversized files", async () => {
+    await fixture(
+      {
+        "package.json":
+          '{"name":"stack","dependencies":{"pg":"1.0.0"},"scripts":{"start":"node app.js"}}',
+        "app.js":
+          "/*" +
+          "x".repeat(96 * 1024) +
+          '*/\nconst {Pool}=require("pg");\nnew Pool({connectionString:"mongodb://example.test/db"});',
+        "other.js":
+          "/*" +
+          "x".repeat(96 * 1024) +
+          '*/\nconst {Pool}=require("pg");\nnew Pool({connectionString:"mongodb://example.test/db"});',
+      },
+      async (sdk) => {
+        const report = await sdk.diagnose({ rule: "DB-003" });
+        expect(report.findings.map(({ location }) => location?.relativePath)).toEqual(["app.js"]);
+        expect(report.outcomes.find(({ ruleId }) => ruleId === "DB-003")?.reads?.oversized).toBe(1);
+      },
+    );
+  });
+
+  it("prefers inline Compose values and never emits a client URI", async () => {
+    await fixture(
+      {
+        "package.json": '{"name":"stack","dependencies":{"pg":"1.0.0"}}',
+        "app.js":
+          'const {Pool} = require("pg");\nnew Pool({connectionString:process.env.APP_DSN});',
+        "stack.env": "APP_DSN=postgres://db.example.test/db",
+        "compose.yaml": JSON.stringify({
+          services: {
+            app: {
+              build: ".",
+              command: ["node", "app.js"],
+              env_file: "stack.env",
+              environment: { APP_DSN: "mongodb://user:synthetic-db%40canary@db.example.test/db" },
+            },
+          },
+        }),
+      },
+      async (sdk) => {
+        const report = await sdk.diagnose({ rule: "DB-003" });
+        expect(report.findings).toMatchObject([{ location: { relativePath: "app.js" } }]);
+        expect(JSON.stringify(report)).not.toMatch(/synthetic-db|db\.example\.test/);
+      },
+    );
+  });
+
+  it("uses the last declared environment file and validates literal port options", async () => {
+    await fixture(
+      {
+        "package.json": '{"name":"stack","dependencies":{"pg":"1.0.0"}}',
+        "app.js": [
+          'const {Pool} = require("pg");',
+          "new Pool({connectionString:process.env.APP_DSN});",
+          'new Pool({host:"db",port:65536});',
+          'new Pool({host:"db",port:5432});',
+        ].join("\n"),
+        "earlier.env": "APP_DSN=postgres://db.example.test/db",
+        "later.env": "APP_DSN=mongodb://user:synthetic-db%40canary@db.example.test/db",
+        "compose.yaml": JSON.stringify({
+          services: {
+            api: {
+              build: ".",
+              command: ["node", "app.js"],
+              env_file: ["earlier.env", "later.env"],
+            },
+            db: { image: "postgres:16" },
+          },
+        }),
+      },
+      async (sdk) => {
+        const report = await sdk.diagnose({ rule: "DB-003" });
+        expect(report.findings.map(({ location }) => location?.line).sort()).toEqual([2, 3]);
+        expect(JSON.stringify(report)).not.toContain("synthetic-db");
+      },
+    );
+  });
+
+  it("resolves shared-network aliases and separate host and port inputs", async () => {
+    await fixture(
+      {
+        "package.json": '{"name":"stack"}',
+        "compose.yaml": JSON.stringify({
+          services: {
+            client: { environment: { PGHOST: "storage", PGPORT: 6432 }, networks: ["private"] },
+            database: { image: "postgres:16", networks: { private: { aliases: ["storage"] } } },
+          },
+          networks: { private: {} },
+        }),
+      },
+      async (sdk) => {
+        const report = await sdk.diagnose({ rule: "DB-003" });
+        expect(report.findings).toMatchObject([{ service: "client", certainty: "potential" }]);
+      },
+    );
+  });
+
+  it("compares readiness client and port without reading password flags as ports", async () => {
+    await fixture(
+      {
+        "compose.yaml": JSON.stringify({
+          services: {
+            user: { depends_on: { db: { condition: "service_healthy" } } },
+            admin: { depends_on: { cache: { condition: "service_healthy" } } },
+            logs: { depends_on: { sql: { condition: "service_healthy" } } },
+            db: {
+              image: "postgres:16",
+              healthcheck: { test: ["CMD", "pg_isready", "--port", "5433"] },
+            },
+            cache: { image: "redis:7", healthcheck: { test: ["CMD", "pg_isready"] } },
+            sql: {
+              image: "mysql:8",
+              healthcheck: { test: ["CMD", "mysqladmin", "ping", "-p", "65536"] },
+            },
+          },
+        }),
+      },
+      async (sdk) => {
+        const report = await sdk.diagnose({ rule: "DB-004" });
+        expect(report.findings.map(({ service }) => service).sort()).toEqual(["admin", "user"]);
+        expect(report.findings.find(({ service }) => service === "admin")?.rootCause).toContain(
+          "different database image family",
+        );
+        expect(report.findings.find(({ service }) => service === "user")?.rootCause).toContain(
+          "different port",
+        );
+      },
+    );
+  });
+
+  it("preserves uncertainty for non-default image commands and ambiguous aliases", async () => {
+    await fixture(
+      {
+        "compose.yaml": JSON.stringify({
+          services: {
+            app: { environment: ["DATABASE_URL=postgres://store:5433/app"], networks: ["local"] },
+            cacheApp: { environment: ["REDIS_URL=redis://cache:6379"], networks: ["local"] },
+            one: { image: "postgres:16", networks: { local: { aliases: ["store"] } } },
+            two: { image: "postgres:16", networks: { local: { aliases: ["store"] } } },
+            cache: {
+              image: "redis:7",
+              command: ["redis-server", "--port", "6379"],
+              networks: ["local"],
+            },
+          },
+          networks: { local: {} },
+        }),
+      },
+      async (sdk) => {
+        const r = await sdk.diagnose({ rule: "DB-003" });
+        expect(r.findings).toEqual([]);
+        expect(r.outcomes.find(({ ruleId }) => ruleId === "DB-003")?.status).toBe("unavailable");
+      },
+    );
+  });
+
+  it("keeps dynamic credentials, multiple hosts and external database provisioning outside static proof", async () => {
+    await fixture(
+      {
+        "compose.yaml": JSON.stringify({
+          services: {
+            hosted: { environment: { SUPABASE_URL: "https://db.example.invalid" } },
+            sqlite: { environment: { DATABASE_URL: "file:./local.sqlite" } },
+            multi: { environment: { MONGODB_URI: "mongodb://first:27017,second:27017/db" } },
+            runtime: { environment: ["PGHOST", "PGPORT"] },
+            srv: { environment: { MONGODB_URI: "mongodb+srv://external.example.invalid/db" } },
+          },
+        }),
+      },
+      async (sdk) => {
+        const r = await sdk.diagnose({ rule: "DB-003" });
+        expect(r.findings).toEqual([]);
+        expect(r.outcomes.find(({ ruleId }) => ruleId === "DB-003")?.status).toBe("unavailable");
+      },
+    );
+  });
+
+  it("does not infer readiness failures from optional or unresolved profiles", async () => {
+    await fixture(
+      {
+        "compose.yaml": JSON.stringify({
+          services: {
+            api: {
+              depends_on: { db: { condition: "service_healthy" }, worker: { required: false } },
+            },
+            db: { image: "postgres:16", profiles: ["storage"] },
+            worker: { image: "redis:7", profiles: ["jobs"] },
+          },
+        }),
+      },
+      async (sdk) => {
+        expect((await sdk.diagnose({ rule: "DB-004" })).findings).toEqual([]);
+        const r = await sdk.diagnose({
+          rule: "DB-004",
+          compose: { files: ["compose.yaml"], profiles: ["jobs"] },
+        });
+        expect(r.findings).toMatchObject([
+          { service: "api", description: expect.stringContaining("inactive") },
+        ]);
+      },
+    );
+  });
+
+  it("uses the effective overlay and distinguishes completion from health", async () => {
+    await fixture(
+      {
+        "compose.yaml": JSON.stringify({
+          services: {
+            api: {
+              depends_on: {
+                db: { condition: "service_healthy" },
+                migrate: { condition: "service_completed_successfully" },
+              },
+            },
+            db: { image: "postgres:16" },
+            migrate: { image: "node:22" },
+          },
+        }),
+        "compose.live.yaml": JSON.stringify({
+          services: { db: { healthcheck: { test: ["CMD", "pg_isready"] } } },
+        }),
+      },
+      async (sdk) => {
+        const report = await sdk.diagnose({
+          rule: "DB-004",
+          compose: { files: ["compose.yaml", "compose.live.yaml"], profiles: [] },
+        });
+        expect(report.findings).toEqual([]);
+        expect(report.outcomes.find(({ ruleId }) => ruleId === "DB-004")?.status).toBe("evaluated");
       },
     );
   });
@@ -2267,5 +2557,273 @@ describe("deployment diagnostics", () => {
         ]);
       },
     );
+  });
+});
+
+describe("infrastructure security contracts", () => {
+  const annotations = JSON.parse(
+    readFileSync(
+      new URL("../../benchmarks/diagnostics/security-v1/ground-truth-1.0.1.json", import.meta.url),
+      "utf8",
+    ),
+  ) as { scenarios: Scenario[] };
+
+  it.each(annotations.scenarios)("$id", async (scenario) => {
+    await fixture(scenario.files, async (sdk) => {
+      const result = await sdk.diagnose(scenario.compose ? { compose: scenario.compose } : {});
+      expect(evaluate(scenario, result)).toMatchObject({ exact: true });
+      expect(result.statistics.filesModified).toBe(0);
+      expect(JSON.stringify(result)).not.toMatch(
+        /F7-only-fixture-canary|-----BEGIN PRIVATE KEY-----/u,
+      );
+    });
+  });
+
+  it("follows ARG inheritance without carrying it across unrelated stages", async () => {
+    const base = "FROM alpine:3 AS build\nARG API_TOKEN=F7-only-fixture-canary!\n";
+    await fixture(
+      {
+        "package.json": '{"name":"infra"}',
+        "inherited/Dockerfile": base + "FROM build AS final\nENV API_TOKEN=$API_TOKEN\n",
+        "unrelated/Dockerfile": base + "FROM alpine:3 AS final\nENV API_TOKEN=$API_TOKEN\n",
+      },
+      async (sdk) => {
+        const report = await sdk.diagnose({ rule: "SEC-002" });
+        const retention = report.findings.filter((finding) =>
+          finding.rootCause.includes("retains"),
+        );
+        expect(retention.map((finding) => finding.location?.relativePath)).toEqual([
+          "inherited/Dockerfile",
+        ]);
+        expect(JSON.stringify(report)).not.toContain("F7-only-fixture-canary");
+      },
+    );
+  });
+
+  it("correlates unrestricted Nginx publication with a recognized administration listener", async () => {
+    await fixture(
+      {
+        "package.json": '{"name":"infra"}',
+        "compose.yaml": JSON.stringify({
+          services: {
+            edge: {
+              image: "nginx:alpine",
+              ports: ["0.0.0.0:8088:80"],
+              volumes: ["./nginx.conf:/etc/nginx/conf.d/default.conf:ro"],
+            },
+            admin: { image: "adminer:4" },
+          },
+        }),
+        "nginx.conf": "server { location / { proxy_pass http://admin:8080; } }",
+      },
+      async (sdk) => {
+        const result = await sdk.diagnose({ rule: "SEC-006" });
+        expect(result.findings).toMatchObject([
+          { service: "edge", rootCause: expect.stringContaining("administration interface") },
+        ]);
+      },
+    );
+  });
+
+  it("retains explicit publish risk when a data volume makes the actual listener uncertain", async () => {
+    await fixture(
+      {
+        "package.json": '{"name":"infra"}',
+        "compose.yaml": JSON.stringify({
+          services: {
+            db: {
+              image: "postgres:16",
+              volumes: ["./data:/var/lib/postgresql/data"],
+              ports: ["0.0.0.0:5432:5432"],
+            },
+          },
+        }),
+      },
+      async (sdk) => {
+        const report = await sdk.diagnose({ rule: "SEC-005" });
+        expect(report.findings).toMatchObject([{ service: "db", certainty: "potential" }]);
+        expect(report.findings[0]?.rootCause).toContain("depends on deployment controls");
+      },
+    );
+  });
+
+  it("redacts literal client credentials and malformed configuration in reports and relationship IDs", async () => {
+    const canary = "F7-only-fixture-canary!";
+    await fixture(
+      {
+        "package.json": '{"name":"infra","dependencies":{"next":"1.0.0"}}',
+        "next.config.js": 'module.exports = { env: { MY_API_KEY: "' + canary + '" } };',
+        "compose.yaml": 'services:\n  malformed: [password: "' + canary + '"\n',
+        Dockerfile: 'FROM alpine\nENV API_KEY="' + canary + '"\n',
+      },
+      async (sdk) => {
+        const capture = {
+          ...builtinRules[0]!,
+          id: "ZZ-001",
+          applies: () => true,
+          evaluate(ctx: Parameters<(typeof builtinRules)[number]["evaluate"]>[0]) {
+            for (const kind of [
+              "environment-provisioning",
+              "database-connection",
+              "proxy-upstream",
+              "security-risk",
+            ] as const)
+              expect(JSON.stringify(ctx.relationships.relationships(kind))).not.toContain(canary);
+            expect(ctx.relationships.relationships("security-risk").length).toBeGreaterThan(0);
+            return [];
+          },
+        };
+        const report = await diagnoseWorkspace(
+          sdk.config,
+          {},
+          new RuleRegistry([...builtinRules, capture]),
+        );
+        expect(report.findings.map((finding) => finding.ruleId)).toEqual(
+          expect.arrayContaining(["SEC-001", "SEC-002"]),
+        );
+        expect(report.outcomes.find((outcome) => outcome.ruleId === "ZZ-001")?.status).toBe(
+          "evaluated",
+        );
+        expect(JSON.stringify(report)).not.toContain(canary);
+      },
+    );
+  });
+
+  it("checks sensitive markers beyond the ordinary read limit in an explicit startup file", async () => {
+    const marker = "-----BEGIN PRIVATE KEY-----";
+    await fixture(
+      {
+        "package.json": '{"name":"infra","scripts":{"start":"node app.js"}}',
+        "app.js": "/*" + "x".repeat(96 * 1024) + "\n" + marker + "\n*/",
+        "other.js": "/*" + "x".repeat(96 * 1024) + "\n" + marker + "\n*/",
+      },
+      async (sdk) => {
+        const report = await sdk.diagnose({ rule: "SEC-002" });
+        expect(report.findings.map((item) => item.location?.relativePath)).toEqual(["app.js"]);
+        expect(report.outcomes.find((item) => item.ruleId === "SEC-002")?.reads?.oversized).toBe(1);
+        expect(JSON.stringify(report)).not.toContain(marker);
+      },
+    );
+  });
+});
+
+describe("application lifecycle contracts", () => {
+  const annotations = JSON.parse(
+    readFileSync(
+      new URL("../../benchmarks/diagnostics/lifecycle-v1/ground-truth.json", import.meta.url),
+      "utf8",
+    ),
+  ) as { scenarios: Scenario[] };
+
+  it.each(annotations.scenarios)("$id", async (scenario) => {
+    await fixture(scenario.files, async (sdk) => {
+      const result = await sdk.diagnose();
+      expect(evaluate(scenario, result)).toMatchObject({ exact: true });
+      expect(result.statistics.filesModified).toBe(0);
+    });
+  });
+
+  it.each([
+    { name: "no emit", start: "node ./dist/main.js", noEmit: true, rule: "BUILD-003" },
+    { name: "matching artifact", start: "node ./dist/main.js", noEmit: false, rule: undefined },
+    {
+      name: "wrong artifact in output directory",
+      start: "node ./dist/wrong.js",
+      noEmit: false,
+      rule: "BUILD-003",
+    },
+  ])("$name", async ({ start, noEmit, rule }) => {
+    await fixture(
+      {
+        "package.json": JSON.stringify({ name: "app", scripts: { build: "tsc", start } }),
+        "tsconfig.json": JSON.stringify({
+          extends: "./tsconfig.base.json",
+          files: ["src/main.ts"],
+          compilerOptions: { noEmit },
+        }),
+        "tsconfig.base.json": JSON.stringify({
+          compilerOptions: { rootDir: "src", outDir: "dist" },
+        }),
+        "src/main.ts": "export {};",
+      },
+      async (sdk) => {
+        const result = await sdk.diagnose({ category: "build" });
+        expect(result.findings.map((finding) => finding.ruleId)).toEqual(rule ? [rule] : []);
+      },
+    );
+  });
+
+  it("accepts standard Python dependency group includes", async () => {
+    await fixture(
+      {
+        "pyproject.toml":
+          "[project]\nname='app'\n[dependency-groups]\ntest=['pytest']\nall=[{include-group='test'}]\n",
+      },
+      async (sdk) => {
+        const result = await sdk.diagnose({ rule: "DEP-009" });
+        expect(result.findings).toEqual([]);
+      },
+    );
+  });
+});
+
+describe("lifecycle closure contracts", () => {
+  const annotations = JSON.parse(
+    readFileSync(
+      new URL(
+        "../../benchmarks/diagnostics/lifecycle-closure-v1/ground-truth-1.0.2.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  ) as { scenarios: Scenario[] };
+  it.each(annotations.scenarios)("$id", async (scenario) => {
+    await fixture(scenario.files, async (sdk) => {
+      const report = await sdk.diagnose();
+      expect(evaluate(scenario, report)).toMatchObject({ exact: true });
+      expect(report.statistics.filesModified).toBe(0);
+    });
+  });
+  it.each([
+    ["native-final-apt", 2],
+    ["native-final-apk", 1],
+    ["native-inheritance", 2],
+    ["native-stage-copy", 1],
+    ["native-stage-only", 0],
+    ["native-dynamic-path", 0],
+  ] as const)("checks runtime provenance for %s", async (id, count) => {
+    await fixture(annotations.scenarios.find((row) => row.id === id)!.files, async (sdk) => {
+      let links: number | undefined;
+      const probe = {
+        ...builtinRules[0]!,
+        id: "ZZ-001",
+        applies: () => true,
+        evaluate(ctx: Parameters<(typeof builtinRules)[number]["evaluate"]>[0]) {
+          links = ctx.relationships.relationships("runtime-dependency").length;
+          return [];
+        },
+      };
+      await diagnoseWorkspace(sdk.config, {}, new RuleRegistry([...builtinRules, probe]));
+      expect(links).toBe(count);
+    });
+  });
+});
+
+describe("final lifecycle acceptance", () => {
+  const { scenarios } = JSON.parse(
+    readFileSync(
+      new URL(
+        "../../benchmarks/diagnostics/lifecycle-final-v1/ground-truth-1.0.1.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  ) as { scenarios: Scenario[] };
+  it.each(scenarios)("$id", async (scenario) => {
+    await fixture(scenario.files, async (sdk) => {
+      const result = await sdk.diagnose();
+      expect(evaluate(scenario, result)).toMatchObject({ exact: true });
+      expect(result.statistics.filesModified).toBe(0);
+    });
   });
 });

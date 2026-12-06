@@ -179,6 +179,36 @@ this comparison.
 Findings contain fixed descriptions and remediation text, a relative path, and
 a line number where available. Private key and environment values are withheld.
 The engine does not execute project code, contact services, or modify project files.
-Dynamic commands, effective Compose merges, live health, service availability,
+Dynamic commands, unsupported Compose merge syntax, live health, service availability,
 remote state, and general dependency or runtime compatibility remain outside the
 implemented checks.
+
+## Infrastructure security
+
+| Rule    | Static evidence                                                                                                                                       |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SEC-001 | Sensitive public environment reference or credential-shaped literal in a recognized client-build configuration.                                       |
+| SEC-002 | Private-key markers, credential-shaped Docker or Compose literals, retained build arguments, and explicit final-stage secret-file copies.             |
+| SEC-003 | Explicit privileged mode, Docker socket access, sensitive host binds, capabilities, disabled confinement, host namespaces and selected device grants. |
+| SEC-004 | Explicit root identity in a selected Docker stage or effective Compose user override.                                                                 |
+| SEC-005 | Explicit unrestricted sensitive port bindings and supported disabled database authentication or protection settings.                                  |
+| SEC-006 | Scoped Nginx TLS verification, obsolete protocol declarations, access-policy contradictions and sensitive direct upstream routing.                    |
+
+The security rules report potential deployment risks. Implicit host bind defaults, external image user settings, arbitrary proxy includes and persisted database authentication require additional evidence. The rules keep credential values out of their observations and verify only inspected configuration.
+
+## Application lifecycle
+
+| Rule      | Static evidence                                                                                                  |
+| --------- | ---------------------------------------------------------------------------------------------------------------- |
+| APP-003   | Literal Python startup module, callable or recognizable server-interface contradiction.                          |
+| BUILD-003 | CLI/compiler artifact or framework output differs from an explicitly selected startup or publish contract.       |
+| CI-002    | Literal Actions working directory or named artifact disagrees with an explicit workflow contract.                |
+| DEP-008   | Explicit package manager, immutable installation or production-only installation contradicts the selected build. |
+| DEP-009   | Required local Python requirements include is missing or a supported dependency declaration is malformed.        |
+| RUN-007   | A project-relative executable or Python worker selected by a supported subprocess call is absent.                |
+
+Generated outputs are assessed using declared build settings. Local scans preserve uncertainty around external deployment settings, dynamically selected startup and build commands, and executables supplied on the runtime search path.
+
+### Lifecycle closure checks
+
+BUILD-003 also supports bounded tsup named entry maps, literal format lists and shared configuration objects. DEP-008 checks explicit Corepack version selection. DEP-009 can compare four recognized Python import families against a literal no-dependencies requirements installation. CI-002 can compare an explicit artifact upload with a recognized build output directory. RUN-007 records recognized native executable declarations in a Dockerfile's final stage while preserving uncertainty about runtime availability.

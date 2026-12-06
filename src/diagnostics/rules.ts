@@ -1,4 +1,10 @@
 import { posix } from "node:path";
+import { buildContracts, installationContracts } from "./build-lifecycle.js";
+import { pythonDependencies, pythonStartup } from "./python-lifecycle.js";
+import { executableContracts, workflowArtifacts } from "./workflow-lifecycle.js";
+import { executionSecurity, exposureSecurity } from "./infrastructure-security.js";
+import { proxySecurity } from "./proxy-security.js";
+import { deploymentSecrets, securityStartupFiles } from "./deployment-secrets.js";
 import { configDirectory, literalPath, record, type DiagnosticContext } from "./context.js";
 import type {
   DiagnosticRuleInfo,
@@ -6,6 +12,7 @@ import type {
   DiagnosticEnvironmentResolution,
   DiagnosticSourceResolution,
 } from "./types.js";
+import { databaseConnectionRule, serviceReadinessRule } from "./database-readiness.js";
 import { proxyTopologyRule } from "./proxy-topology.js";
 import { applicationNetworkRule } from "./application-network.js";
 import { dockerArtifactRule } from "./docker-artifacts.js";
@@ -91,6 +98,8 @@ function define(
     ...(id === "SEC-002"
       ? {
           unavailableCode: "read-limit" as const,
+          verification:
+            "Review the identified configuration location locally without reproducing the credential.",
           unavailableReason:
             "Some source files exceeded the supplemental read limits or were inaccessible.",
         }
@@ -152,9 +161,17 @@ export function applies(rule: DiagnosticRule, ctx: DiagnosticContext): boolean {
 }
 
 export const builtinRules: readonly DiagnosticRule[] = [
+  buildContracts,
+  installationContracts,
+  pythonDependencies,
+  pythonStartup,
+  executableContracts,
+  workflowArtifacts,
   dockerArtifactRule,
   applicationNetworkRule,
   proxyTopologyRule,
+  databaseConnectionRule,
+  serviceReadinessRule,
   ...expandedRules,
   ...linkedRules,
   ...deploymentRules,
@@ -316,25 +333,30 @@ export const builtinRules: readonly DiagnosticRule[] = [
   requiredEnvironmentFileRule,
   environmentNameRule,
   publicEnvironmentRule,
+  executionSecurity,
+  exposureSecurity,
+  proxySecurity,
   define(
     "SEC-002",
     "security",
-    "Private key marker in inspected source",
-    ["JavaScript", "TypeScript", "Python"],
+    "Credential material in source or deployment configuration",
+    ["JavaScript", "TypeScript", "Python", "Dockerfile", "Docker Compose"],
     "Private key material in project source may be included in deployment artifacts.",
     "Verify the marker. Move real key material to a secret manager and rotate it if exposed.",
     async (ctx) => {
-      const findings: Observation[] = [];
+      const findings: Observation[] = deploymentSecrets(ctx);
+      const startup = securityStartupFiles(ctx);
       const targets = [...ctx.entries.values()].filter(
         (entry) => !entry.isDirectory && source.test(entry.relativePath),
       );
       targets.sort(
         (left, right) =>
+          Number(startup.has(right.relativePath)) - Number(startup.has(left.relativePath)) ||
           Number(ctx.includes(right.relativePath)) - Number(ctx.includes(left.relativePath)),
       );
       let unavailable = false;
       for (const { relativePath: file } of targets) {
-        const text = await ctx.text(file);
+        const text = await ctx.text(file, startup.has(file));
         if (text === undefined) {
           unavailable = true;
           continue;

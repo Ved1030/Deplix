@@ -1,0 +1,1191 @@
+{
+  "version": "1.0.0",
+  "scenarios": [
+    {
+      "id": "postgres-valid",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "postgres-valid",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"DATABASE_URL\": \"postgresql://user:synthetic-db%40canary@store:5432/0\"}, \"depends_on\": [\"store\"]}, \"store\": {\"image\": \"postgres:latest\", \"ports\": [\"127.0.0.1:5532:5432\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "postgres-wrong-port",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "postgres-wrong-port",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"DATABASE_URL\": \"postgresql://user:synthetic-db%40canary@store:5433/0\"}, \"depends_on\": [\"store\"]}, \"store\": {\"image\": \"postgres:latest\", \"ports\": [\"127.0.0.1:5532:5432\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "compose.yaml",
+          "why": "postgres-wrong-port",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "postgres-published",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "postgres-published",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"DATABASE_URL\": \"postgresql://user:synthetic-db%40canary@store:5532/0\"}, \"depends_on\": [\"store\"]}, \"store\": {\"image\": \"postgres:latest\", \"ports\": [\"127.0.0.1:5532:5432\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "compose.yaml",
+          "why": "postgres-published",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "postgres-loopback",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "postgres-loopback",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"DATABASE_URL\": \"postgresql://user:synthetic-db%40canary@127.0.0.1:5432/0\"}, \"depends_on\": [\"store\"]}, \"store\": {\"image\": \"postgres:latest\", \"ports\": [\"127.0.0.1:5532:5432\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "compose.yaml",
+          "why": "postgres-loopback",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "postgres-remote",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "postgres-remote",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"DATABASE_URL\": \"postgresql://user:synthetic-db%40canary@remote.example:5432/0\"}, \"depends_on\": [\"store\"]}, \"store\": {\"image\": \"postgres:latest\", \"ports\": [\"127.0.0.1:5532:5432\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "postgres-ready",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "postgres-ready",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"depends_on\": {\"store\": {\"condition\": \"service_healthy\"}}}, \"store\": {\"image\": \"postgres:latest\", \"healthcheck\": {\"test\": [\"CMD\", \"pg_isready\"]}}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "postgres-no-check",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "postgres-no-check",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"depends_on\": {\"store\": {\"condition\": \"service_healthy\"}}}, \"store\": {\"image\": \"postgres:latest\"}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-004",
+          "file": "compose.yaml",
+          "why": "postgres-no-check",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "postgres-disabled",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "postgres-disabled",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"depends_on\": {\"store\": {\"condition\": \"service_healthy\"}}}, \"store\": {\"image\": \"postgres:latest\", \"healthcheck\": {\"disable\": true}}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-004",
+          "file": "compose.yaml",
+          "why": "postgres-disabled",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "mysql-valid",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "mysql-valid",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"DATABASE_URL\": \"mysql://user:synthetic-db%40canary@store:3306/0\"}, \"depends_on\": [\"store\"]}, \"store\": {\"image\": \"mysql:latest\", \"ports\": [\"127.0.0.1:3406:3306\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "mysql-wrong-port",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "mysql-wrong-port",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"DATABASE_URL\": \"mysql://user:synthetic-db%40canary@store:3307/0\"}, \"depends_on\": [\"store\"]}, \"store\": {\"image\": \"mysql:latest\", \"ports\": [\"127.0.0.1:3406:3306\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "compose.yaml",
+          "why": "mysql-wrong-port",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "mysql-published",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "mysql-published",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"DATABASE_URL\": \"mysql://user:synthetic-db%40canary@store:3406/0\"}, \"depends_on\": [\"store\"]}, \"store\": {\"image\": \"mysql:latest\", \"ports\": [\"127.0.0.1:3406:3306\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "compose.yaml",
+          "why": "mysql-published",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "mysql-loopback",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "mysql-loopback",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"DATABASE_URL\": \"mysql://user:synthetic-db%40canary@127.0.0.1:3306/0\"}, \"depends_on\": [\"store\"]}, \"store\": {\"image\": \"mysql:latest\", \"ports\": [\"127.0.0.1:3406:3306\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "compose.yaml",
+          "why": "mysql-loopback",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "mysql-remote",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "mysql-remote",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"DATABASE_URL\": \"mysql://user:synthetic-db%40canary@remote.example:3306/0\"}, \"depends_on\": [\"store\"]}, \"store\": {\"image\": \"mysql:latest\", \"ports\": [\"127.0.0.1:3406:3306\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "mysql-ready",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "mysql-ready",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"depends_on\": {\"store\": {\"condition\": \"service_healthy\"}}}, \"store\": {\"image\": \"mysql:latest\", \"healthcheck\": {\"test\": [\"CMD\", \"mysqladmin\", \"ping\"]}}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "mysql-no-check",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "mysql-no-check",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"depends_on\": {\"store\": {\"condition\": \"service_healthy\"}}}, \"store\": {\"image\": \"mysql:latest\"}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-004",
+          "file": "compose.yaml",
+          "why": "mysql-no-check",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "mysql-disabled",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "mysql-disabled",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"depends_on\": {\"store\": {\"condition\": \"service_healthy\"}}}, \"store\": {\"image\": \"mysql:latest\", \"healthcheck\": {\"disable\": true}}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-004",
+          "file": "compose.yaml",
+          "why": "mysql-disabled",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "mariadb-valid",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "mariadb-valid",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"DATABASE_URL\": \"mysql://user:synthetic-db%40canary@store:3306/0\"}, \"depends_on\": [\"store\"]}, \"store\": {\"image\": \"mariadb:latest\", \"ports\": [\"127.0.0.1:3406:3306\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "mariadb-wrong-port",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "mariadb-wrong-port",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"DATABASE_URL\": \"mysql://user:synthetic-db%40canary@store:3307/0\"}, \"depends_on\": [\"store\"]}, \"store\": {\"image\": \"mariadb:latest\", \"ports\": [\"127.0.0.1:3406:3306\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "compose.yaml",
+          "why": "mariadb-wrong-port",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "mariadb-published",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "mariadb-published",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"DATABASE_URL\": \"mysql://user:synthetic-db%40canary@store:3406/0\"}, \"depends_on\": [\"store\"]}, \"store\": {\"image\": \"mariadb:latest\", \"ports\": [\"127.0.0.1:3406:3306\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "compose.yaml",
+          "why": "mariadb-published",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "mariadb-loopback",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "mariadb-loopback",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"DATABASE_URL\": \"mysql://user:synthetic-db%40canary@127.0.0.1:3306/0\"}, \"depends_on\": [\"store\"]}, \"store\": {\"image\": \"mariadb:latest\", \"ports\": [\"127.0.0.1:3406:3306\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "compose.yaml",
+          "why": "mariadb-loopback",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "mariadb-remote",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "mariadb-remote",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"DATABASE_URL\": \"mysql://user:synthetic-db%40canary@remote.example:3306/0\"}, \"depends_on\": [\"store\"]}, \"store\": {\"image\": \"mariadb:latest\", \"ports\": [\"127.0.0.1:3406:3306\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "mariadb-ready",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "mariadb-ready",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"depends_on\": {\"store\": {\"condition\": \"service_healthy\"}}}, \"store\": {\"image\": \"mariadb:latest\", \"healthcheck\": {\"test\": [\"CMD\", \"mysqladmin\", \"ping\"]}}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "mariadb-no-check",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "mariadb-no-check",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"depends_on\": {\"store\": {\"condition\": \"service_healthy\"}}}, \"store\": {\"image\": \"mariadb:latest\"}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-004",
+          "file": "compose.yaml",
+          "why": "mariadb-no-check",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "mariadb-disabled",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "mariadb-disabled",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"depends_on\": {\"store\": {\"condition\": \"service_healthy\"}}}, \"store\": {\"image\": \"mariadb:latest\", \"healthcheck\": {\"disable\": true}}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-004",
+          "file": "compose.yaml",
+          "why": "mariadb-disabled",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "mongo-valid",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "mongo-valid",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"MONGODB_URI\": \"mongodb://user:synthetic-db%40canary@store:27017/0\"}, \"depends_on\": [\"store\"]}, \"store\": {\"image\": \"mongo:latest\", \"ports\": [\"127.0.0.1:27117:27017\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "mongo-wrong-port",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "mongo-wrong-port",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"MONGODB_URI\": \"mongodb://user:synthetic-db%40canary@store:27018/0\"}, \"depends_on\": [\"store\"]}, \"store\": {\"image\": \"mongo:latest\", \"ports\": [\"127.0.0.1:27117:27017\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "compose.yaml",
+          "why": "mongo-wrong-port",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "mongo-published",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "mongo-published",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"MONGODB_URI\": \"mongodb://user:synthetic-db%40canary@store:27117/0\"}, \"depends_on\": [\"store\"]}, \"store\": {\"image\": \"mongo:latest\", \"ports\": [\"127.0.0.1:27117:27017\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "compose.yaml",
+          "why": "mongo-published",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "mongo-loopback",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "mongo-loopback",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"MONGODB_URI\": \"mongodb://user:synthetic-db%40canary@127.0.0.1:27017/0\"}, \"depends_on\": [\"store\"]}, \"store\": {\"image\": \"mongo:latest\", \"ports\": [\"127.0.0.1:27117:27017\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "compose.yaml",
+          "why": "mongo-loopback",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "mongo-remote",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "mongo-remote",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"MONGODB_URI\": \"mongodb://user:synthetic-db%40canary@remote.example:27017/0\"}, \"depends_on\": [\"store\"]}, \"store\": {\"image\": \"mongo:latest\", \"ports\": [\"127.0.0.1:27117:27017\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "mongo-ready",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "mongo-ready",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"depends_on\": {\"store\": {\"condition\": \"service_healthy\"}}}, \"store\": {\"image\": \"mongo:latest\", \"healthcheck\": {\"test\": [\"CMD\", \"mongosh\", \"--eval\", \"db.adminCommand('ping')\"]}}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "mongo-no-check",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "mongo-no-check",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"depends_on\": {\"store\": {\"condition\": \"service_healthy\"}}}, \"store\": {\"image\": \"mongo:latest\"}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-004",
+          "file": "compose.yaml",
+          "why": "mongo-no-check",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "mongo-disabled",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "mongo-disabled",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"depends_on\": {\"store\": {\"condition\": \"service_healthy\"}}}, \"store\": {\"image\": \"mongo:latest\", \"healthcheck\": {\"disable\": true}}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-004",
+          "file": "compose.yaml",
+          "why": "mongo-disabled",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "redis-valid",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "redis-valid",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"REDIS_URL\": \"redis://store:6379/0\"}, \"depends_on\": [\"store\"]}, \"store\": {\"image\": \"redis:latest\", \"ports\": [\"127.0.0.1:6479:6379\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "redis-wrong-port",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "redis-wrong-port",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"REDIS_URL\": \"redis://store:6380/0\"}, \"depends_on\": [\"store\"]}, \"store\": {\"image\": \"redis:latest\", \"ports\": [\"127.0.0.1:6479:6379\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "compose.yaml",
+          "why": "redis-wrong-port",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "redis-published",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "redis-published",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"REDIS_URL\": \"redis://store:6479/0\"}, \"depends_on\": [\"store\"]}, \"store\": {\"image\": \"redis:latest\", \"ports\": [\"127.0.0.1:6479:6379\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "compose.yaml",
+          "why": "redis-published",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "redis-loopback",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "redis-loopback",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"REDIS_URL\": \"redis://127.0.0.1:6379/0\"}, \"depends_on\": [\"store\"]}, \"store\": {\"image\": \"redis:latest\", \"ports\": [\"127.0.0.1:6479:6379\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "compose.yaml",
+          "why": "redis-loopback",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "redis-remote",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "redis-remote",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"REDIS_URL\": \"redis://remote.example:6379/0\"}, \"depends_on\": [\"store\"]}, \"store\": {\"image\": \"redis:latest\", \"ports\": [\"127.0.0.1:6479:6379\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "redis-ready",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "redis-ready",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"depends_on\": {\"store\": {\"condition\": \"service_healthy\"}}}, \"store\": {\"image\": \"redis:latest\", \"healthcheck\": {\"test\": [\"CMD\", \"redis-cli\", \"ping\"]}}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "redis-no-check",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "redis-no-check",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"depends_on\": {\"store\": {\"condition\": \"service_healthy\"}}}, \"store\": {\"image\": \"redis:latest\"}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-004",
+          "file": "compose.yaml",
+          "why": "redis-no-check",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "redis-disabled",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "redis-disabled",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"depends_on\": {\"store\": {\"condition\": \"service_healthy\"}}}, \"store\": {\"image\": \"redis:latest\", \"healthcheck\": {\"disable\": true}}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-004",
+          "file": "compose.yaml",
+          "why": "redis-disabled",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "valkey-valid",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "valkey-valid",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"REDIS_URL\": \"redis://store:6379/0\"}, \"depends_on\": [\"store\"]}, \"store\": {\"image\": \"valkey:latest\", \"ports\": [\"127.0.0.1:6479:6379\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "valkey-wrong-port",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "valkey-wrong-port",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"REDIS_URL\": \"redis://store:6380/0\"}, \"depends_on\": [\"store\"]}, \"store\": {\"image\": \"valkey:latest\", \"ports\": [\"127.0.0.1:6479:6379\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "compose.yaml",
+          "why": "valkey-wrong-port",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "valkey-published",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "valkey-published",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"REDIS_URL\": \"redis://store:6479/0\"}, \"depends_on\": [\"store\"]}, \"store\": {\"image\": \"valkey:latest\", \"ports\": [\"127.0.0.1:6479:6379\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "compose.yaml",
+          "why": "valkey-published",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "valkey-loopback",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "valkey-loopback",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"REDIS_URL\": \"redis://127.0.0.1:6379/0\"}, \"depends_on\": [\"store\"]}, \"store\": {\"image\": \"valkey:latest\", \"ports\": [\"127.0.0.1:6479:6379\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "compose.yaml",
+          "why": "valkey-loopback",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "valkey-remote",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "valkey-remote",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"REDIS_URL\": \"redis://remote.example:6379/0\"}, \"depends_on\": [\"store\"]}, \"store\": {\"image\": \"valkey:latest\", \"ports\": [\"127.0.0.1:6479:6379\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "valkey-ready",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "valkey-ready",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"depends_on\": {\"store\": {\"condition\": \"service_healthy\"}}}, \"store\": {\"image\": \"valkey:latest\", \"healthcheck\": {\"test\": [\"CMD\", \"redis-cli\", \"ping\"]}}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "valkey-no-check",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "valkey-no-check",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"depends_on\": {\"store\": {\"condition\": \"service_healthy\"}}}, \"store\": {\"image\": \"valkey:latest\"}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-004",
+          "file": "compose.yaml",
+          "why": "valkey-no-check",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "valkey-disabled",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "valkey-disabled",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"depends_on\": {\"store\": {\"condition\": \"service_healthy\"}}}, \"store\": {\"image\": \"valkey:latest\", \"healthcheck\": {\"disable\": true}}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-004",
+          "file": "compose.yaml",
+          "why": "valkey-disabled",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "wrong-family",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "wrong-family",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"DATABASE_URL\": \"postgres://store:5432/db\"}}, \"store\": {\"image\": \"redis:7\"}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "compose.yaml",
+          "why": "wrong-family",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "bad-port-syntax",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "bad-port-syntax",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"DATABASE_URL\": \"postgres://store:70000/db\"}}, \"store\": {\"image\": \"postgres:16\"}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "compose.yaml",
+          "why": "bad-port-syntax",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "isolation",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "isolation",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"DATABASE_URL\": \"postgres://store:5432/db\"}, \"networks\": [\"front\"]}, \"store\": {\"image\": \"postgres:16\", \"networks\": [\"data\"]}}, \"networks\": {\"front\": {}, \"data\": {}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-003",
+          "file": "compose.yaml",
+          "why": "isolation",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    },
+    {
+      "id": "cache-dynamic",
+      "technology": "Docker Compose",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "cache-dynamic",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"environment\": {\"REDIS_URL\": \"${EXTERNAL_CACHE}\"}}}}"
+      },
+      "statuses": {
+        "DB-003": "unavailable"
+      },
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "disabled-optional",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "disabled-optional",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"depends_on\": {\"store\": {\"condition\": \"service_healthy\", \"required\": false}}}, \"store\": {\"image\": \"redis:7\", \"healthcheck\": {\"test\": [\"NONE\"]}}}}"
+      },
+      "statuses": {},
+      "forbidden": ["DB-003", "DB-004"],
+      "unsupported": [],
+      "faults": []
+    },
+    {
+      "id": "explicit-cycle",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "explicit-cycle",
+      "files": {
+        "package.json": "{\"name\":\"service-stack\"}",
+        "compose.yaml": "{\"services\": {\"api\": {\"depends_on\": [\"store\"]}, \"store\": {\"image\": \"redis:7\", \"depends_on\": [\"api\"]}}}"
+      },
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": [],
+      "faults": [
+        {
+          "rule": "DB-004",
+          "file": "compose.yaml",
+          "why": "explicit-cycle",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "api",
+          "evidence": ["compose.yaml"]
+        }
+      ]
+    }
+  ]
+}

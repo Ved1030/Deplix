@@ -1,4 +1,6 @@
 import { posix } from "node:path";
+import { isolationRisks } from "./infrastructure-security.js";
+import { serviceActivation } from "./compose-selection.js";
 import { semver } from "../utils/semver.js";
 import { literalPath, record, type DiagnosticContext } from "./context.js";
 import type { DiagnosticRule, Observation } from "./rules.js";
@@ -161,20 +163,33 @@ export const expandedRules: readonly DiagnosticRule[] = [
     impact: "The container can gain broad host privileges or control the Docker daemon.",
     recommendation:
       "Review the service's privileges and replace socket access or privileged mode with narrower permissions.",
+    verification:
+      "Check the effective service isolation settings and the workload's documented permissions.",
     applies: (ctx) => ctx.compose.size > 0,
-    evaluate: (ctx) =>
-      [...ctx.compose].flatMap(([file, compose]) =>
+    evaluate: (ctx) => {
+      let uncertain = false;
+      const findings = [...ctx.compose].flatMap(([file, compose]) =>
         Object.entries(compose.services).flatMap(([service, raw]) => {
           const config = record(raw);
+          ctx.scan.cancellationToken.throwIfCancelled();
+          const activation = serviceActivation(config, ctx.composeSelection?.profiles);
+          if (activation === "inactive") return [];
           const observations: Observation[] = [];
           const mounts: unknown = config["volumes"];
+          const managesDocker =
+            typeof config["image"] === "string" &&
+            /^(?:(?:docker\.io\/)?library\/)?docker:[\w.-]*dind(?:-[\w.-]+)?$/u.test(
+              config["image"],
+            );
           if (config["privileged"] === true)
             observations.push({
               file,
               service,
               key: "privileged",
               potential: true,
-              detail: "The inspected service explicitly requests privileged mode.",
+              detail: managesDocker
+                ? "The selected Docker-in-Docker service requests privileged mode. Its intended management role still grants broad host privileges."
+                : "The inspected service explicitly requests privileged mode.",
             });
           if (
             Array.isArray(mounts) &&
@@ -197,9 +212,31 @@ export const expandedRules: readonly DiagnosticRule[] = [
               detail:
                 "The inspected service explicitly bind-mounts a recognized Docker socket path.",
             });
+          observations.push(
+            ...isolationRisks(config).map(({ key, detail }) => ({
+              file,
+              service,
+              key,
+              detail,
+              potential: true,
+            })),
+          );
+          if (activation === "unknown") {
+            uncertain ||= observations.length > 0;
+            return [];
+          }
           return observations;
         }),
-      ),
+      );
+      return uncertain
+        ? {
+            observations: findings,
+            incomplete: true,
+            reasonCode: "unsupported-syntax",
+            reason: "An isolation risk depends on unresolved profile activation.",
+          }
+        : findings;
+    },
   },
   {
     id: "DEP-003",
