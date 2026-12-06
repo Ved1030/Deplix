@@ -87,7 +87,7 @@ export const expandedRules: readonly DiagnosticRule[] = [
     recommendation:
       "Use the database service's internal port in the container connection URL. Check the effective Compose configuration before changing the value.",
     applies: (ctx) =>
-      [...ctx.parsed.compose.values()].some((compose) =>
+      [...ctx.compose.values()].some((compose) =>
         Object.values(compose.services).some(
           (service) => typeof record(service)["env_file"] === "string",
         ),
@@ -96,7 +96,7 @@ export const expandedRules: readonly DiagnosticRule[] = [
       "A literal service env_file could not be read within the workspace and resource limits.",
     evaluate: async (ctx) => {
       const findings: Observation[] = [];
-      for (const [file, compose] of ctx.parsed.compose) {
+      for (const [file, compose] of ctx.compose) {
         for (const [service, raw] of Object.entries(compose.services)) {
           const config = record(raw);
           if (["network_mode", "networks", "extends"].some((key) => Object.hasOwn(config, key)))
@@ -161,9 +161,9 @@ export const expandedRules: readonly DiagnosticRule[] = [
     impact: "The container can gain broad host privileges or control the Docker daemon.",
     recommendation:
       "Review the service's privileges and replace socket access or privileged mode with narrower permissions.",
-    applies: (ctx) => ctx.parsed.compose.size > 0,
+    applies: (ctx) => ctx.compose.size > 0,
     evaluate: (ctx) =>
-      [...ctx.parsed.compose].flatMap(([file, compose]) =>
+      [...ctx.compose].flatMap(([file, compose]) =>
         Object.entries(compose.services).flatMap(([service, raw]) => {
           const config = record(raw);
           const observations: Observation[] = [];

@@ -26,9 +26,9 @@ export const deploymentRules: readonly DiagnosticRule[] = [
     impact: "The selected service build may fail when resolving its target stage.",
     recommendation:
       "Check the configured build target against stage names in the effective Dockerfile.",
-    applies: (ctx) => ctx.parsed.compose.size > 0,
+    applies: (ctx) => ctx.compose.size > 0,
     evaluate: (ctx) =>
-      [...ctx.parsed.compose].flatMap(([file, compose]) =>
+      [...ctx.compose].flatMap(([file, compose]) =>
         Object.entries(compose.services).flatMap(([service, raw]) => {
           const config = record(raw);
           const build = record(config["build"]);
@@ -181,7 +181,7 @@ export const deploymentRules: readonly DiagnosticRule[] = [
         if (stages.length < 2 || docker.parseErrors.length) continue;
         const manifestFile = posix.join(posix.dirname(file), "package.json");
         const requirement = record(record(ctx.parsed.json.get(manifestFile))["engines"])["node"];
-        const rawTargets = [...ctx.parsed.compose].flatMap(([composeFile, compose]) =>
+        const rawTargets = [...ctx.compose].flatMap(([composeFile, compose]) =>
           Object.entries(compose.services).flatMap(([service, raw]) => {
             const build = record(raw)["build"];
             if (build === undefined) return [];

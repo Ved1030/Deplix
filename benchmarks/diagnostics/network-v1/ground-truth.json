@@ -1,0 +1,966 @@
+{
+  "version": "1.0.0",
+  "scenarios": [
+    {
+      "id": "express-0-healthy",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "express-0-healthy",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"dependencies\":{\"express\":\"^5\"}}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('express')(); app.listen(3100, '0.0.0.0');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:3100\"]}}}"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["NET-002"],
+      "unsupported": []
+    },
+    {
+      "id": "express-0-loopback",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "express-0-loopback",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"dependencies\":{\"express\":\"^5\"}}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('express')(); app.listen(3100, '127.0.0.1');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:3100\"]}}}"
+      },
+      "faults": [
+        {
+          "rule": "NET-002",
+          "file": "compose.yaml",
+          "why": "loopback",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "gateway",
+          "evidence": ["compose.yaml", "app.js", "Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "express-0-wrong-port",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "express-0-wrong-port",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"dependencies\":{\"express\":\"^5\"}}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('express')(); app.listen(3100, '0.0.0.0');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:3101\"]}}}"
+      },
+      "faults": [
+        {
+          "rule": "NET-002",
+          "file": "compose.yaml",
+          "why": "port",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "gateway",
+          "evidence": ["compose.yaml", "app.js", "Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "node-0-healthy",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "node-0-healthy",
+      "files": {
+        "package.json": "{\"name\":\"observatory\"}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('node:http').createServer(); app.listen(3100, '0.0.0.0');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:3100\"]}}}"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["NET-002"],
+      "unsupported": []
+    },
+    {
+      "id": "node-0-loopback",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "node-0-loopback",
+      "files": {
+        "package.json": "{\"name\":\"observatory\"}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('node:http').createServer(); app.listen(3100, '127.0.0.1');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:3100\"]}}}"
+      },
+      "faults": [
+        {
+          "rule": "NET-002",
+          "file": "compose.yaml",
+          "why": "loopback",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "gateway",
+          "evidence": ["compose.yaml", "app.js", "Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "node-0-wrong-port",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "node-0-wrong-port",
+      "files": {
+        "package.json": "{\"name\":\"observatory\"}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('node:http').createServer(); app.listen(3100, '0.0.0.0');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:3101\"]}}}"
+      },
+      "faults": [
+        {
+          "rule": "NET-002",
+          "file": "compose.yaml",
+          "why": "port",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "gateway",
+          "evidence": ["compose.yaml", "app.js", "Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "express-1-healthy",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "express-1-healthy",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"dependencies\":{\"express\":\"^5\"}}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('express')(); app.listen(4200, '0.0.0.0');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:4200\"]}}}"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["NET-002"],
+      "unsupported": []
+    },
+    {
+      "id": "express-1-loopback",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "express-1-loopback",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"dependencies\":{\"express\":\"^5\"}}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('express')(); app.listen(4200, '127.0.0.1');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:4200\"]}}}"
+      },
+      "faults": [
+        {
+          "rule": "NET-002",
+          "file": "compose.yaml",
+          "why": "loopback",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "gateway",
+          "evidence": ["compose.yaml", "app.js", "Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "express-1-wrong-port",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "express-1-wrong-port",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"dependencies\":{\"express\":\"^5\"}}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('express')(); app.listen(4200, '0.0.0.0');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:4201\"]}}}"
+      },
+      "faults": [
+        {
+          "rule": "NET-002",
+          "file": "compose.yaml",
+          "why": "port",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "gateway",
+          "evidence": ["compose.yaml", "app.js", "Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "node-1-healthy",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "node-1-healthy",
+      "files": {
+        "package.json": "{\"name\":\"observatory\"}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('node:http').createServer(); app.listen(4200, '0.0.0.0');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:4200\"]}}}"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["NET-002"],
+      "unsupported": []
+    },
+    {
+      "id": "node-1-loopback",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "node-1-loopback",
+      "files": {
+        "package.json": "{\"name\":\"observatory\"}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('node:http').createServer(); app.listen(4200, '127.0.0.1');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:4200\"]}}}"
+      },
+      "faults": [
+        {
+          "rule": "NET-002",
+          "file": "compose.yaml",
+          "why": "loopback",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "gateway",
+          "evidence": ["compose.yaml", "app.js", "Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "node-1-wrong-port",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "node-1-wrong-port",
+      "files": {
+        "package.json": "{\"name\":\"observatory\"}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('node:http').createServer(); app.listen(4200, '0.0.0.0');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:4201\"]}}}"
+      },
+      "faults": [
+        {
+          "rule": "NET-002",
+          "file": "compose.yaml",
+          "why": "port",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "gateway",
+          "evidence": ["compose.yaml", "app.js", "Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "express-2-healthy",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "express-2-healthy",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"dependencies\":{\"express\":\"^5\"}}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('express')(); app.listen(5300, '0.0.0.0');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:5300\"]}}}"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["NET-002"],
+      "unsupported": []
+    },
+    {
+      "id": "express-2-loopback",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "express-2-loopback",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"dependencies\":{\"express\":\"^5\"}}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('express')(); app.listen(5300, '127.0.0.1');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:5300\"]}}}"
+      },
+      "faults": [
+        {
+          "rule": "NET-002",
+          "file": "compose.yaml",
+          "why": "loopback",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "gateway",
+          "evidence": ["compose.yaml", "app.js", "Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "express-2-wrong-port",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "express-2-wrong-port",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"dependencies\":{\"express\":\"^5\"}}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('express')(); app.listen(5300, '0.0.0.0');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:5301\"]}}}"
+      },
+      "faults": [
+        {
+          "rule": "NET-002",
+          "file": "compose.yaml",
+          "why": "port",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "gateway",
+          "evidence": ["compose.yaml", "app.js", "Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "node-2-healthy",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "node-2-healthy",
+      "files": {
+        "package.json": "{\"name\":\"observatory\"}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('node:http').createServer(); app.listen(5300, '0.0.0.0');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:5300\"]}}}"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["NET-002"],
+      "unsupported": []
+    },
+    {
+      "id": "node-2-loopback",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "node-2-loopback",
+      "files": {
+        "package.json": "{\"name\":\"observatory\"}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('node:http').createServer(); app.listen(5300, '127.0.0.1');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:5300\"]}}}"
+      },
+      "faults": [
+        {
+          "rule": "NET-002",
+          "file": "compose.yaml",
+          "why": "loopback",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "gateway",
+          "evidence": ["compose.yaml", "app.js", "Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "node-2-wrong-port",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "node-2-wrong-port",
+      "files": {
+        "package.json": "{\"name\":\"observatory\"}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('node:http').createServer(); app.listen(5300, '0.0.0.0');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:5301\"]}}}"
+      },
+      "faults": [
+        {
+          "rule": "NET-002",
+          "file": "compose.yaml",
+          "why": "port",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "gateway",
+          "evidence": ["compose.yaml", "app.js", "Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "express-3-healthy",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "express-3-healthy",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"dependencies\":{\"express\":\"^5\"}}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('express')(); app.listen(6400, '0.0.0.0');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:6400\"]}}}"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["NET-002"],
+      "unsupported": []
+    },
+    {
+      "id": "express-3-loopback",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "express-3-loopback",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"dependencies\":{\"express\":\"^5\"}}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('express')(); app.listen(6400, '127.0.0.1');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:6400\"]}}}"
+      },
+      "faults": [
+        {
+          "rule": "NET-002",
+          "file": "compose.yaml",
+          "why": "loopback",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "gateway",
+          "evidence": ["compose.yaml", "app.js", "Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "express-3-wrong-port",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "express-3-wrong-port",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"dependencies\":{\"express\":\"^5\"}}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('express')(); app.listen(6400, '0.0.0.0');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:6401\"]}}}"
+      },
+      "faults": [
+        {
+          "rule": "NET-002",
+          "file": "compose.yaml",
+          "why": "port",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "gateway",
+          "evidence": ["compose.yaml", "app.js", "Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "node-3-healthy",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "node-3-healthy",
+      "files": {
+        "package.json": "{\"name\":\"observatory\"}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('node:http').createServer(); app.listen(6400, '0.0.0.0');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:6400\"]}}}"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["NET-002"],
+      "unsupported": []
+    },
+    {
+      "id": "node-3-loopback",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "node-3-loopback",
+      "files": {
+        "package.json": "{\"name\":\"observatory\"}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('node:http').createServer(); app.listen(6400, '127.0.0.1');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:6400\"]}}}"
+      },
+      "faults": [
+        {
+          "rule": "NET-002",
+          "file": "compose.yaml",
+          "why": "loopback",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "gateway",
+          "evidence": ["compose.yaml", "app.js", "Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "node-3-wrong-port",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "node-3-wrong-port",
+      "files": {
+        "package.json": "{\"name\":\"observatory\"}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('node:http').createServer(); app.listen(6400, '0.0.0.0');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:6401\"]}}}"
+      },
+      "faults": [
+        {
+          "rule": "NET-002",
+          "file": "compose.yaml",
+          "why": "port",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "gateway",
+          "evidence": ["compose.yaml", "app.js", "Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "express-4-healthy",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "express-4-healthy",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"dependencies\":{\"express\":\"^5\"}}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('express')(); app.listen(7500, '0.0.0.0');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:7500\"]}}}"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["NET-002"],
+      "unsupported": []
+    },
+    {
+      "id": "express-4-loopback",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "express-4-loopback",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"dependencies\":{\"express\":\"^5\"}}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('express')(); app.listen(7500, '127.0.0.1');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:7500\"]}}}"
+      },
+      "faults": [
+        {
+          "rule": "NET-002",
+          "file": "compose.yaml",
+          "why": "loopback",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "gateway",
+          "evidence": ["compose.yaml", "app.js", "Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "express-4-wrong-port",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "express-4-wrong-port",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"dependencies\":{\"express\":\"^5\"}}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('express')(); app.listen(7500, '0.0.0.0');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:7501\"]}}}"
+      },
+      "faults": [
+        {
+          "rule": "NET-002",
+          "file": "compose.yaml",
+          "why": "port",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "gateway",
+          "evidence": ["compose.yaml", "app.js", "Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "node-4-healthy",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "node-4-healthy",
+      "files": {
+        "package.json": "{\"name\":\"observatory\"}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('node:http').createServer(); app.listen(7500, '0.0.0.0');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:7500\"]}}}"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["NET-002"],
+      "unsupported": []
+    },
+    {
+      "id": "node-4-loopback",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "node-4-loopback",
+      "files": {
+        "package.json": "{\"name\":\"observatory\"}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('node:http').createServer(); app.listen(7500, '127.0.0.1');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:7500\"]}}}"
+      },
+      "faults": [
+        {
+          "rule": "NET-002",
+          "file": "compose.yaml",
+          "why": "loopback",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "gateway",
+          "evidence": ["compose.yaml", "app.js", "Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "node-4-wrong-port",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "node-4-wrong-port",
+      "files": {
+        "package.json": "{\"name\":\"observatory\"}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('node:http').createServer(); app.listen(7500, '0.0.0.0');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:7501\"]}}}"
+      },
+      "faults": [
+        {
+          "rule": "NET-002",
+          "file": "compose.yaml",
+          "why": "port",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "gateway",
+          "evidence": ["compose.yaml", "app.js", "Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "express-5-healthy",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "express-5-healthy",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"dependencies\":{\"express\":\"^5\"}}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('express')(); app.listen(8600, '0.0.0.0');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:8600\"]}}}"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["NET-002"],
+      "unsupported": []
+    },
+    {
+      "id": "express-5-loopback",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "express-5-loopback",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"dependencies\":{\"express\":\"^5\"}}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('express')(); app.listen(8600, '127.0.0.1');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:8600\"]}}}"
+      },
+      "faults": [
+        {
+          "rule": "NET-002",
+          "file": "compose.yaml",
+          "why": "loopback",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "gateway",
+          "evidence": ["compose.yaml", "app.js", "Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "express-5-wrong-port",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "express-5-wrong-port",
+      "files": {
+        "package.json": "{\"name\":\"observatory\",\"dependencies\":{\"express\":\"^5\"}}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('express')(); app.listen(8600, '0.0.0.0');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:8601\"]}}}"
+      },
+      "faults": [
+        {
+          "rule": "NET-002",
+          "file": "compose.yaml",
+          "why": "port",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "gateway",
+          "evidence": ["compose.yaml", "app.js", "Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "node-5-healthy",
+      "technology": "Docker Compose",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "node-5-healthy",
+      "files": {
+        "package.json": "{\"name\":\"observatory\"}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('node:http').createServer(); app.listen(8600, '0.0.0.0');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:8600\"]}}}"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["NET-002"],
+      "unsupported": []
+    },
+    {
+      "id": "node-5-loopback",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "node-5-loopback",
+      "files": {
+        "package.json": "{\"name\":\"observatory\"}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('node:http').createServer(); app.listen(8600, '127.0.0.1');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:8600\"]}}}"
+      },
+      "faults": [
+        {
+          "rule": "NET-002",
+          "file": "compose.yaml",
+          "why": "loopback",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "gateway",
+          "evidence": ["compose.yaml", "app.js", "Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "node-5-wrong-port",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "node-5-wrong-port",
+      "files": {
+        "package.json": "{\"name\":\"observatory\"}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app = require('node:http').createServer(); app.listen(8600, '0.0.0.0');",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:8601\"]}}}"
+      },
+      "faults": [
+        {
+          "rule": "NET-002",
+          "file": "compose.yaml",
+          "why": "port",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "gateway",
+          "evidence": ["compose.yaml", "app.js", "Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "host-network-published",
+      "technology": "Docker Compose",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "host-network-published",
+      "files": {
+        "package.json": "{\"name\":\"observatory\"}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:3000\"], \"network_mode\": \"host\"}}}"
+      },
+      "faults": [
+        {
+          "rule": "NET-002",
+          "file": "compose.yaml",
+          "why": "host",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": "gateway",
+          "evidence": ["compose.yaml"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "profile-not-selected",
+      "technology": "Docker Compose",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "profile-not-selected",
+      "files": {
+        "package.json": "{\"name\":\"observatory\"}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:3000\"], \"profiles\": [\"debug\"]}}}"
+      },
+      "faults": [],
+      "statuses": {
+        "NET-002": "unavailable"
+      },
+      "forbidden": ["NET-002"],
+      "unsupported": []
+    },
+    {
+      "id": "unknown-command-overlay",
+      "technology": "Docker Compose",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "unknown-command-overlay",
+      "files": {
+        "package.json": "{\"name\":\"observatory\"}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": \"node app.js\", \"ports\": [\"18000:3000\"]}}}"
+      },
+      "faults": [],
+      "statuses": {
+        "NET-002": "unavailable"
+      },
+      "forbidden": ["NET-002"],
+      "unsupported": []
+    },
+    {
+      "id": "dynamic-listener",
+      "technology": "Docker Compose",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "dynamic-listener",
+      "files": {
+        "package.json": "{\"name\":\"observatory\"}",
+        "Dockerfile": "FROM node:22\nWORKDIR /service\nCOPY . ./\n",
+        "app.js": "const app=require('http').createServer(); app.listen(process.env.PORT);",
+        "compose.yaml": "{\"services\": {\"gateway\": {\"build\": \".\", \"command\": [\"node\", \"app.js\"], \"ports\": [\"18000:3000\"]}}}"
+      },
+      "faults": [],
+      "statuses": {
+        "NET-002": "unavailable"
+      },
+      "forbidden": ["NET-002"],
+      "unsupported": []
+    }
+  ]
+}

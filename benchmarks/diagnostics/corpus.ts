@@ -17,6 +17,7 @@ export interface Scenario {
   split: "development" | "reserved";
   behavior: string;
   files: Record<string, string>;
+  compose?: { files: readonly string[]; profiles?: readonly string[] };
   faults: Fault[];
   statuses: Record<string, string>;
   forbidden: string[];

@@ -8,6 +8,8 @@ export type ComponentKind =
   | "dependency"
   | "compose-service"
   | "dockerfile"
+  | "application-listener"
+  | "docker-artifact"
   | "docker-stage"
   | "deployment-command"
   | "ci-command"
@@ -19,6 +21,8 @@ export type ComponentKind =
 export type RelationshipKind =
   | "workspace-target"
   | "build-target"
+  | "publishes-listener"
+  | "copies-artifact"
   | "invokes-script"
   | "selects-runtime"
   | "proxy-upstream"

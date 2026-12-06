@@ -8,6 +8,8 @@ import type {
 export interface DiagnosticOptions {
   scope?: "production" | "all";
   workspace?: string;
+  /** Ordered workspace-relative Compose files and explicitly active profiles for NET-002. */
+  compose?: { files: readonly string[]; profiles?: readonly string[] };
   app?: string;
   category?: string;
   rule?: string;

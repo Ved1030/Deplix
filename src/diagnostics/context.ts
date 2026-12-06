@@ -59,6 +59,10 @@ export class DiagnosticContext {
   };
   private readonly workspace: boolean;
   private readonly explicitlyDeployed = new Set<string>();
+  private effectiveCompose?: DetectorContext["parsedFiles"]["compose"];
+  get compose() {
+    return this.effectiveCompose ?? this.parsed.compose;
+  }
   supplementalBytesRead = 0;
 
   constructor(
@@ -66,6 +70,7 @@ export class DiagnosticContext {
     readonly intelligence: ProjectIntelligence,
     private readonly selectedScope: DiagnosticOptions["scope"] = "production",
     securitySelected = false,
+    readonly composeSelection?: DiagnosticOptions["compose"],
   ) {
     this.relationships = new RelationshipIndex(20_000, () =>
       scan.cancellationToken.throwIfCancelled(),
@@ -131,7 +136,17 @@ export class DiagnosticContext {
         this.boundaries.set(".", this.workspaceOwner);
       }
     }
-    for (const [file, compose] of this.parsed.compose) {
+    this.indexComposeDeployment();
+  }
+
+  selectCompose(effective: DetectorContext["parsedFiles"]["compose"]): void {
+    this.effectiveCompose = effective;
+    this.indexComposeDeployment();
+  }
+
+  private indexComposeDeployment(): void {
+    this.explicitlyDeployed.clear();
+    for (const [file, compose] of this.compose) {
       if (!isProductionScope(diagnosticScope(file))) continue;
       for (const raw of Object.values(compose.services)) {
         const build = record(raw)["build"];
@@ -249,11 +264,11 @@ export class DiagnosticContext {
     evidence,
   }: Observation): DiagnosticOwnership | undefined {
     if (service) {
-      const sources = this.parsed.compose.has(file)
+      const sources = this.compose.has(file)
         ? [file]
         : [...new Set(evidence?.map((item) => item.file))];
       const definitions = sources.flatMap((path) => {
-        const services = this.parsed.compose.get(path)?.services;
+        const services = this.compose.get(path)?.services;
         return services && Object.hasOwn(services, service)
           ? [{ path, value: services[service] }]
           : [];

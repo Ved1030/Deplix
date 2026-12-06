@@ -180,6 +180,698 @@ describe("annotated environment provenance", () => {
   });
 });
 
+const infrastructureAnnotations = JSON.parse(
+  await readFile(
+    new URL("../../benchmarks/diagnostics/infrastructure-v1/ground-truth.json", import.meta.url),
+    "utf8",
+  ),
+) as { scenarios: Scenario[] };
+
+describe("Docker artifact provenance", () => {
+  it.each(infrastructureAnnotations.scenarios)("$id", async (scenario) => {
+    await fixture(scenario.files, async (sdk) => {
+      expect(evaluate(scenario, await sdk.diagnose())).toMatchObject({
+        falsePositives: [],
+        falseNegatives: [],
+        exact: true,
+      });
+    });
+  });
+
+  it("uses the declared Compose build context and target rather than the final stage", async () => {
+    await fixture(
+      {
+        "package.json": '{"workspaces":["services/*"]}',
+        "services/relay/package.json": '{"name":"relay"}',
+        "services/relay/start.js": "console.log(1);",
+        "services/relay/Dockerfile": [
+          "FROM scratch AS configured",
+          "COPY start.js /different.js",
+          'CMD ["node","/start.js"]',
+          "FROM scratch AS last",
+          "COPY start.js /start.js",
+          'CMD ["node","/start.js"]',
+        ].join("\n"),
+        "compose.yaml":
+          "services:\n  relay:\n    build:\n      context: ./services/relay\n      target: configured\n",
+      },
+      async (sdk) => {
+        const result = await sdk.diagnose({ rule: "DOCK-006" });
+        expect(result.findings).toMatchObject([
+          {
+            service: "relay",
+            application: "services-relay",
+            location: { relativePath: "services/relay/Dockerfile" },
+            evidence: [{}, { location: { relativePath: "compose.yaml" } }],
+          },
+        ]);
+      },
+    );
+  });
+
+  it("traces numeric stages and exec-form entrypoint with separate CMD arguments", async () => {
+    await fixture(
+      {
+        "package.json": '{"name":"relay"}',
+        Dockerfile: [
+          "FROM scratch AS prep",
+          'COPY ["present.js","/artifact/present.js"]',
+          "FROM scratch",
+          "WORKDIR /app",
+          "COPY --from=0 /artifact/present.js ./",
+          'CMD ["present.js"]',
+          'ENTRYPOINT ["node"]',
+        ].join("\n"),
+        "present.js": "export {};",
+      },
+      async (sdk) => {
+        const result = await sdk.diagnose({ rule: "DOCK-006" });
+        expect(result.findings).toEqual([]);
+        expect(result.outcomes.find(({ ruleId }) => ruleId === "DOCK-006")?.status).toBe(
+          "evaluated",
+        );
+      },
+    );
+  });
+
+  it("keeps unsupported ignore syntax visible as a partial artifact assessment", async () => {
+    await fixture(
+      {
+        "package.json": '{"name":"relay"}',
+        Dockerfile: 'FROM scratch\nCOPY present.js /present.js\nCMD ["node","/present.js"]\n',
+        ".dockerignore": "[ab].js\n",
+        "present.js": "export {};",
+      },
+      async (sdk) => {
+        const result = await sdk.diagnose({ rule: "DOCK-006" });
+        expect(result.findings).toEqual([]);
+        expect(result.outcomes.find(({ ruleId }) => ruleId === "DOCK-006")).toMatchObject({
+          status: "unavailable",
+          partial: true,
+        });
+      },
+    );
+  });
+
+  it.each([
+    { profiles: ["optional"] },
+    { entrypoint: ["/provided-by-deployment"] },
+    { command: "node runtime.js" },
+    { build: { context: ".", target: "$DYNAMIC_STAGE" } },
+  ])(
+    "preserves incomplete artifact evidence for an unselected or dynamic service",
+    async (override) => {
+      await fixture(
+        {
+          "package.json": '{"name":"relay"}',
+          Dockerfile: 'FROM scratch\nCOPY present.js /present.js\nCMD ["node","/missing.js"]\n',
+          "present.js": "export {};",
+          "compose.yaml": JSON.stringify({ services: { relay: { build: ".", ...override } } }),
+        },
+        async (sdk) => {
+          const report = await sdk.diagnose({ rule: "DOCK-006" });
+          expect(report.findings).toEqual([]);
+          expect(report.outcomes.find(({ ruleId }) => ruleId === "DOCK-006")).toMatchObject({
+            status: "unavailable",
+            partial: true,
+            reasonCode: "unsupported-syntax",
+          });
+        },
+      );
+    },
+  );
+
+  it.each([
+    { shared: true, duplicate: false, findings: 1 },
+    { shared: false, duplicate: false, findings: 0 },
+    { shared: true, duplicate: true, findings: 0 },
+  ])(
+    "uses only unambiguous Nginx service aliases on shared networks ($shared, $duplicate)",
+    async ({ shared, duplicate, findings }) => {
+      const network = { edge: { aliases: ["relay"] } };
+      await fixture(
+        {
+          "proxy.conf": "proxy_pass http://relay:9000;\n",
+          "compose.yaml": JSON.stringify({
+            services: {
+              proxy: {
+                image: "nginx:alpine",
+                volumes: ["./proxy.conf:/etc/nginx/conf.d/site.conf"],
+                networks: [shared ? "edge" : "isolated"],
+              },
+              backend: { image: "node:22", ports: ["9000:3000"], networks: network },
+              ...(duplicate ? { shadow: { image: "node:22", networks: network } } : {}),
+            },
+            networks: { edge: {}, isolated: {} },
+          }),
+        },
+        async (sdk) => {
+          const result = await sdk.diagnose({ rule: "PROXY-002" });
+          expect(result.findings).toHaveLength(findings);
+          if (findings) expect(result.findings[0]?.service).toBe("backend");
+        },
+      );
+    },
+  );
+});
+
+const networkAnnotations = JSON.parse(
+  await readFile(
+    new URL("../../benchmarks/diagnostics/network-v1/ground-truth.json", import.meta.url),
+    "utf8",
+  ),
+) as { scenarios: Scenario[] };
+
+describe("Compose listener and network evidence", () => {
+  it.each(networkAnnotations.scenarios)("$id", async (scenario) => {
+    await fixture(scenario.files, async (sdk) => {
+      expect(evaluate(scenario, await sdk.diagnose())).toMatchObject({
+        falsePositives: [],
+        falseNegatives: [],
+        exact: true,
+      });
+    });
+  });
+
+  it.each([
+    {
+      lib: "from flask import Flask",
+      instance: "Flask(__name__)",
+      call: "app.run(port=4300, host='127.0.0.1')",
+    },
+    {
+      lib: "from fastapi import FastAPI\nimport uvicorn",
+      instance: "FastAPI()",
+      call: "uvicorn.run(app, port=4300, host='127.0.0.1')",
+    },
+  ])(
+    "recognizes a guarded literal Python listener ($instance)",
+    async ({ lib, instance, call }) => {
+      await fixture(
+        {
+          "pyproject.toml": '[project]\nname="router"\n',
+          Dockerfile: "FROM python:3.12\nWORKDIR /app\nCOPY . ./\n",
+          "server.py": [lib, "app = " + instance, 'if __name__ == "__main__":', "    " + call].join(
+            "\n",
+          ),
+          "compose.yaml": JSON.stringify({
+            services: {
+              edge: { build: ".", command: ["python", "server.py"], ports: ["8080:4300"] },
+            },
+          }),
+        },
+        async (sdk) => {
+          const r = await sdk.diagnose({ rule: "NET-002" });
+          expect(r.findings).toMatchObject([
+            { service: "edge", description: expect.stringContaining("loopback") },
+          ]);
+        },
+      );
+    },
+  );
+
+  it("uses only explicitly selected overlays and profiles to resolve listener ports", async () => {
+    await fixture(
+      {
+        "package.json": '{"name":"network-fixture"}',
+        Dockerfile: "FROM node:22\nWORKDIR /app\nCOPY . ./\n",
+        "app.js":
+          "const app = require('node:http').createServer(); app.listen(process.env.PORT ?? 3000);",
+        "compose.yaml": JSON.stringify({
+          services: {
+            edge: {
+              build: ".",
+              command: ["node", "app.js"],
+              ports: ["9000:3000"],
+              profiles: ["preview"],
+            },
+          },
+        }),
+        "compose.preview.yaml": JSON.stringify({
+          services: { edge: { environment: { PORT: "4000" } } },
+        }),
+      },
+      async (sdk) => {
+        const files = ["compose.yaml", "compose.preview.yaml"];
+        expect((await sdk.diagnose({ rule: "NET-002" })).findings).toEqual([]);
+        expect(
+          (await sdk.diagnose({ rule: "NET-002", compose: { files, profiles: [] } })).findings,
+        ).toEqual([]);
+        const report = await sdk.diagnose({
+          rule: "NET-002",
+          compose: { files, profiles: ["preview"] },
+        });
+        expect(report.findings).toMatchObject([
+          {
+            ruleId: "NET-002",
+            service: "edge",
+            evidence: [
+              {},
+              { location: { relativePath: "app.js" } },
+              { location: { relativePath: "Dockerfile" } },
+              { location: { relativePath: "compose.preview.yaml" } },
+            ],
+          },
+        ]);
+      },
+    );
+  });
+
+  it("inherits numerical ARG and ENV across the selected stages and respects runtime overrides", async () => {
+    await fixture(
+      {
+        "package.json": '{"name":"network-fixture"}',
+        Dockerfile: [
+          "ARG BUILD_PORT=3000",
+          "FROM node:22 AS base",
+          "ARG BUILD_PORT",
+          "WORKDIR /app",
+          "COPY . ./",
+          "FROM base AS api",
+          "ENV PORT=${BUILD_PORT}",
+          'CMD ["node","app.js"]',
+          "FROM node:22 AS other",
+        ].join("\n"),
+        "app.js":
+          "const app = require('node:http').createServer(); app.listen(process.env.PORT ?? 3000);",
+        "compose.yaml": JSON.stringify({
+          services: {
+            inherited: {
+              build: { context: ".", target: "api", args: { BUILD_PORT: 4200 } },
+              ports: ["9000:4201"],
+            },
+            override: {
+              build: { context: ".", target: "api", args: { BUILD_PORT: 4200 } },
+              ports: ["9000:4300"],
+              environment: ["PORT=4300"],
+            },
+          },
+        }),
+      },
+      async (sdk) => {
+        const report = await sdk.diagnose({ rule: "NET-002" });
+        expect(report.findings).toMatchObject([{ service: "inherited", ruleId: "NET-002" }]);
+        expect(report.outcomes.find(({ ruleId }) => ruleId === "NET-002")?.status).toBe(
+          "evaluated",
+        );
+      },
+    );
+  });
+
+  it.each([
+    {
+      startup: "const app = require('express')(); app.listen(4100); app.listen(4101);",
+      docker: "COPY . ./",
+      config: {},
+    },
+    {
+      startup: "const arbitrary = { listen() {} }; arbitrary.listen(4100);",
+      docker: "COPY . ./",
+      config: {},
+    },
+    {
+      startup: "const app = require('express')(); app.listen(process.env.PORT || 4100);",
+      docker: "COPY . ./",
+      config: { env_file: "runtime.env" },
+    },
+    {
+      startup: "const app = require('express')(); app.listen(4100);",
+      docker: "COPY . ./",
+      config: { network_mode: "service:neighbor" },
+    },
+    {
+      startup: "const app = require('express')(); app.listen(4100);",
+      docker: "COPY . ./\nRUN rm -f app.js",
+      config: {},
+    },
+  ])(
+    "keeps ambiguous startup and externally supplied listeners unresolved",
+    async ({ startup, docker, config }) => {
+      await fixture(
+        {
+          "package.json": '{"name":"listener-check","dependencies":{"express":"^5"}}',
+          Dockerfile: "FROM node:22\nWORKDIR /app\n" + docker + "\n",
+          "app.js": startup,
+          "runtime.env": "PORT=4100",
+          "compose.yaml": JSON.stringify({
+            services: {
+              edge: { build: ".", command: ["node", "app.js"], ports: ["8080:4101"], ...config },
+            },
+          }),
+        },
+        async (sdk) => {
+          const report = await sdk.diagnose({ rule: "NET-002" });
+          expect(report.findings).toEqual([]);
+          expect(report.outcomes.find(({ ruleId }) => ruleId === "NET-002")?.status).toBe(
+            "unavailable",
+          );
+        },
+      );
+    },
+  );
+
+  it("accepts long-form TCP mappings and resolves imported HTTP server aliases", async () => {
+    await fixture(
+      {
+        "package.json": '{"name":"listener-check","type":"module"}',
+        Dockerfile: 'FROM node:22\nWORKDIR /app\nCOPY . ./\nCMD ["node","app.js"]\n',
+        "app.js":
+          'import {createServer as makeServer} from "node:http"; const app = makeServer(); app.listen(4100, () => {});',
+        "compose.yaml": JSON.stringify({
+          services: {
+            edge: {
+              build: {
+                dockerfile: "Dockerfile",
+              },
+              ports: [{ published: 8080, target: 4101, protocol: "tcp" }],
+            },
+          },
+        }),
+      },
+      async (sdk) => {
+        const report = await sdk.diagnose({ rule: "NET-002" });
+        expect(report.findings).toMatchObject([{ service: "edge", certainty: "potential" }]);
+      },
+    );
+  });
+
+  it("rejects missing, repeated, escaping and externally included overlay selections", async () => {
+    await fixture(
+      {
+        "compose.yaml": "services:\n  edge:\n    build: .\n    ports: ['8080:3000']\n",
+        "compose.external.yaml": "include: [other.yaml]\nservices: {}\n",
+        "compose.extend.yaml": "services:\n  edge:\n    extends: remote\n",
+      },
+      async (sdk) => {
+        for (const files of [
+          [],
+          ["compose.yaml", "compose.yaml"],
+          ["../compose.yaml"],
+          ["compose.yaml", "compose.missing.yaml"],
+          ["compose.yaml", "compose.external.yaml"],
+          ["compose.yaml", "compose.extend.yaml"],
+        ]) {
+          const report = await sdk.diagnose({ rule: "NET-002", compose: { files } });
+          expect(report.findings).toEqual([]);
+          expect(report.outcomes.find(({ ruleId }) => ruleId === "NET-002")?.status).toBe(
+            "unavailable",
+          );
+        }
+      },
+    );
+  });
+
+  it("keeps custom merge tags and dynamic port sequences unresolved", async () => {
+    await fixture(
+      {
+        "compose.yaml": "services:\n  edge:\n    build: .\n    ports: ['8080:3000']\n",
+        "compose.tagged.yaml": "services:\n  edge:\n    ports: !reset []\n",
+        "compose.sequence.yaml": "services:\n  edge:\n    ports: ['8080:${DYNAMIC_PORT}']\n",
+      },
+      async (sdk) => {
+        for (const overlay of ["compose.tagged.yaml", "compose.sequence.yaml"]) {
+          const report = await sdk.diagnose({
+            rule: "NET-002",
+            compose: { files: ["compose.yaml", overlay] },
+          });
+          expect(report.findings).toEqual([]);
+          expect(report.outcomes.find(({ ruleId }) => ruleId === "NET-002")).toMatchObject({
+            status: "unavailable",
+            reasonCode: "unsupported-syntax",
+          });
+        }
+      },
+    );
+  });
+
+  it.each([
+    {
+      cmd: ["next", "start", "--port", "4100", "--hostname", "0.0.0.0"],
+      port: "8080:4101",
+      findings: 1,
+    },
+    {
+      cmd: ["vite", "preview", "--strictPort", "--port", "4100", "--host", "0.0.0.0"],
+      port: "8080:4100",
+      findings: 0,
+    },
+    { cmd: ["uvicorn", "project:app", "--port", "4100"], port: "8080:4100", findings: 1 },
+    {
+      cmd: ["gunicorn", "project:app", "--bind", "127.0.1.2:4100"],
+      port: "8080:4100",
+      findings: 1,
+    },
+    {
+      cmd: ["flask", "run", "--port", "4100", "--host", "0.0.0.0"],
+      port: "8080:4100",
+      findings: 0,
+    },
+  ])("checks a literal framework startup ($cmd)", async ({ cmd, port, findings }) => {
+    await fixture(
+      {
+        "package.json": '{"name":"network-fixture"}',
+        Dockerfile: "FROM node:22\n",
+        "compose.yaml": JSON.stringify({
+          services: { edge: { build: ".", command: cmd, ports: [port] } },
+        }),
+      },
+      async (sdk) => {
+        const report = await sdk.diagnose({ rule: "NET-002" });
+        expect(report.findings).toHaveLength(findings);
+        expect(report.outcomes.find(({ ruleId }) => ruleId === "NET-002")?.status).toBe(
+          "evaluated",
+        );
+      },
+    );
+  });
+});
+
+const closureAnnotations = JSON.parse(
+  await readFile(
+    new URL(
+      "../../benchmarks/diagnostics/network-closure-v1/ground-truth-1.0.1.json",
+      import.meta.url,
+    ),
+    "utf8",
+  ),
+) as { scenarios: Scenario[] };
+
+describe("network closure annotations", () => {
+  it.each(closureAnnotations.scenarios)("$id", async (scenario) => {
+    await fixture(scenario.files, async (sdk) => {
+      const report = await sdk.diagnose(scenario.compose ? { compose: scenario.compose } : {});
+      expect(evaluate(scenario, report)).toMatchObject({
+        falsePositives: [],
+        falseNegatives: [],
+        exact: true,
+      });
+    });
+  });
+});
+
+describe("shared Compose overlay and proxy routing", () => {
+  it("resolves application-relative startup from an explicitly selected working subdirectory", async () => {
+    await fixture(
+      {
+        "package.json": '{"name":"workspace"}',
+        Dockerfile: "FROM node:22\nWORKDIR /app\nCOPY . ./\n",
+        "services/gateway/package.json": '{"name":"gateway"}',
+        "services/gateway/main.cjs": "const app=require('http').createServer(); app.listen(4100);",
+        "compose.yaml": JSON.stringify({
+          services: {
+            edge: {
+              build: ".",
+              command: ["main.cjs"],
+              entrypoint: ["node"],
+              working_dir: "/app/services/gateway",
+              ports: ["9000:4101"],
+            },
+          },
+        }),
+      },
+      async (sdk) => {
+        const result = await sdk.diagnose({ rule: "NET-002" });
+        expect(result.findings).toMatchObject([
+          {
+            service: "edge",
+            application: "services-gateway",
+            evidence: expect.arrayContaining([
+              expect.objectContaining({ location: { relativePath: "services/gateway/main.cjs" } }),
+            ]),
+          },
+        ]);
+      },
+    );
+  });
+
+  it("shares keyed service merges with rules outside listener discovery", async () => {
+    await fixture(
+      {
+        "package.json": '{"name":"relay"}',
+        "compose.yaml": JSON.stringify({
+          services: {
+            edge: {
+              build: { context: ".", args: { KEEP: "1" } },
+              ports: ["127.0.0.1:8000:3000"],
+              env_file: ["first.env"],
+              environment: ["FIRST=enabled"],
+              networks: ["inside"],
+            },
+          },
+          networks: { inside: {} },
+        }),
+        "compose.override.yaml": JSON.stringify({
+          services: {
+            edge: {
+              build: { args: { ADD: "2" } },
+              ports: [{ target: 3000, published: 8000, host_ip: "127.0.0.1" }],
+              env_file: ["second.env"],
+              environment: ["SECOND"],
+              networks: { inside: { aliases: ["workload"] } },
+            },
+          },
+        }),
+        "first.env": "FIRST=synthetic-env-canary\n",
+        "second.env": "SECOND=synthetic-env-canary\n",
+      },
+      async (sdk) => {
+        const probe = {
+          ...builtinRules.find(({ id }) => id === "NET-001")!,
+          id: "ZZ-COMPOSE-SELECTION",
+          applies: () => true,
+          evaluate(ctx: Parameters<(typeof builtinRules)[number]["evaluate"]>[0]) {
+            const service = ctx.compose.get("compose.yaml")?.services["edge"];
+            expect(service).toMatchObject({
+              build: { context: ".", args: { KEEP: "1", ADD: "2" } },
+              ports: [{ target: 3000, published: 8000, host_ip: "127.0.0.1" }],
+              env_file: ["first.env", "second.env"],
+              environment: { FIRST: "enabled", SECOND: null },
+              networks: { inside: { aliases: ["workload"] } },
+            });
+            return [];
+          },
+        };
+        const result = await diagnoseWorkspace(
+          sdk.config,
+          { compose: { files: ["compose.yaml", "compose.override.yaml"] } },
+          new RuleRegistry([probe]),
+        );
+        expect(result.status).toBe("complete");
+        expect(JSON.stringify(result)).not.toContain("synthetic-env-canary");
+      },
+    );
+  });
+
+  it("replaces mounted proxy files by container destination while merging network aliases", async () => {
+    await fixture(
+      {
+        "package.json": '{"name":"relay"}',
+        Dockerfile: "FROM node:22\nWORKDIR /app\nCOPY . ./\n",
+        "start.cjs": "const app=require('http').createServer(); app.listen(4100);",
+        "first.conf": "upstream backend { server api:4100; } proxy_pass http://backend;",
+        "selected.conf": "upstream backend { server selected:4101; } proxy_pass http://backend;",
+        "compose.yaml": JSON.stringify({
+          services: {
+            proxy: {
+              image: "nginx:alpine",
+              volumes: ["./first.conf:/etc/nginx/conf.d/site.conf"],
+              networks: ["local"],
+            },
+            api: {
+              build: ".",
+              command: ["node", "start.cjs"],
+              networks: { local: { aliases: ["base"] } },
+            },
+          },
+          networks: { local: {} },
+        }),
+        "compose.prod.yaml": JSON.stringify({
+          services: {
+            proxy: {
+              volumes: [
+                { type: "bind", source: "./selected.conf", target: "/etc/nginx/conf.d/site.conf" },
+              ],
+            },
+            api: { networks: { local: { aliases: ["selected"] } } },
+          },
+        }),
+      },
+      async (sdk) => {
+        const report = await sdk.diagnose({
+          rule: "PROXY-003",
+          compose: { files: ["compose.yaml", "compose.prod.yaml"] },
+        });
+        expect(report.findings).toMatchObject([
+          {
+            ruleId: "PROXY-003",
+            service: "api",
+            location: { relativePath: "selected.conf" },
+            evidence: expect.arrayContaining([
+              expect.objectContaining({ location: { relativePath: "compose.prod.yaml" } }),
+            ]),
+          },
+        ]);
+      },
+    );
+  });
+
+  it("compares the host port for an explicitly host-networked Nginx proxy", async () => {
+    await fixture(
+      {
+        "package.json": '{"name":"relay"}',
+        "proxy.conf": "upstream api { server 127.0.0.1:4100; } proxy_pass http://api;",
+        "compose.yaml": JSON.stringify({
+          services: {
+            proxy: {
+              image: "nginx:alpine",
+              network_mode: "host",
+              volumes: ["./proxy.conf:/etc/nginx/conf.d/site.conf"],
+            },
+            api: { image: "node:22", ports: ["127.0.0.1:9000:4100"] },
+          },
+        }),
+      },
+      async (sdk) => {
+        const report = await sdk.diagnose({ rule: "PROXY-003" });
+        expect(report.findings).toMatchObject([
+          {
+            service: "api",
+            certainty: "potential",
+            description: expect.stringContaining("host-networked proxy"),
+          },
+        ]);
+      },
+    );
+  });
+
+  it("treats a same-named upstream using loopback as a potential cross-container mismatch", async () => {
+    await fixture(
+      {
+        "package.json": '{"name":"relay"}',
+        Dockerfile: "FROM node:22\nWORKDIR /app\nCOPY . ./\n",
+        "start.cjs": "const app=require('http').createServer(); app.listen(4100);",
+        "proxy.conf": "upstream api { server 127.0.0.1:4100; } proxy_pass http://api;",
+        "compose.yaml": JSON.stringify({
+          services: {
+            proxy: { image: "nginx:alpine", volumes: ["./proxy.conf:/etc/nginx/conf.d/site.conf"] },
+            api: { build: ".", command: ["node", "start.cjs"] },
+          },
+        }),
+      },
+      async (sdk) => {
+        const report = await sdk.diagnose({ rule: "PROXY-003" });
+        expect(report.findings).toMatchObject([
+          {
+            service: "api",
+            certainty: "potential",
+            description: expect.stringContaining("proxy container's loopback"),
+          },
+        ]);
+      },
+    );
+  });
+});
+
 // Independent ownership regression scenarios v1.0.0.
 describe("diagnostic ownership boundaries", () => {
   const executable = '{"name":"observatory","scripts":{"start":"node index.js"}}';

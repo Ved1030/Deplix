@@ -238,8 +238,8 @@ export function javascriptEnvironment(
   return references;
 }
 
-/** Recognize literal os access through Python tokens. String and comment contents are opaque. */
-export function pythonEnvironment(text: string): EnvironmentReference[] {
+/** Tokenize the bounded literal Python subset without interpreting comments or string contents. */
+export function pythonTokens(text: string) {
   const pattern =
     /#[^\r\n]*|(?:[frbu]{0,2})(?:"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\[\s\S]|[^"\\\r\n])*"|'(?:\\[\s\S]|[^'\\\r\n])*')|[A-Za-z_]\w*|[^\s]/giu;
   const tokens: { token: string; line: number }[] = [];
@@ -252,6 +252,12 @@ export function pythonEnvironment(text: string): EnvironmentReference[] {
     line += token.split("\n").length - 1;
     from = match.index + token.length;
   }
+  return tokens;
+}
+
+/** Recognize literal os access through Python tokens. */
+export function pythonEnvironment(text: string): EnvironmentReference[] {
+  const tokens = pythonTokens(text);
   const at = (index: number) => tokens[index]?.token;
   const origins = new Set(["os"]);
   for (let i = 0; i < tokens.length - 3; i++)

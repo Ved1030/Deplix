@@ -1,3 +1,4 @@
+import { resolveCompose } from "./compose-selection.js";
 import { createHash } from "node:crypto";
 import { stripVTControlCharacters } from "node:util";
 import { CancellationToken } from "../cli/utils/cancellation.js";
@@ -230,7 +231,23 @@ export async function diagnoseWorkspace(
       result.status = "partial";
       result.limitations.push("Project discovery returned incomplete results.");
     }
-    ctx = new DiagnosticContext(snapshot, intelligence, options.scope, selected.has("SEC-002"));
+    ctx = new DiagnosticContext(
+      snapshot,
+      intelligence,
+      options.scope,
+      selected.has("SEC-002"),
+      options.compose,
+    );
+    if (options.compose) {
+      const effective = await resolveCompose(ctx);
+      ctx.selectCompose(effective ?? new Map());
+      if (!effective) {
+        result.status = "partial";
+        result.limitations.push(
+          "The selected Compose files could not be merged within supported static semantics.",
+        );
+      }
+    }
     let appId: string | undefined;
     if (options.app) {
       appId = ctx.selectOwner(options.app);

@@ -306,7 +306,7 @@ class EnvironmentResolver {
   }
 
   async inspectServices() {
-    for (const [file, compose] of this.ctx.parsed.compose) {
+    for (const [file, compose] of this.ctx.compose) {
       if (!this.ctx.includes(file)) continue;
       for (const [name, raw] of Object.entries(compose.services)) {
         const config = record(raw);
@@ -566,7 +566,7 @@ export const environmentDeclarationRule: DiagnosticRule = {
   unavailableReason:
     "Readable declaration evidence is incomplete for one or more application references.",
   applies: (ctx) =>
-    ctx.parsed.compose.size > 0 ||
+    ctx.compose.size > 0 ||
     ctx.parsed.dockerfile.size > 0 ||
     [...ctx.entries.values()].some(
       (entry) =>
@@ -659,13 +659,13 @@ export const requiredEnvironmentFileRule: DiagnosticRule = {
   verification:
     "Confirm the effective Compose environment-file path exists and is available to the deployment process.",
   applies: (ctx) =>
-    [...ctx.parsed.compose.values()].some(({ services }) =>
+    [...ctx.compose.values()].some(({ services }) =>
       Object.values(services).some((raw) => Object.hasOwn(record(raw), "env_file")),
     ),
   evaluate: async (ctx) => {
     const observations: Observation[] = [];
     let incomplete = false;
-    for (const [file, compose] of ctx.parsed.compose)
+    for (const [file, compose] of ctx.compose)
       for (const [service, raw] of Object.entries(compose.services))
         for (const { path, required, unknown, index } of serviceEnvironmentFiles(
           file,
@@ -711,7 +711,7 @@ export const environmentNameRule: DiagnosticRule = {
     "The application may stop at startup if no external source supplies the required variable.",
   recommendation:
     "Compare the guarded variable with the Compose mapping and verify effective runtime provisioning.",
-  applies: (ctx) => ctx.parsed.compose.size > 0,
+  applies: (ctx) => ctx.compose.size > 0,
   evaluate: async (ctx) => {
     const resolver = environmentResolver(ctx);
     if (!resolver.services.length) await resolver.inspectServices();

@@ -23,15 +23,20 @@ export async function parseJsonFile(
   return safeReadJson(filePath);
 }
 
+async function readYaml(text: string): Promise<unknown> {
+  const yaml = await import("yaml");
+  const document = yaml.parseDocument(text, { logLevel: "silent", prettyErrors: false });
+  if (document.errors.length) throw new Error("Invalid YAML document.");
+  return document.toJS();
+}
+
 export async function parseYamlFile(
   filePath: string,
   cancellationToken: CancellationToken,
 ): Promise<unknown> {
   cancellationToken.throwIfCancelled();
 
-  const yaml = await import("yaml");
-  const text = await safeReadText(filePath);
-  return yaml.parse(text);
+  return readYaml(await safeReadText(filePath));
 }
 
 export async function parseTomlFile(
@@ -217,9 +222,7 @@ export async function parseComposeFile(
 ): Promise<ComposeParseResult> {
   cancellationToken.throwIfCancelled();
 
-  const yaml = await import("yaml");
-  const text = await safeReadText(filePath);
-  const parsed = yaml.parse(text) as ComposeService | Record<string, unknown>;
+  const parsed = await readYaml(await safeReadText(filePath));
 
   const parseErrors: string[] = [];
   const services: Record<string, ComposeService> = {};

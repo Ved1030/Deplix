@@ -1,10 +1,11 @@
+import { serviceActivation } from "./compose-selection.js";
 import { posix } from "node:path";
 import { literalPath, record, type DiagnosticContext } from "./context.js";
 import { localDependency } from "./source-packages.js";
 import type { DiagnosticRule, Observation } from "./rules.js";
 
 function services(context: DiagnosticContext) {
-  return [...context.parsed.compose].flatMap(([file, compose]) =>
+  return [...context.compose].flatMap(([file, compose]) =>
     Object.entries(compose.services).map(([service, raw]) => ({
       file,
       service,
@@ -14,7 +15,7 @@ function services(context: DiagnosticContext) {
   );
 }
 
-function proxyConfigs(config: Record<string, unknown>): string[] {
+export function proxyConfigs(config: Record<string, unknown>, allowHost = false): string[] {
   const image = config["image"];
   const mounts = config["volumes"];
   if (typeof image !== "string" || !Array.isArray(mounts)) return [];
@@ -22,7 +23,8 @@ function proxyConfigs(config: Record<string, unknown>): string[] {
   const caddy = /^(?:docker\.io\/library\/)?caddy(?=[:@]|$)/u.test(image);
   if (
     (!nginx && !caddy) ||
-    ["entrypoint", "command", "extends", "network_mode"].some((key) => Object.hasOwn(config, key))
+    ["entrypoint", "command", "extends"].some((key) => Object.hasOwn(config, key)) ||
+    (Object.hasOwn(config, "network_mode") && !(allowHost && config["network_mode"] === "host"))
   )
     return [];
   return mounts.flatMap((mount: unknown) => {
@@ -43,12 +45,41 @@ function proxyConfigs(config: Record<string, unknown>): string[] {
   });
 }
 
-function networks(config: Record<string, unknown>): string[] {
+export function networks(config: Record<string, unknown>): string[] {
   const value = config["networks"];
   if (value === undefined) return ["default"];
   return Array.isArray(value)
     ? value.filter((item): item is string => typeof item === "string")
     : Object.keys(record(value));
+}
+
+function upstreamService(
+  services: Readonly<Record<string, unknown>>,
+  source: string,
+  config: Record<string, unknown>,
+  hostname: string,
+  profiles?: readonly string[],
+) {
+  const shared = networks(config);
+  if (serviceActivation(config, profiles) !== "active") return;
+  const matches = Object.entries(services).filter(([name, raw]) => {
+    const upstream = record(raw);
+    if (
+      name === source ||
+      ["network_mode", "extends"].some((key) => Object.hasOwn(upstream, key)) ||
+      serviceActivation(upstream, profiles) !== "active"
+    )
+      return false;
+    const definition = record(upstream["networks"]);
+    return networks(upstream).some(
+      (network) =>
+        shared.includes(network) &&
+        (name === hostname ||
+          (Array.isArray(record(definition[network])["aliases"]) &&
+            (record(definition[network])["aliases"] as unknown[]).includes(hostname))),
+    );
+  });
+  return matches.length === 1 ? matches[0] : undefined;
 }
 
 export const linkedRules: readonly DiagnosticRule[] = [
@@ -129,14 +160,17 @@ export const linkedRules: readonly DiagnosticRule[] = [
               /^[ \t]*(?:proxy_pass[ \t]+https?:\/\/|reverse_proxy[ \t]+(?:https?:\/\/)?)([\w-]+):(\d+)(?:[;/ \t\r]|$)/u.exec(
                 line,
               );
-            const name = target?.[1];
-            if (!name || name === service || !Object.hasOwn(compose.services, name)) continue;
-            const upstream = record(compose.services[name]);
-            if (
-              ["network_mode", "extends"].some((key) => Object.hasOwn(upstream, key)) ||
-              !networks(config).some((network) => networks(upstream).includes(network))
-            )
-              continue;
+            if (!target?.[1]) continue;
+            const selected = upstreamService(
+              compose.services,
+              service,
+              config,
+              target[1],
+              ctx.composeSelection?.profiles,
+            );
+            if (!selected) continue;
+            const [name, rawUpstream] = selected;
+            const upstream = record(rawUpstream);
             const ports = upstream["ports"];
             const mapping =
               Array.isArray(ports) && ports.length === 1 && typeof ports[0] === "string"

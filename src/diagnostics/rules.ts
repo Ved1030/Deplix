@@ -6,6 +6,9 @@ import type {
   DiagnosticEnvironmentResolution,
   DiagnosticSourceResolution,
 } from "./types.js";
+import { proxyTopologyRule } from "./proxy-topology.js";
+import { applicationNetworkRule } from "./application-network.js";
+import { dockerArtifactRule } from "./docker-artifacts.js";
 import { expandedRules } from "./expansion.js";
 import { linkedRules } from "./linked.js";
 import { deploymentRules } from "./deployment.js";
@@ -96,7 +99,7 @@ function define(
 }
 
 const source = /\.(?:[cm]?[jt]sx?|py)$/u;
-const composeFiles = (context: DiagnosticContext) => [...context.parsed.compose.entries()];
+const composeFiles = (context: DiagnosticContext) => [...context.compose.entries()];
 const services = (context: DiagnosticContext) =>
   composeFiles(context).flatMap(([file, compose]) =>
     Object.entries(record(compose.services)).map(([service, value]) => ({
@@ -122,7 +125,7 @@ export function applies(rule: DiagnosticRule, ctx: DiagnosticContext): boolean {
     case "network":
     case "database":
       return (
-        ctx.parsed.compose.size > 0 ||
+        ctx.compose.size > 0 ||
         [...ctx.entries.keys()].some((file) =>
           /(?:^|\/)(?:docker-)?compose(?:\.[\w-]+)?\.ya?ml$/u.test(file),
         )
@@ -149,6 +152,9 @@ export function applies(rule: DiagnosticRule, ctx: DiagnosticContext): boolean {
 }
 
 export const builtinRules: readonly DiagnosticRule[] = [
+  dockerArtifactRule,
+  applicationNetworkRule,
+  proxyTopologyRule,
   ...expandedRules,
   ...linkedRules,
   ...deploymentRules,

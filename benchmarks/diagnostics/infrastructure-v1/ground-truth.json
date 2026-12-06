@@ -1,0 +1,859 @@
+{
+  "version": "1.0.0",
+  "scenarios": [
+    {
+      "id": "direct-receiver-present",
+      "technology": "Docker",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "direct-receiver-present",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch\nWORKDIR /bin\nCOPY receiver.js receiver.js\nCMD [\"node\",\"receiver.js\"]\n",
+        "receiver.js": "console.log(1);"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DOCK-006"],
+      "unsupported": []
+    },
+    {
+      "id": "direct-receiver-missing",
+      "technology": "Docker",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "direct-receiver-missing",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch\nWORKDIR /bin\nCOPY receiver.js wrong.js\nCMD [\"node\",\"receiver.js\"]\n",
+        "receiver.js": "console.log(1);"
+      },
+      "faults": [
+        {
+          "rule": "DOCK-006",
+          "file": "Dockerfile",
+          "why": "direct-receiver-missing",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "stage-receiver-present",
+      "technology": "Docker",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "stage-receiver-present",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch AS prep\nCOPY receiver.js /data/receiver.js\nFROM scratch\nWORKDIR /bin\nCOPY --from=prep /data/receiver.js receiver.js\nCMD [\"node\",\"receiver.js\"]\n",
+        "receiver.js": "console.log(1);"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DOCK-006"],
+      "unsupported": []
+    },
+    {
+      "id": "stage-receiver-missing",
+      "technology": "Docker",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "stage-receiver-missing",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch AS prep\nCOPY receiver.js /data/receiver.js\nFROM scratch\nWORKDIR /bin\nCOPY --from=prep /data/receiver.js wrong.js\nCMD [\"node\",\"receiver.js\"]\n",
+        "receiver.js": "console.log(1);"
+      },
+      "faults": [
+        {
+          "rule": "DOCK-006",
+          "file": "Dockerfile",
+          "why": "stage-receiver-missing",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "inherited-receiver-present",
+      "technology": "Docker",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "inherited-receiver-present",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch AS prep\nWORKDIR /opt\nCOPY receiver.js receiver.js\nFROM prep\nWORKDIR ./sub\nCMD [\"node\",\"../receiver.js\"]\n",
+        "receiver.js": "console.log(1);"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DOCK-006"],
+      "unsupported": []
+    },
+    {
+      "id": "inherited-receiver-missing",
+      "technology": "Docker",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "inherited-receiver-missing",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch AS prep\nWORKDIR /opt\nCOPY receiver.js wrong.js\nFROM prep\nWORKDIR ./sub\nCMD [\"node\",\"../receiver.js\"]\n",
+        "receiver.js": "console.log(1);"
+      },
+      "faults": [
+        {
+          "rule": "DOCK-006",
+          "file": "Dockerfile",
+          "why": "inherited-receiver-missing",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "direct-reader-present",
+      "technology": "Docker",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "direct-reader-present",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch\nWORKDIR /bin\nCOPY reader.py reader.py\nCMD [\"python\",\"reader.py\"]\n",
+        "reader.py": "print(1)"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DOCK-006"],
+      "unsupported": []
+    },
+    {
+      "id": "direct-reader-missing",
+      "technology": "Docker",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "direct-reader-missing",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch\nWORKDIR /bin\nCOPY reader.py wrong.py\nCMD [\"python\",\"reader.py\"]\n",
+        "reader.py": "print(1)"
+      },
+      "faults": [
+        {
+          "rule": "DOCK-006",
+          "file": "Dockerfile",
+          "why": "direct-reader-missing",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "stage-reader-present",
+      "technology": "Docker",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "stage-reader-present",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch AS prep\nCOPY reader.py /data/reader.py\nFROM scratch\nWORKDIR /bin\nCOPY --from=prep /data/reader.py reader.py\nCMD [\"python\",\"reader.py\"]\n",
+        "reader.py": "print(1)"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DOCK-006"],
+      "unsupported": []
+    },
+    {
+      "id": "stage-reader-missing",
+      "technology": "Docker",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "stage-reader-missing",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch AS prep\nCOPY reader.py /data/reader.py\nFROM scratch\nWORKDIR /bin\nCOPY --from=prep /data/reader.py wrong.py\nCMD [\"python\",\"reader.py\"]\n",
+        "reader.py": "print(1)"
+      },
+      "faults": [
+        {
+          "rule": "DOCK-006",
+          "file": "Dockerfile",
+          "why": "stage-reader-missing",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "inherited-reader-present",
+      "technology": "Docker",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "inherited-reader-present",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch AS prep\nWORKDIR /opt\nCOPY reader.py reader.py\nFROM prep\nWORKDIR ./sub\nCMD [\"python\",\"../reader.py\"]\n",
+        "reader.py": "print(1)"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DOCK-006"],
+      "unsupported": []
+    },
+    {
+      "id": "inherited-reader-missing",
+      "technology": "Docker",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "inherited-reader-missing",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch AS prep\nWORKDIR /opt\nCOPY reader.py wrong.py\nFROM prep\nWORKDIR ./sub\nCMD [\"python\",\"../reader.py\"]\n",
+        "reader.py": "print(1)"
+      },
+      "faults": [
+        {
+          "rule": "DOCK-006",
+          "file": "Dockerfile",
+          "why": "inherited-reader-missing",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "direct-dispatcher-present",
+      "technology": "Docker",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "direct-dispatcher-present",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch\nWORKDIR /bin\nCOPY dispatcher.js dispatcher.js\nCMD [\"node\",\"dispatcher.js\"]\n",
+        "dispatcher.js": "console.log(1);"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DOCK-006"],
+      "unsupported": []
+    },
+    {
+      "id": "direct-dispatcher-missing",
+      "technology": "Docker",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "direct-dispatcher-missing",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch\nWORKDIR /bin\nCOPY dispatcher.js wrong.js\nCMD [\"node\",\"dispatcher.js\"]\n",
+        "dispatcher.js": "console.log(1);"
+      },
+      "faults": [
+        {
+          "rule": "DOCK-006",
+          "file": "Dockerfile",
+          "why": "direct-dispatcher-missing",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "stage-dispatcher-present",
+      "technology": "Docker",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "stage-dispatcher-present",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch AS prep\nCOPY dispatcher.js /data/dispatcher.js\nFROM scratch\nWORKDIR /bin\nCOPY --from=prep /data/dispatcher.js dispatcher.js\nCMD [\"node\",\"dispatcher.js\"]\n",
+        "dispatcher.js": "console.log(1);"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DOCK-006"],
+      "unsupported": []
+    },
+    {
+      "id": "stage-dispatcher-missing",
+      "technology": "Docker",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "stage-dispatcher-missing",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch AS prep\nCOPY dispatcher.js /data/dispatcher.js\nFROM scratch\nWORKDIR /bin\nCOPY --from=prep /data/dispatcher.js wrong.js\nCMD [\"node\",\"dispatcher.js\"]\n",
+        "dispatcher.js": "console.log(1);"
+      },
+      "faults": [
+        {
+          "rule": "DOCK-006",
+          "file": "Dockerfile",
+          "why": "stage-dispatcher-missing",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "inherited-dispatcher-present",
+      "technology": "Docker",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "inherited-dispatcher-present",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch AS prep\nWORKDIR /opt\nCOPY dispatcher.js dispatcher.js\nFROM prep\nWORKDIR ./sub\nCMD [\"node\",\"../dispatcher.js\"]\n",
+        "dispatcher.js": "console.log(1);"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DOCK-006"],
+      "unsupported": []
+    },
+    {
+      "id": "inherited-dispatcher-missing",
+      "technology": "Docker",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "inherited-dispatcher-missing",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch AS prep\nWORKDIR /opt\nCOPY dispatcher.js wrong.js\nFROM prep\nWORKDIR ./sub\nCMD [\"node\",\"../dispatcher.js\"]\n",
+        "dispatcher.js": "console.log(1);"
+      },
+      "faults": [
+        {
+          "rule": "DOCK-006",
+          "file": "Dockerfile",
+          "why": "inherited-dispatcher-missing",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "direct-listener-present",
+      "technology": "Docker",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "direct-listener-present",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch\nWORKDIR /bin\nCOPY listener.py listener.py\nCMD [\"python3\",\"listener.py\"]\n",
+        "listener.py": "print(1)"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DOCK-006"],
+      "unsupported": []
+    },
+    {
+      "id": "direct-listener-missing",
+      "technology": "Docker",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "direct-listener-missing",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch\nWORKDIR /bin\nCOPY listener.py wrong.py\nCMD [\"python3\",\"listener.py\"]\n",
+        "listener.py": "print(1)"
+      },
+      "faults": [
+        {
+          "rule": "DOCK-006",
+          "file": "Dockerfile",
+          "why": "direct-listener-missing",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "stage-listener-present",
+      "technology": "Docker",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "stage-listener-present",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch AS prep\nCOPY listener.py /data/listener.py\nFROM scratch\nWORKDIR /bin\nCOPY --from=prep /data/listener.py listener.py\nCMD [\"python3\",\"listener.py\"]\n",
+        "listener.py": "print(1)"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DOCK-006"],
+      "unsupported": []
+    },
+    {
+      "id": "stage-listener-missing",
+      "technology": "Docker",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "stage-listener-missing",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch AS prep\nCOPY listener.py /data/listener.py\nFROM scratch\nWORKDIR /bin\nCOPY --from=prep /data/listener.py wrong.py\nCMD [\"python3\",\"listener.py\"]\n",
+        "listener.py": "print(1)"
+      },
+      "faults": [
+        {
+          "rule": "DOCK-006",
+          "file": "Dockerfile",
+          "why": "stage-listener-missing",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "inherited-listener-present",
+      "technology": "Docker",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "inherited-listener-present",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch AS prep\nWORKDIR /opt\nCOPY listener.py listener.py\nFROM prep\nWORKDIR ./sub\nCMD [\"python3\",\"../listener.py\"]\n",
+        "listener.py": "print(1)"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DOCK-006"],
+      "unsupported": []
+    },
+    {
+      "id": "inherited-listener-missing",
+      "technology": "Docker",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "inherited-listener-missing",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch AS prep\nWORKDIR /opt\nCOPY listener.py wrong.py\nFROM prep\nWORKDIR ./sub\nCMD [\"python3\",\"../listener.py\"]\n",
+        "listener.py": "print(1)"
+      },
+      "faults": [
+        {
+          "rule": "DOCK-006",
+          "file": "Dockerfile",
+          "why": "inherited-listener-missing",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "direct-gateway-present",
+      "technology": "Docker",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "direct-gateway-present",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch\nWORKDIR /bin\nCOPY gateway.js gateway.js\nCMD [\"node\",\"gateway.js\"]\n",
+        "gateway.js": "console.log(1);"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DOCK-006"],
+      "unsupported": []
+    },
+    {
+      "id": "direct-gateway-missing",
+      "technology": "Docker",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "direct-gateway-missing",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch\nWORKDIR /bin\nCOPY gateway.js wrong.js\nCMD [\"node\",\"gateway.js\"]\n",
+        "gateway.js": "console.log(1);"
+      },
+      "faults": [
+        {
+          "rule": "DOCK-006",
+          "file": "Dockerfile",
+          "why": "direct-gateway-missing",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "stage-gateway-present",
+      "technology": "Docker",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "stage-gateway-present",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch AS prep\nCOPY gateway.js /data/gateway.js\nFROM scratch\nWORKDIR /bin\nCOPY --from=prep /data/gateway.js gateway.js\nCMD [\"node\",\"gateway.js\"]\n",
+        "gateway.js": "console.log(1);"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DOCK-006"],
+      "unsupported": []
+    },
+    {
+      "id": "stage-gateway-missing",
+      "technology": "Docker",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "stage-gateway-missing",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch AS prep\nCOPY gateway.js /data/gateway.js\nFROM scratch\nWORKDIR /bin\nCOPY --from=prep /data/gateway.js wrong.js\nCMD [\"node\",\"gateway.js\"]\n",
+        "gateway.js": "console.log(1);"
+      },
+      "faults": [
+        {
+          "rule": "DOCK-006",
+          "file": "Dockerfile",
+          "why": "stage-gateway-missing",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "inherited-gateway-present",
+      "technology": "Docker",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "inherited-gateway-present",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch AS prep\nWORKDIR /opt\nCOPY gateway.js gateway.js\nFROM prep\nWORKDIR ./sub\nCMD [\"node\",\"../gateway.js\"]\n",
+        "gateway.js": "console.log(1);"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DOCK-006"],
+      "unsupported": []
+    },
+    {
+      "id": "inherited-gateway-missing",
+      "technology": "Docker",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "inherited-gateway-missing",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch AS prep\nWORKDIR /opt\nCOPY gateway.js wrong.js\nFROM prep\nWORKDIR ./sub\nCMD [\"node\",\"../gateway.js\"]\n",
+        "gateway.js": "console.log(1);"
+      },
+      "faults": [
+        {
+          "rule": "DOCK-006",
+          "file": "Dockerfile",
+          "why": "inherited-gateway-missing",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "direct-loader-present",
+      "technology": "Docker",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "direct-loader-present",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch\nWORKDIR /bin\nCOPY loader.js loader.js\nCMD [\"node\",\"loader.js\"]\n",
+        "loader.js": "console.log(1);"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DOCK-006"],
+      "unsupported": []
+    },
+    {
+      "id": "direct-loader-missing",
+      "technology": "Docker",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "direct-loader-missing",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch\nWORKDIR /bin\nCOPY loader.js wrong.js\nCMD [\"node\",\"loader.js\"]\n",
+        "loader.js": "console.log(1);"
+      },
+      "faults": [
+        {
+          "rule": "DOCK-006",
+          "file": "Dockerfile",
+          "why": "direct-loader-missing",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "stage-loader-present",
+      "technology": "Docker",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "stage-loader-present",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch AS prep\nCOPY loader.js /data/loader.js\nFROM scratch\nWORKDIR /bin\nCOPY --from=prep /data/loader.js loader.js\nCMD [\"node\",\"loader.js\"]\n",
+        "loader.js": "console.log(1);"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DOCK-006"],
+      "unsupported": []
+    },
+    {
+      "id": "stage-loader-missing",
+      "technology": "Docker",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "stage-loader-missing",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch AS prep\nCOPY loader.js /data/loader.js\nFROM scratch\nWORKDIR /bin\nCOPY --from=prep /data/loader.js wrong.js\nCMD [\"node\",\"loader.js\"]\n",
+        "loader.js": "console.log(1);"
+      },
+      "faults": [
+        {
+          "rule": "DOCK-006",
+          "file": "Dockerfile",
+          "why": "stage-loader-missing",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "inherited-loader-present",
+      "technology": "Docker",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "inherited-loader-present",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch AS prep\nWORKDIR /opt\nCOPY loader.js loader.js\nFROM prep\nWORKDIR ./sub\nCMD [\"node\",\"../loader.js\"]\n",
+        "loader.js": "console.log(1);"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DOCK-006"],
+      "unsupported": []
+    },
+    {
+      "id": "inherited-loader-missing",
+      "technology": "Docker",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "inherited-loader-missing",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch AS prep\nWORKDIR /opt\nCOPY loader.js wrong.js\nFROM prep\nWORKDIR ./sub\nCMD [\"node\",\"../loader.js\"]\n",
+        "loader.js": "console.log(1);"
+      },
+      "faults": [
+        {
+          "rule": "DOCK-006",
+          "file": "Dockerfile",
+          "why": "inherited-loader-missing",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["Dockerfile"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "generated-by-run",
+      "technology": "Docker",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "generated-by-run",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch\nRUN generate\nCMD [\"node\",\"generated.js\"]\n"
+      },
+      "faults": [],
+      "statuses": {
+        "DOCK-006": "unavailable"
+      },
+      "forbidden": ["DOCK-006"],
+      "unsupported": []
+    },
+    {
+      "id": "external-stage",
+      "technology": "Docker",
+      "kind": "ambiguous",
+      "split": "reserved",
+      "behavior": "external-stage",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch\nCOPY --from=registry/image /app.js /app.js\nCMD [\"node\",\"app.js\"]\n"
+      },
+      "faults": [],
+      "statuses": {
+        "DOCK-006": "unavailable"
+      },
+      "forbidden": ["DOCK-006"],
+      "unsupported": []
+    },
+    {
+      "id": "ignore-excludes-explicit-copy",
+      "technology": "Docker",
+      "kind": "broken",
+      "split": "reserved",
+      "behavior": "ignore-excludes-explicit-copy",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch\nCOPY runtime.js /runtime.js\nCMD [\"node\",\"runtime.js\"]\n",
+        "runtime.js": "export {};",
+        ".dockerignore": "runtime.js\n"
+      },
+      "faults": [
+        {
+          "rule": "DOCK-006",
+          "file": "Dockerfile",
+          "why": "ignore-excludes-explicit-copy",
+          "severity": "warning",
+          "certainty": "potential",
+          "application": "root",
+          "service": null,
+          "evidence": ["Dockerfile", ".dockerignore"]
+        }
+      ],
+      "statuses": {},
+      "forbidden": [],
+      "unsupported": []
+    },
+    {
+      "id": "specific-ignore-precedence",
+      "technology": "Docker",
+      "kind": "healthy",
+      "split": "reserved",
+      "behavior": "specific-ignore-precedence",
+      "files": {
+        "package.json": "{\"name\":\"station\"}",
+        "Dockerfile": "FROM scratch\nCOPY runtime.js /runtime.js\nCMD [\"node\",\"runtime.js\"]\n",
+        "runtime.js": "export {};",
+        ".dockerignore": "runtime.js\n",
+        "Dockerfile.dockerignore": "!runtime.js\n"
+      },
+      "faults": [],
+      "statuses": {},
+      "forbidden": ["DOCK-006"],
+      "unsupported": []
+    }
+  ]
+}

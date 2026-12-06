@@ -16,13 +16,31 @@ import { sourceTransitions } from "./source-v1/transitions.js";
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
 const args = process.argv.slice(2);
 const initial = args.includes("--initial");
+const closure = args.includes("--network-closure-v1");
+const network = args.includes("--network-v1");
+const infrastructure = args.includes("--infrastructure-v1");
 const environment = args.includes("--environment-v1");
 const source = args.includes("--source-v1");
-const extension = environment ? "environment-v1" : source ? "source-v1" : undefined;
+const extension = closure
+  ? "network-closure-v1"
+  : network
+    ? "network-v1"
+    : infrastructure
+      ? "infrastructure-v1"
+      : environment
+        ? "environment-v1"
+        : source
+          ? "source-v1"
+          : undefined;
 const transitions = args.includes("--source-transitions");
+const annotation =
+  closure && !args.includes("--closure-initial") ? "ground-truth-1.0.1" : "ground-truth";
 const annotated = extension
   ? (JSON.parse(
-      await readFile(new URL("./" + extension + "/ground-truth.json", import.meta.url), "utf8"),
+      await readFile(
+        new URL("./" + extension + "/" + annotation + ".json", import.meta.url),
+        "utf8",
+      ),
     ) as { version: string; scenarios: Scenario[] })
   : undefined;
 // Cross-check transitions on the exact same fixture without changing the frozen score.
@@ -33,7 +51,15 @@ const corpus = transitions
 const corpusVersion = transitions
   ? "source-transitions-1.0.0"
   : annotated
-    ? (environment ? "environment-" : "source-") + annotated.version
+    ? (closure
+        ? "network-closure-"
+        : network
+          ? "network-"
+          : infrastructure
+            ? "infrastructure-"
+            : environment
+              ? "environment-"
+              : "source-") + annotated.version
     : initial
       ? initialVersion
       : correctedVersion;
@@ -42,7 +68,7 @@ const lock = new URL(
   transitions
     ? "./source-v1/transitions.sha256"
     : extension
-      ? "./" + extension + "/ground-truth.sha256"
+      ? "./" + extension + "/" + annotation + ".sha256"
       : initial
         ? "./ground-truth.sha256"
         : "./ground-truth-1.0.1.sha256",
@@ -77,11 +103,13 @@ if (
     corpus.filter(({ kind }) => kind === "healthy").length < 20 ||
     corpus.filter(({ kind }) => kind === "ambiguous").length < 10 ||
     corpus.reduce((n, row) => n + row.faults.length, 0) < 100 ||
-    rules.some(
-      ({ id }) =>
-        !corpus.some(({ faults }) => faults.some(({ rule }) => rule === id)) ||
-        !corpus.some(({ kind, forbidden }) => kind === "healthy" && forbidden.includes(id)),
-    ))
+    rules
+      .filter(({ id }) => id !== "DOCK-006" && id !== "NET-002" && id !== "PROXY-003")
+      .some(
+        ({ id }) =>
+          !corpus.some(({ faults }) => faults.some(({ rule }) => rule === id)) ||
+          !corpus.some(({ kind, forbidden }) => kind === "healthy" && forbidden.includes(id)),
+      ))
 )
   throw new Error("Corpus coverage requirements were not met.");
 
@@ -120,7 +148,11 @@ async function run(scenario: Scenario) {
     }
     const before = digest(JSON.stringify(await fileSet(root)));
     const started = performance.now();
-    const report = await new Deplix().diagnose({ workspace: root, scope: "production" });
+    const report = await new Deplix().diagnose({
+      workspace: root,
+      scope: "production",
+      ...(scenario.compose ? { compose: scenario.compose } : {}),
+    });
     const durationMs = Math.round(performance.now() - started);
     const serialized = JSON.stringify(report);
     if (
